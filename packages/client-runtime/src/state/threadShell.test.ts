@@ -743,6 +743,19 @@ describe("resolveListedAncestorThreadRef", () => {
     expect(rowOf(loopA.id, environmentId, [loopA, loopB])).toEqual(ref(environmentId, loopA.id));
   });
 
+  it("stops at a thread the caller's listing rule lists despite its subagent lineage", () => {
+    const root = listed("thread-root");
+    const childTask = subagentOf("thread-child-task", root.id);
+    const nativeSubagent = subagentOf("thread-native", childTask.id);
+    const threads = [root, childTask, nativeSubagent];
+    const isListed = (thread: Thread) => thread.id !== nativeSubagent.id;
+    const rowOfListed = (threadId: ThreadId) =>
+      resolveListedAncestorThreadRef(ref(environmentId, threadId), threads, isListed);
+
+    expect(rowOfListed(childTask.id)).toEqual(ref(environmentId, childTask.id));
+    expect(rowOfListed(nativeSubagent.id)).toEqual(ref(environmentId, childTask.id));
+  });
+
   it("maps an open task a linked environment delegated to its listed parent", () => {
     const parent = listed("thread-parent", remoteEnvironmentId);
     const task = listed("thread-task", environmentId, {
