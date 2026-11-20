@@ -1180,8 +1180,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeThreadRef === null
       ? null
       : scopedThreadKey(
-          // Fork: the unfiltered shells, so a subagent the filter hides still resolves to its row.
-          resolveListedAncestorThreadRef(routeThreadRef, threadShells),
+          // Fork: the unfiltered shells, so a subagent the filter hides still resolves to its row,
+          // and the fork's listing rule, so an open Moatless child task selects its own row.
+          resolveListedAncestorThreadRef(
+            routeThreadRef,
+            threadShells,
+            (thread) => !isSidebarHiddenThread(thread),
+          ),
         );
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   // The open draft's first send names its thread in place; a finalized draft reached by

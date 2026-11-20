@@ -74,12 +74,16 @@ export function isShownUnderParent(
 // Subagents, side chats and tasks delegated from a listed parent have no list row,
 // so an open one is represented by its nearest listed ancestor. A broken chain
 // (missing or archived parent, cycle) resolves to the thread itself, which then matches no row.
-export function resolveListedAncestorThreadRef(
-  ref: ScopedThreadRef,
-  threads: readonly Pick<
+export function resolveListedAncestorThreadRef<
+  T extends Pick<
     EnvironmentThreadShell,
     "id" | "environmentId" | "lineage" | "delegatedFrom" | "archivedAt"
-  >[],
+  >,
+>(
+  ref: ScopedThreadRef,
+  threads: readonly T[],
+  // Fork: the caller's own listing rule; Moatless lists a child task that upstream's lineage hides.
+  isListed: (thread: T) => boolean = (thread) => isListedThreadLineage(thread.lineage),
 ): ScopedThreadRef {
   const findThread = (target: ScopedThreadRef) =>
     threads.find(
@@ -90,7 +94,8 @@ export function resolveListedAncestorThreadRef(
   let thread = findThread(current);
   while (thread !== undefined) {
     let parent: ScopedThreadRef;
-    if (!isListedThreadLineage(thread.lineage)) {
+    // Fork: `isListed` rather than `isListedThreadLineage`, see the parameter.
+    if (!isListed(thread)) {
       if (thread.lineage.parentThreadId === null) return ref;
       parent = { environmentId: thread.environmentId, threadId: thread.lineage.parentThreadId };
     } else if (thread.delegatedFrom != null) {
