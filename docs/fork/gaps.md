@@ -243,6 +243,15 @@ an agent sign-in through T3 Connect (#33600, #33632) adds `/approve-agent`
 (`apps/web/src/routes/approve-agent.tsx`, `ApproveAgentSurface`), reachable from
 an approval link upstream's cloud sends, which Moatless never does.
 
+The 2026-11-21 merge added the reverse direction (#39921): when an agent's
+own MCP server needs a sign-in, its warning notice carries `mcpSignIn`, and
+`McpSignInAction.tsx` runs `provider.mcpSignIn.start` / `complete` (an OAuth
+callback the person pastes back). Moatless never projects a notice with
+`mcpSignIn`, so the action never renders, and both methods carry
+`UnsupportedMethodError`. A sandbox agent's MCP credentials come from Moatless
+secrets instead. Closes when the backend relays an MCP server's OAuth
+challenge; delete the two union entries then.
+
 - **Closed by:** the backend serving an MCP endpoint with an OAuth
   authorization server.
 - **Until then:** gate `/connect-agent` and `/approve-agent` in `FEATURES`'
@@ -302,7 +311,16 @@ what a person loses, which is the part the derivation cannot tell you:
   from the command palette (`useStartTriage.ts`), offered only with
   `capabilities.triage`, which Moatless omits. `preview.stopLocalServer` stops
   a thread's discovered dev server from `ThreadServersPanel.tsx`, which renders
-  nothing without discovered ports. Closes when Moatless dispatches a family;
+  nothing without discovered ports. The 2026-11-21 merge added six more to the
+  family. `peerLinks.names`, `subscribeThread`, `threadHistoryPage` and
+  `threadItem` read a linked environment's threads from this client (#39406,
+  #39981) into the read-only `LinkedThreadPage` / `LinkedThreadPane`, and
+  `pairClient` / `pairLink` mint a pairing credential through a link (#39439,
+  #40036). They ride the peer capabilities `linkThreadStream`,
+  `linkClientPairing` and `linkPairingForLink`, which Moatless omits. A linked
+  thread opens only from a link `peerLinks.list` names, which is refused, and
+  the new environments map (#39445) sits on the Connections page that
+  `FEATURES.connections` hides. Closes when Moatless dispatches a family;
   delete its union entries and the two settings-search ids in
   `FEATURE_BY_SETTINGS_SEARCH_ID` then.
 - **GitHub sign-in through the T3 Code for GitHub app** — the 2026-10-29 merge
@@ -691,9 +709,14 @@ what a person loses, which is the part the derivation cannot tell you:
   `FEATURE_BY_SETTINGS_SEARCH_ID`, because Moatless neither saves server
   settings nor dispatches `sourceControl.cloneRepository`. The same merge added
   the `request_secret` orchestrator MCP tool (#30257), which asks the user for
-  a secret through a card rather than chat. It needs a Moatless MCP tool and a
-  secret store; the web card has nothing to render until the backend emits the
-  request. #29803 extends MCP apps to Claude tool calls, and is covered by the
+  a secret through a card rather than chat. Moatless emits its own requests
+  and answers `secrets.answerRequest`
+  (`crates/t3code/src/rpc/dispatch/secrets.rs`), but reads only the
+  single-value `{ type: "save", secret }` answer. The 2026-11-21 merge added
+  multi-value cards (#31257): a request carrying `fields` is answered with
+  `{ type: "save", values }`, which Moatless refuses as unreadable. Moatless
+  never sends `fields`, so no card offers it; it becomes a gap only when the
+  backend wants several values in one card. #29803 extends MCP apps to Claude tool calls, and is covered by the
   MCP apps paragraph above. Closes per feature when the backend serves it; the
   flag mapping for `ghq-clone-layout` goes with `projectManagement`.
 - **Branch labels, prompt suggestions and database reclaim** —
@@ -743,6 +766,14 @@ what a person loses, which is the part the derivation cannot tell you:
   recorded as the `issues-*-shared-union` and `issue-trackers-list-shared-union`
   exceptions in the inventory. Closes when Moatless serves those three; delete
   the union entries and those exceptions then.
+- **Typed run results** — the 2026-11-21 merge lets a turn declare an
+  `outputSchema` and return a value the server checks against it (#38874):
+  the agent submits it with the `run.output.submit` command, and the client
+  projects `run.output-submitted` into the run's `output`. It is a command,
+  not a method, so nothing here refuses it; Moatless neither accepts an
+  `outputSchema` nor emits the event, so no run carries an `output`. Upstream
+  uses it for the CLI and scheduled tasks; a Moatless Loop result would be the
+  counterpart. Nothing to delete when it closes.
 
 - **Check:** run `unsupported-methods.mjs` rather than reading this list. Where
   the two sides come from is _Deriving the unsupported set_ in the inventory.
@@ -1277,6 +1308,26 @@ Upstream server fixes the fork cannot use, because Moatless owns the surface
 itself. None is a placeholder here — there is nothing in this repository holding
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
+
+- **The bac0508e0 range (2026-11-21 merge) — settlement, delegation, PR
+  tools and clones.** A thread does not auto-settle while one of its terminals
+  runs a subprocess (#39835). Idle threads compact while a delegated task runs
+  (#39766), a delegated task's result keeps the hook's stop reason after
+  progress (#37859), child results reach a running Claude turn (#39528), and a
+  released provider session ends its tool-call nodes (#39734). Launches whose
+  caller goes away still start (#36499). PR watches wake the agent when checks
+  finish after a failure (#39596) and say a merge or close wakes it (#39739);
+  `watch_pull_request` on a merged PR reports it (#39899); `pull_request_read`
+  returns a compact summary by default (#39901); `pull_request_create` pushes
+  an unpushed branch (#39903) and opens a draft as a draft (#39772, #39817);
+  `pull_request_merge` accepts an abbreviated head SHA (#39906). Cloning a Git
+  LFS repository reports progress instead of looking stalled (#39963). Proxied
+  usage limits follow the hub's model routing and show on the thread card
+  (#30778). Storage cleanup runs a full git status only on removable worktrees
+  (#35721), and forge CLIs are not re-probed for plain-git remotes (#40053). A
+  slow disk no longer freezes the service while it logs (#39857). Codex threads
+  recover after an encrypted-history rejection (#36643). Review each against
+  `crates/`, and remove the item when an equivalent backend test passes.
 
 - **The db51b6719f range (2026-11-20 merge) — delegation, side chats,
   compaction, terminals, VCS and preview.** A message from another agent, a
@@ -2370,26 +2421,6 @@ One more arrived in the 2026-10-01 merge:
 
 ## This fork
 
-### An open Moatless child task highlights its parent's sidebar row
-
-The sidebar lists a Moatless child task (`creationSource: "mcp"`) as a row of
-its own, but opening it selects its parent's row instead. `Sidebar.tsx` resolves
-the open thread's row with client-runtime's `resolveListedAncestorThreadRef`,
-which hides by `isListedThreadLineage` alone, and `EnvironmentThreadShell` (in
-`packages/client-runtime/src/state/models.ts`) carries no `creationSource`, so
-the fork's `isProviderNativeSubagentThread` rule cannot be applied there. The
-fork's `resolveSidebarRowThreadId` had the same blind spot before upstream
-replaced it (merge of 2026-11-17).
-
-- **Costs:** the highlighted row is the parent's, so the child's own row never
-  looks selected and the sidebar does not scroll to it.
-- **Held open by:** the missing `creationSource` on `EnvironmentThreadShell`.
-- **Closes when:** `presentThreadShell` copies `creationSource` and
-  `resolveListedAncestorThreadRef` hides only side chats and
-  `isProviderNativeSubagentThread` children; a `threadShell.test.ts` case with an
-  `mcp` subagent resolving to itself passes. Then record the rule on the
-  `thread-shell-subtasks` inventory entry.
-
 ### The fork's own strings are English in every locale
 
 Upstream localized its web client in the 2026-11-13 merge (#31313, #33161–#33166):
@@ -2691,6 +2722,23 @@ back as a different URL and `ensureRemote` picks a new name (`origin-1`,
   2026-11-17).
 - **Then here:** nothing to delete. The fix is in the sandbox's git setup, or
   `verify.mjs` running the `t3` tests with `GIT_CONFIG_GLOBAL=/dev/null`.
+
+### The background upstream fetch test sees no fetch in this sandbox
+
+`apps/server/src/vcs/GitVcsDriverCore.test.ts`'s "makes background upstream
+status fetches non-interactive" fails here with "expected statusDetails to
+spawn an upstream fetch", with or without `GIT_CONFIG_GLOBAL=/dev/null`. The
+test intercepts only the `--quiet` fetch, which runs after the `--dry-run`
+fetch reports a ref to move; with Git 2.43 here the dry run against a freshly
+pushed remote prints nothing, so the `--quiet` fetch never starts. The cause
+of the difference from upstream's CI is not established. It fails identically
+on fork main `3fe6756c6`, whose test and driver match this merge byte for byte
+(2026-11-21).
+
+- **Package:** `t3`
+- **Check:** `vp test run src/vcs/GitVcsDriverCore.test.ts -t 'makes background upstream status fetches non-interactive'`
+  in `apps/server`.
+- **Then here:** nothing to delete; strike this entry when the check passes.
 
 ### The full suite needs a raised heap
 

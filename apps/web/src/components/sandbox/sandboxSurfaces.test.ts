@@ -26,7 +26,8 @@ describe("surfaceNeedsSandbox", () => {
       "pull-requests",
       "pull-request",
       "issue",
-      "side-chat",
+      "thread",
+      "linked-thread",
       "sandbox",
     ] as const) {
       expect(surfaceNeedsSandbox(kind)).toBe(false);
