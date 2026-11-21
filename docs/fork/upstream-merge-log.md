@@ -28,6 +28,67 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-21 — upstream bac0508e0
+
+- Upstream: `bac0508e0` from base `db51b6719f` (`170` commits). Branch point:
+  `main`; no open merge PR to stack on.
+- Landed: `758` files from `git diff HEAD^1 HEAD` against `753` in the
+  upstream range. The five extra are the fork-only
+  `sandboxSurfaces.ts` fix and its test, and the three fork docs. Fork delta `788` files.
+- Conflicts: 9.
+  - `agentContextBudget.json` takes upstream's values plus 108 (`58507`).
+  - `ChatView.tsx` takes upstream, with its new cross-checkout gate on shell
+    commands (`runsOutsideHostCheckout`) joined to the fork's
+    `supportsWorkspaceScripts` gate. The fork's `ThreadForkDialog` flow stays.
+  - `RightPanelTabs.tsx`, `RightPanelSurfaceContent.tsx` and
+    `rightPanelStore.ts` take upstream's `thread` and `linked-thread` kinds
+    (#39515), which replace `side-chat` and migrate it, beside the
+    fork's `sandbox` kind.
+  - `FilePreviewPanel.tsx` takes upstream's HTML frame and grant renewal
+    (#39736), fed by the fork's `frameRevision` ahead of `fileRevision`.
+    `AttachmentFilePreview.browser.test.tsx` now runs the renewal case for
+    both revisions, and the file joins `file-preview-panel`.
+  - `routeTree.gen.ts` was regenerated.
+  - `secretRequest.ts` (client-runtime) and `orchestrationV2.ts` take
+    upstream's multi-value fields (#31257) and keep the fork's `storage` note.
+  - The lockfile was taken from upstream and re-installed.
+- Fix: `sandboxSurfaces.ts` and its test named the removed `side-chat` kind.
+  `SANDBOX_INDEPENDENT_KINDS` now holds `thread` and `linked-thread`, and
+  `sandbox-lifecycle-controls` says so.
+- Unsupported methods: 8 ADDs, now union entries. `peerLinks.names`,
+  `subscribeThread`, `threadHistoryPage`, `threadItem`, `pairClient` and
+  `pairLink` extend the linked-environments family, and
+  `provider.mcpSignIn.start` / `complete` are the agent MCP sign-in (#39921).
+  See [methods](./gaps.md#methods-the-backend-does-not-dispatch) and
+  [MCP](./gaps.md#outside-agents-cannot-sign-in-to-an-mcp-server-here); the
+  secret-request and typed-result notes are in the methods entry, and backend
+  fixes under
+  [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
+  The child-task sidebar gap was already closed by fork #304 and is struck;
+  `sidebar-hidden-thread` and `thread-shell-subtasks` now record the
+  `isListed` argument.
+- duplicate-adds: one false positive, two `GitVcsDriverCore.test.ts` cases
+  that share a fetch predicate, recorded as `git-vcs-fetch-predicate`.
+- Sweep: 9 hits. `PeerClientPairing`, `PeerThreadRelay` and mobile
+  `linkedEnvironmentPrefill` are linked-environment surfaces Moatless leaves
+  unreached; `oauthCallback` serves the MCP sign-in above; the eval proxy test
+  and two `scripts/scenarios/*.e2e.ts` hits are test-only. No new workflows.
+- Commit: `--no-verify` (knip).
+- Verification: duplicate-adds, tripwires, resolution-check,
+  unsupported-methods, lockfile, fmt, lint, typecheck and build are green.
+  The parallel test pass timed out at an hour, so the unfinished packages ran
+  one at a time. Every package passes except registered sandbox gaps:
+  - Web: 643/673 files in the package run with `PLAYWRIGHT_BROWSERS_PATH` at a
+    fetched headless shell 1248 (the image ships 1254). `Sidebar`,
+    `FilePreviewPanel` and `goToDefinition` failed only under load and pass
+    alone (10, 15 and 3 tests).
+  - t3: Node 24 (`ProjectionStore`, `Orchestrator.control-reads`,
+    `outboundHttp`), `ServerBrowser*`, `AntigravityInstallation`, and the
+    background-fetch case, which fails identically on fork main and is now
+    [its own gap](./gaps.md#the-background-upstream-fetch-test-sees-no-fetch-in-this-sandbox).
+  - ssh `tunnel.test.ts` (PID 1) and opencode `OpenCodeServerLedger`.
+  - Desktop 125/125 and mobile 326/326 files.
+
 ## 2026-11-20 — upstream db51b6719f
 
 - Upstream: `db51b6719f` from base `d06eaff2f4` (`263` commits). Branch point:
