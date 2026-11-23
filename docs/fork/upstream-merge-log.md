@@ -28,6 +28,47 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-22 — upstream c7a9fba06
+
+- Upstream: `c7a9fba06` from base `bac0508e08` (`170` commits). Branch point:
+  `main`; no open merge PR to stack on.
+- Landed: `1652` files from `git diff HEAD^1 HEAD` against `1651` in the
+  upstream range; the extra one is the fork's `inventory.json`. Fork delta
+  `788` files.
+- Conflicts: 6, all `converged`.
+  - `agentContextBudget.json` takes upstream's values plus 108 (`59160`).
+  - `DiffPanel.tsx` takes upstream's multi-repository scopes (#35925) and its
+    `turnDiffsOnly` branch, with `FEATURES.turnDiffs` re-wrapped round Latest
+    turn and the Turn submenu and the `openInEditor` early return kept.
+  - `ChatOverlayHosts.tsx` takes upstream's "Revert repositories too" label
+    inside the fork's `FEATURES.checkpointFileRestore` gate.
+  - `SettingsSidebarNav.tsx`, its composition test and `settingsSearch.ts`
+    take upstream's `settingsNavGroups(hasSecretProvidersEnvironment)` (#40594
+    moved the Secrets flag to server `featureFlags`; the fork never built with
+    the old `T3CODE_FEATURE_SECRETS`, so no change here) and filter it through
+    `settingsPathEnabled`.
+  - The lockfile was taken from upstream and re-installed.
+- Fix: upstream's new Secrets case in `settingsSearch.test.ts` lacked the
+  fork's `forgejoEnabled` availability field.
+- Unsupported methods: 5 ADDs, now union entries. The four `workspace.*`
+  folder methods are [multi-repository projects](./gaps.md#methods-the-backend-does-not-dispatch);
+  `server.getSettings` became a declared stub in soaplabs/moatless#1565.
+- duplicate-adds: `git-vcs-fetch-predicate` stopped colliding and was deleted.
+  The ten `i18n/translations/*.json` auto-merged with both sides' keys, which
+  is the right result; they stay unlisted.
+- Sweep: 4 hits. Three are the TanStack Source forge (#40207), off behind
+  upstream's `featureFlags.tanstackSource`; `authScopeOptions.test.ts` is a
+  copy helper's test. No new workflows.
+- Commit: `--no-verify` (knip, the same 28 exports).
+- Verification: everything but tests green. Tests: every package passes
+  except registered sandbox gaps. In t3 those are Node 24, `ServerBrowser*`,
+  `AntigravityInstallation`, the `/tmp` sticky bit (`CodexChatGptAuth`,
+  `CodexManagedRuntime`) and `insteadOf` (`GitVcsDriver*`,
+  `RepositoryIdentityResolver`, `RunFinalizationService`). ssh `tunnel` and
+  opencode `OpenCodeServerLedger` also fail. Web passes 678/679 files with
+  [a fetched headless shell](./gaps.md#the-sandbox-ships-a-different-playwright-headless-shell-than-the-lockfile-pins).
+  The two `Sidebar.browser.test.tsx` cases failed under load and pass alone.
+
 ## 2026-11-21 — upstream bac0508e0
 
 - Upstream: `bac0508e0` from base `db51b6719f` (`170` commits). Branch point:

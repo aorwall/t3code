@@ -342,8 +342,10 @@ what a person loses, which is the part the derivation cannot tell you:
   star prompt asks Moatless users to star T3 Code_ below. Closes when Moatless
   dispatches a method; delete its union entry then.
 - **Editing server settings** — `server.updateSettings`, `upsertKeybinding`,
-  `removeKeybinding`, `updateProvider`. Reading is served (`server.getSettings`,
-  `getConfig`), so Settings renders and nothing in it can be saved.
+  `removeKeybinding`, `updateProvider`. Reading is served through
+  `server.getConfig`, so Settings renders and nothing in it can be saved.
+  `server.getSettings` itself is a declared stub since soaplabs/moatless#1565
+  (no client here calls it), and carries a union entry from the 2026-11-22 merge.
   `server.updateSettings` is dispatched for one pair only: it saves a viewer's
   `hiddenThreadTags` / `hideTaggedThreads` (in `users.settings`) and refuses a
   patch naming any other key with `UnsupportedMethodError`, which is why its
@@ -766,6 +768,9 @@ what a person loses, which is the part the derivation cannot tell you:
   recorded as the `issues-*-shared-union` and `issue-trackers-list-shared-union`
   exceptions in the inventory. Closes when Moatless serves those three; delete
   the union entries and those exceptions then.
+  The 2026-11-22 merge added a TanStack Source forge and tracker (#40207)
+  behind upstream's server-side `featureFlags.tanstackSource` (#40594), which
+  Moatless never reports, so nothing shows; it is one more tracker not served.
 - **Typed run results** — the 2026-11-21 merge lets a turn declare an
   `outputSchema` and return a value the server checks against it (#38874):
   the agent submits it with the `run.output.submit` command, and the client
@@ -774,6 +779,19 @@ what a person loses, which is the part the derivation cannot tell you:
   `outputSchema` nor emits the event, so no run carries an `output`. Upstream
   uses it for the CLI and scheduled tasks; a Moatless Loop result would be the
   counterpart. Nothing to delete when it closes.
+
+- **Multi-repository projects** — the 2026-11-22 merge lets a project track
+  several repository folders (#35925): `workspace.listFolders`,
+  `scanFolders`, `taskFolder` and `addTaskFolderRepository` list a project's
+  tracked folders and a thread's task folder, and the Diff panel, thread
+  details and revert dialog grow per-repository scopes from them. Moatless
+  dispatches none, so the four carry union entries. `DiffPanel.tsx` and the
+  revert dialog ask only for a project with `trackedFolders`, which Moatless
+  never publishes; `ThreadDetailsPanel.tsx` asks `taskFolder` for any server
+  thread with a `worktreePath`, is refused, and falls back to the pre-merge
+  single-folder view. No fork gate was added. Closes when Moatless models a
+  task over several repositories and dispatches the family; delete the four
+  union entries then.
 
 - **Check:** run `unsupported-methods.mjs` rather than reading this list. Where
   the two sides come from is _Deriving the unsupported set_ in the inventory.
@@ -1308,6 +1326,26 @@ Upstream server fixes the fork cannot use, because Moatless owns the surface
 itself. None is a placeholder here — there is nothing in this repository holding
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
+
+- **The c7a9fba06 range (2026-11-22 merge) — settlement, queueing,
+  delegation and git.** A stop-on-settle action no longer blocks automatic
+  settlement (#40489); a merge does not settle an unlinked thread sitting on
+  another thread's PR branch (#40564); a skipped settle script logs that its
+  worktree is gone (#40627). A shared checkout refuses ref switches while a
+  thread works in it (#38271). A missed steer keeps its queue position
+  (#40622), a slash command sent mid-turn waits rather than steering (#40316),
+  a queued message with no model takes the thread's current pick (#40373), and
+  queued messages stop waiting out timed-out checkpoints in a shared folder
+  (#40411). `t3_thread_wait` stops polling a first run or an async question
+  (#40633, #40604, #40137), and a delegated result reaches its parent when the
+  first update fails (#37225). Threads are told when a provider exit kills
+  their background work (#40170). A branch rename whose ref moved under a
+  locked config counts as done (#40361), a Conventional Commits repository
+  gets a Conventional Commit PR title (#40571), and about twenty commits cut
+  git process calls in status and ref reads (`GitVcsDriverCore.ts`,
+  `GitManager.ts`; e.g. #40533, #40450, #40305). Signed URLs are redacted in
+  logs and traces (#40133). Review each against `crates/`, and remove the item
+  when an equivalent backend test passes.
 
 - **The bac0508e0 range (2026-11-21 merge) — settlement, delegation, PR
   tools and clones.** A thread does not auto-settle while one of its terminals
@@ -2739,6 +2777,21 @@ on fork main `3fe6756c6`, whose test and driver match this merge byte for byte
 - **Check:** `vp test run src/vcs/GitVcsDriverCore.test.ts -t 'makes background upstream status fetches non-interactive'`
   in `apps/server`.
 - **Then here:** nothing to delete; strike this entry when the check passes.
+
+### The sandbox ships a different Playwright headless shell than the lockfile pins
+
+The web package's browser tests launch `chromium_headless_shell-1248`, which
+the lockfile's Playwright pins; the sandbox image ships 1254 under
+`/opt/playwright-browsers`. Every browser test file fails at
+`browserType.launch: Executable doesn't exist`, so `@t3tools/web` reads as one
+red package with no file named, and a merge spends a full pass finding out why.
+The 2026-11-21 and 2026-11-22 merges both fetched it by hand:
+`PLAYWRIGHT_BROWSERS_PATH=/opt/moatless/workspace/pw-browsers pnpm exec
+playwright install chromium-headless-shell` in `apps/web`, then the suite run
+with the same variable. Closes when the image's browser revision matches the
+lockfile's (`ls /opt/playwright-browsers` lists the revision `pnpm exec
+playwright install --dry-run chromium-headless-shell` names); nothing to delete
+here then.
 
 ### The full suite needs a raised heap
 

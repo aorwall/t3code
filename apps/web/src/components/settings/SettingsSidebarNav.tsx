@@ -55,13 +55,16 @@ import { scrollToSettingsTarget } from "./settingsLayout";
 import {
   searchSettings,
   revealSettingsSearchTarget,
-  SETTINGS_NAV_GROUPS,
+  settingsNavGroups,
   SETTINGS_NAV_LABELS,
   SETTINGS_SECTION_LABELS,
   type SettingsPath,
   type SettingsSearchItem,
 } from "./settingsSearch";
-import { useAvailableSettingsSearchItems } from "./useAvailableSettingsSearchItems";
+import {
+  useAvailableSettingsSearchItems,
+  useHasSecretProvidersEnvironment,
+} from "./useAvailableSettingsSearchItems";
 import { handleSettingsSectionKeyDown } from "./settingsSectionNavigation";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 
@@ -142,18 +145,17 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const navigate = useNavigate();
   const currentHash = useLocation({ select: (location) => location.hash });
   const activePath = SETTINGS_DETAIL_PAGE_PARENTS[pathname] ?? pathname;
-  // Fork: sections this server cannot back leave the nav, and a group left
-  // with none leaves with them. Per render: FEATURES is unset at module scope.
-  const navGroups = SETTINGS_NAV_GROUPS.map((group) => ({
-    ...group,
-    paths: group.paths.filter(settingsPathEnabled),
-  })).filter((group) => group.paths.length > 0);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   // Below md the nav is an icon rail; searching expands it over the page.
   const [compactSearchOpen, setCompactSearchOpen] = useState(false);
   const [activeResultIndex, setActiveResultIndex] = useState(0);
   const searchableItems = useAvailableSettingsSearchItems();
+  // Fork: sections this server cannot back leave the nav, and a group left
+  // with none leaves with them. Per render: FEATURES is unset at module scope.
+  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment())
+    .map((group) => ({ ...group, paths: group.paths.filter(settingsPathEnabled) }))
+    .filter((group) => group.paths.length > 0);
   // Fork: a result for a section the nav hides lands on a redirect.
   const results = searchSettings(query, searchableItems, m).filter((item) =>
     settingsPathEnabled(item.to),
