@@ -14,8 +14,7 @@ import type { ExecutionEnvironmentDescriptor } from "@t3tools/contracts";
  */
 const SURFACES = {
   /**
-   * Per-turn git diffs: the diff panel's "Latest turn" / "Turn" scopes and the
-   * inline changed-files cards under each assistant turn. Backed by the
+   * Per-turn git diffs: the diff panel's "Latest turn" / "Turn" scopes. Backed by the
    * `orchestration.getTurnDiff` / `getFullThreadDiff` RPCs, which the backend
    * does not serve. Working-tree and branch-range diffs are unaffected.
    */
@@ -237,6 +236,7 @@ export const FEATURE_BY_SETTINGS_SEARCH_ID: Readonly<Record<string, FeatureName>
   "simlock-hosts": "serverBehaviorSettings",
   "prompt-suggestions-beta": "serverBehaviorSettings",
   "worktree-fast-checkout": "serverBehaviorSettings",
+  "workflows-beta": "serverBehaviorSettings",
   diagnostics: "diagnostics",
   "mobile-app": "connections",
 };
