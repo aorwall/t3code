@@ -174,6 +174,7 @@ describe("searchSettings", () => {
       // Fork: the Version control page's Forgejo entry.
       "version-control-forgejo",
       "linked-environments",
+      "agent-feedback",
     ]);
     expect(available.map((item) => item.id).filter((id) => gatedIds.has(id))).toEqual([]);
   });

@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { FolderPlusIcon, SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -9,9 +9,8 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
-// Fork: Moatless owns project creation, and the thread list is a browse over
-// someone else's work as often as it is over your own.
-import { FEATURES } from "~/fork/features";
+// Fork: the thread list is a browse over someone else's work as often as it
+// is over your own.
 import { SidebarThreadFilter } from "~/fork/SidebarThreadFilter";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
@@ -20,7 +19,6 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
   projectScope: ReactNode;
-  onNewProject: () => void;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
@@ -39,7 +37,6 @@ export interface SidebarThreadHeaderProps {
 export function SidebarThreadHeader({
   hasProjects,
   projectScope,
-  onNewProject,
   onNewThread,
   newThreadDisabled,
   newThreadShortcutLabel,
@@ -106,12 +103,6 @@ export function SidebarThreadHeader({
         {hasProjects ? (
           <>
             {projectScope}
-            {/* Fork: Moatless owns project creation, so the button is gated. */}
-            {FEATURES.projectManagement ? (
-              <SidebarHeaderIconButton label={gt("Add project")} onClick={onNewProject}>
-                <FolderPlusIcon />
-              </SidebarHeaderIconButton>
-            ) : null}
             {/* Fork: who the listed threads belong to, and whether closed ones
                 are among them. */}
             <SidebarThreadFilter />

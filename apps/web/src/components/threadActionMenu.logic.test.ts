@@ -13,6 +13,7 @@ const baseState: ThreadActionMenuState = {
   canSnoozeNow: true,
   isRegeneratingTitle: false,
   isRunning: false,
+  hasCompletedRun: true,
   isPublic: false,
   isFollowed: true,
   supports: {
@@ -188,6 +189,14 @@ describe("buildThreadActionMenuItems", () => {
     const unsupported = ids({ ...state, supports: { ...state.supports, follow: false } });
     expect(unsupported).not.toContain("follow");
     expect(unsupported).not.toContain("unfollow");
+  });
+
+  it.each([
+    ["while the thread is running", { isRunning: true }],
+    ["before any run has completed", { hasCompletedRun: false }],
+  ])("omits mark unread %s", (_, overrides) => {
+    const items = buildThreadActionMenuItems({ ...baseState, ...overrides });
+    expect(items.map((item) => item.id)).not.toContain("mark-unread");
   });
 
   it("disables only rename where no inline title editor exists", () => {

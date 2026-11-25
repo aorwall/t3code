@@ -229,14 +229,6 @@
       "see": "`PullRequestRpcError` in packages/contracts/src/rpc.ts"
     },
     {
-      "id": "pull-requests-generateReviewGuide-shared-union",
-      "method": "pullRequests.generateReviewGuide",
-      "direction": "DROP",
-      "reason": "Served, but shares `PullRequestRpcError` with methods Moatless does not dispatch; see `pull-requests-summary-shared-union`.",
-      "retiredWhen": "With `pull-requests-summary-shared-union`.",
-      "see": "`PullRequestRpcError` in packages/contracts/src/rpc.ts"
-    },
-    {
       "id": "pull-requests-invalidate-shared-union",
       "method": "pullRequests.invalidate",
       "direction": "DROP",
@@ -271,14 +263,6 @@
     {
       "id": "pull-requests-preview-shared-union",
       "method": "pullRequests.preview",
-      "direction": "DROP",
-      "reason": "Served, but shares `PullRequestRpcError` with methods Moatless does not dispatch; see `pull-requests-summary-shared-union`.",
-      "retiredWhen": "With `pull-requests-summary-shared-union`.",
-      "see": "`PullRequestRpcError` in packages/contracts/src/rpc.ts"
-    },
-    {
-      "id": "pull-requests-reviewGuide-shared-union",
-      "method": "pullRequests.reviewGuide",
       "direction": "DROP",
       "reason": "Served, but shares `PullRequestRpcError` with methods Moatless does not dispatch; see `pull-requests-summary-shared-union`.",
       "retiredWhen": "With `pull-requests-summary-shared-union`.",
@@ -501,7 +485,15 @@
       "see": "`IssueTrackerRpcError` in packages/contracts/src/rpc.ts, and 'Issue trackers' in gaps.md"
     }
   ],
-  "duplicateAddExceptions": [],
+  "duplicateAddExceptions": [
+    {
+      "id": "thread-action-menu-it-each",
+      "path": "apps/web/src/components/threadActionMenu.logic.test.ts",
+      "line": "it.each([",
+      "reason": "Two different parameterized tests open with the same line: the fork's Follow/Unfollow table and upstream's mark-unread table (2026-11-24). Both are wanted; deleting either drops a test.",
+      "retiredWhen": "Either test stops being an `it.each([` table, or the fork's Follow/Unfollow test leaves this file."
+    }
+  ],
   "pathPolicy": [
     {
       "id": "primary-auth",
@@ -773,10 +765,16 @@
       "note": "Take upstream, then re-add the hosted-environment method entries: sandbox.status, sandbox.start, and sandbox.stop."
     },
     {
-      "id": "server-cli-entrypoint",
-      "paths": ["apps/server/src/binCli.ts"],
+      "id": "fake-environment-attachment-uploads",
+      "paths": ["apps/web/test/fakeEnvironment.ts"],
       "verdict": "converged",
-      "note": "Take upstream, then re-drop the two `pairCommand` lines (the command list lives in binCli.ts since upstream split it out of bin.ts in 2026-10) — the `./cli/pair.ts` import and the entry in the command list. This is the companion to the deletedUpstreamPaths entry for apps/server/src/cli/pair.ts: deleting the module without dropping its two references here is a build failure, and taking upstream's side of this file whole restores a command whose module does not exist. Moatless replaces device pairing, so the command has nothing to talk to. Drop this entry if the fork ever restores cli/pair.ts."
+      "note": "Take upstream, then keep `attachmentUploads: true` in the fake descriptor's capabilities. ChatView.tsx still gates uploads on that capability (see the `attachmentUploads` bullet in gaps.md), while upstream's fixture advertises only `fileAttachments`; without the line, upstream's phone-composer attach test (#41021) never sees an Attach files button. Drop it with ChatView's capability checks."
+    },
+    {
+      "id": "server-cli-entrypoint",
+      "paths": ["apps/server/src/binCli.ts", "apps/server/src/feedback/FeedbackReport.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then re-drop `t3 pair` from `T3_CLI_COMMANDS` in FeedbackReport.ts (since 2026-11-24 `cli/feedback.test.ts` asserts that list equals binCli's listed commands), and re-drop the two `pairCommand` lines (the command list lives in binCli.ts since upstream split it out of bin.ts in 2026-10) — the `./cli/pair.ts` import and the entry in the command list. This is the companion to the deletedUpstreamPaths entry for apps/server/src/cli/pair.ts: deleting the module without dropping its two references here is a build failure, and taking upstream's side of this file whole restores a command whose module does not exist. Moatless replaces device pairing, so the command has nothing to talk to. Drop this entry if the fork ever restores cli/pair.ts."
     },
     {
       "id": "server-ws-layer-hoist",
@@ -830,11 +828,9 @@
         "packages/client-runtime/src/operations/commands.ts",
         "packages/client-runtime/src/state/threadCommands.ts",
         "apps/web/src/components/chat/MessagesTimeline.tsx",
-        "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
         "apps/web/src/components/chat/MessagesTimeline.logic.ts",
         "apps/web/src/components/ChatView.tsx",
         "apps/web/src/components/chat/useTimelineRewind.ts",
-        "apps/web/src/components/chat/TimelineAssistantRows.tsx",
         "apps/web/src/components/chat/ThreadRelationshipsControl.tsx"
       ],
       "verdict": "converged",
@@ -1006,7 +1002,7 @@
       "id": "sidebar-fork-chrome",
       "paths": ["apps/web/src/components/sidebar/SidebarThreadHeader.tsx"],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply the FEATURES.projectManagement gate on the New project button beside the fork-only SidebarThreadFilter. Upstream's compact-rail work rewrites the header's layout without touching either anchor, so the conflict is usually the import block alone — keep both fork import lines."
+      "note": "Take upstream, then keep the fork-only SidebarThreadFilter beside `projectScope` in the header. Since 2026-11-24 upstream has no Add project button here (#33057): it is the `ADD_PROJECT_SCOPE_ITEM_VALUE` row of the project-scope picker in Sidebar.tsx, and the FEATURES.projectManagement gate is a conditional spread on that entry in `projectScopeItems`. Re-apply it there; the render and select branches for the row stay upstream's, since an absent item never reaches them."
     },
     {
       "id": "root-route",
@@ -1125,7 +1121,7 @@
       "id": "agent-context-budget",
       "paths": ["apps/server/src/provider/agentContextBudget.json"],
       "verdict": "converged",
-      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18 and 2026-11-22). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
+      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22 and 2026-11-24). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
     },
     {
       "id": "fork-additive-web-files",
@@ -1231,7 +1227,7 @@
       "id": "typecheck-toolchain",
       "paths": [
         "pnpm-workspace.yaml",
-        "docs/operations/development.md",
+        "docs/operations/00_development.md",
         "apps/desktop/vite.config.ts"
       ],
       "verdict": "theirs",
@@ -1645,14 +1641,12 @@
         "packages/client-runtime/src/operations/commands.ts",
         "packages/client-runtime/src/state/threadCommands.ts",
         "apps/web/src/components/chat/MessagesTimeline.tsx",
-        "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
         "apps/web/src/components/chat/ThreadForkDialog.tsx",
         "apps/web/src/components/chat/ThreadForkDialog.browser.test.tsx",
         "apps/web/src/components/ChatView.tsx",
         "apps/web/src/fork/threadFork.ts",
         "apps/web/src/fork/threadFork.test.ts",
-        "apps/web/src/components/chat/useTimelineRewind.ts",
-        "apps/web/src/components/chat/TimelineAssistantRows.tsx"
+        "apps/web/src/components/chat/useTimelineRewind.ts"
       ],
       "mustSurvive": "Hovering an assistant message with a completed or interrupted turn shows a fork icon beside the copy button. While the thread's newest turn is still running, the icon stays visible on messages from an earlier, already-ended turn and hides only on messages from that running turn itself — cutting below the open turn is allowed, cutting at or into it is not, matching the backend's own gate. `parseMoatlessTurnNumber` (`apps/web/src/fork/threadFork.ts`) reads the turn number off the wire `TurnId` to compare; either turn number failing to parse hides the icon. Clicking it opens a dialog rather than forking immediately: a same-sandbox toggle (on by default — it is the only checkout that resumes this conversation, and the dialog says so when switched off) and an optional first message. There is no branch control — a fork always runs on its source's branch. Confirming mints a thread id client-side, dispatches `thread.fork` with that id, the source thread's id, the hovered message's turn number, and the dialog's fields, then navigates to the new thread the same way starting a thread from a proposed plan does — same wait-for-started-thread and cleanup-on-failure path. Until the fork settles, the source thread's Lineage section in the thread details panel shows it as a spinner row (`apps/web/src/fork/pendingForks.tsx`, hooked into `ThreadRelationshipsControl.tsx`), and shows the section for it even when the thread has no other lineage. Only the server's `OrchestrationV2DispatchCommandError` ends the fork as refused (`isForkRefusal`); any other failure, including the interrupt a dropped socket causes while a long source forks, waits up to `FORK_ARRIVAL_TIMEOUT_MS` for the client-minted thread and opens it if it arrives. Moatless is the only backend that runs `thread.fork`; the bundled server refuses it rather than fabricate a session-less copy."
     },

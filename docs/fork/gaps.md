@@ -196,8 +196,9 @@ Three it did not advertise now run unconditionally:
 
 - **Closes when:** every deployment sets `SESSION_JWT_SECRET`, and Moatless
   answers `projectClones` with an empty list.
-- **Then here:** delete this entry, and the capability checks `ChatView.tsx`
-  still carries for `attachmentUploads` and `questionAttachments`.
+- **Then here:** delete this entry, the capability checks `ChatView.tsx`
+  still carries for `attachmentUploads` and `questionAttachments`, and the
+  `attachmentUploads: true` line they need in `apps/web/test/fakeEnvironment.ts`.
 
 ### Moatless grants the new permission scopes only through their legacy parents
 
@@ -481,8 +482,23 @@ what a person loses, which is the part the derivation cannot tell you:
   Closes when the backend dispatches both methods.
 - **Per-turn diffs** — `orchestration.getTurnDiff`, `getFullThreadDiff`. The
   diff panel's working-tree and branch-range scopes work; "Latest turn" / "Turn"
-  and the inline changed-files cards under each assistant turn do not. Holds
-  open `turnDiffs`.
+  do not. Holds open `turnDiffs`.
+- **Review guides** — `pullRequests.reviewGuide`, `generateReviewGuide`.
+  Moatless removed its review-guide feature (moatless #1576) and now declares
+  both refused, so the pull request panel's review guide fails. The shared
+  `PullRequestRpcError` already carries `UnsupportedMethodError`. Closes when
+  the backend serves them again; nothing to delete here.
+- **Workflows and agent feedback** — the nine `workflows.*` methods and
+  `agentFeedback.answerRequest`, new upstream in the 2026-11-24 merge (#38882,
+  #38884, #35871). Upstream's server runs multi-step workflows from files in its
+  T3 home and lets agents file feedback reports; Moatless has neither runtime,
+  and reports neither `workflowsEnabled` nor `capabilities.agentFeedback`, so
+  no workflow surface or feedback card appears. The Labs page's Workflows row
+  is behind `FEATURES.serverBehaviorSettings` (with its `workflows-beta` search
+  id); the Agent feedback row and its search item hide themselves on the absent
+  capability. Holds open those ten union
+  entries in `packages/contracts/src/rpc.ts`. Closes when
+  `unsupported-methods.mjs` reports them as DROP; delete the entries then.
 - **Workflow scripts** — `orchestration.getWorkflowScript`, also new upstream.
   No client here calls it yet (the `workflowScript` query atom has no
   consumer), Moatless marks no message `workflowScript`, and the file it reads
@@ -496,7 +512,7 @@ what a person loses, which is the part the derivation cannot tell you:
   every ten seconds instead). Moatless dispatches the reads (`list`,
   `listStats`, `summary`, `detail`, `preview`, `activity`, `checks`, `stack`,
   `changeBreakdown`, `linkedThreads`, `threadComments`, `diffFileContents`,
-  `reviewGuide`, `generateReviewGuide`, `invalidate`), `subscribeRefreshes`,
+  `invalidate`), `subscribeRefreshes`,
   and the writes (`comment`, `replyToThread`, `setThreadResolution`,
   `submitReview`, `setReaction`, `update`, `updateComment`, `setLabels`,
   `labelCandidates`, `requestReviewers`, `reviewerCandidates`, and `runAction`
@@ -1326,6 +1342,24 @@ Upstream server fixes the fork cannot use, because Moatless owns the surface
 itself. None is a placeholder here — there is nothing in this repository holding
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
+
+- **The e9c952495c range (2026-11-24 merge) — run ends, stops, delegation,
+  deleted threads and transport.** A run finishes when the provider turn ends
+  rather than after checkpoint capture (#41362); an accepted Stop no longer
+  ends the run as completed (#41685), and cancellations survive capture
+  (#31349). Settling no longer ends background work the agent waits on
+  (#31449); queued messages stay visible when a restart cancels their run
+  (#41307); a declined steer of a delegated completion still wakes the parent
+  (#41521), and a stopped parent is told which delegated tasks the Stop
+  interrupted (#34499). Snapshot, transcript and resume reads on a deleted
+  thread report it missing (#41866, #41874). Inactive threads with an open PR
+  branch are kept (#41116); cleanup removes merged subagent worktrees (#41694).
+  Idle provider sessions free memory after two minutes (#41174). API bodies
+  default to a 1 MiB limit (#41747), early requests get a 503 rather than
+  hanging (#41627), and an idle `/ws` behind a proxy no longer drops every 60s
+  (#40932). Checkpoint capture no longer walks every reflog (#41177), and T3's
+  own git commands do not start auto maintenance (#41200). Review each against
+  `crates/`, and remove the item when an equivalent backend test passes.
 
 - **The c7a9fba06 range (2026-11-22 merge) — settlement, queueing,
   delegation and git.** A stop-on-settle action no longer blocks automatic

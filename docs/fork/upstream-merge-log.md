@@ -28,6 +28,62 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-24 — upstream e9c952495c
+
+- Upstream: `e9c952495c` from base `c7a9fba06b` (`445` commits). Branch point:
+  `main`; no open merge PR to stack on.
+- Pre-merge: `typecheck-toolchain` re-pointed to `docs/operations/00_development.md`;
+  upstream pruned and numbered `docs/internals` and `docs/operations` (#41330).
+- Landed: `1419` files from `git diff HEAD^1 HEAD` against `1416` in the
+  upstream range; the three extra files are the fork's `features.ts`, `gaps.md`
+  and `inventory.json`. Fork delta `786` files.
+- Conflicts: 16, resolved by verdict.
+  - `AGENTS.md` (`decide`): kept the fork's shape and re-pointed every link to
+    upstream's renamed docs. Took in upstream's new facts: the Agents surface
+    rule, marketing i18n, the numbered internal-docs index, and the PR and forge
+    rules.
+  - Upstream removed the changed-files card under assistant turns (#41317).
+    `TimelineAssistantRows.tsx` and `MessagesTimeline.browser.test.tsx` are now
+    upstream verbatim, and both are out of the `thread-fork` paths.
+  - Upstream moved Add project into the project-scope picker (#33057). The
+    `FEATURES.projectManagement` gate is now a conditional spread on
+    `projectScopeItems` in `Sidebar.tsx` (`sidebar-fork-chrome` rewritten).
+  - `LabsSettingsPanel.tsx`: the new Workflows row is inside the
+    `serverBehaviorSettings` gate, with its search id. Agent feedback hides
+    itself on the absent capability.
+  - `ArchivedThreadsPanel.tsx`: the title `Link` was moved into upstream's new
+    `renderRow`.
+  - `agentContextBudget.json` is upstream plus 108 (`61817`).
+  - The rest kept both sides. The lockfile was taken from upstream and
+    re-installed; its auto-merge was broken (`effect@4.1.5`).
+- Fixes: `terminalSessions.ts`'s new labels atom reads `.terminals`.
+  `FeedbackReport.ts` drops `t3 pair` (`server-cli-entrypoint`).
+  `test/fakeEnvironment.ts` advertises `attachmentUploads`
+  (`fake-environment-attachment-uploads`; upstream's #41021 test failed without
+  it).
+- Unsupported methods: 10 ADDs are now union entries: `workflows.*` and
+  `agentFeedback.answerRequest`, see
+  [gaps](./gaps.md#methods-the-backend-does-not-dispatch). Two review-guide
+  exceptions went stale (moatless #1576 removed the feature) and were deleted.
+- duplicate-adds: one declared exception, `threadActionMenu.logic.test.ts`
+  `it.each([`.
+- Sweep: 26 hits. All are upstream's own server, cloud, evals, docs or
+  scenarios files, so none is fork-owned and all were taken. New workflows:
+  `mobile-eas-preview-build.yml` and `mobile-eas-production-build.yml`. Disable
+  both after the merge lands.
+- Commit: `--no-verify` (knip, the same 27 exports).
+- Verification: everything but tests is green.
+  - Tests: every package passes except registered sandbox gaps: ssh `tunnel`,
+    opencode `OpenCodeServerLedger`, and in t3 the `ServerBrowser*`,
+    `/tmp`-sticky-bit, `insteadOf` and `AntigravityInstallation` files.
+  - New in t3, both from the sandbox's Node 24:
+    `Orchestrator.control-reads` and `ProjectionStore` call
+    `StatementSync.stat`, and `outboundHttp` hits the `setTypeOfService` probe
+    ([Node 24](./gaps.md#ci-and-the-image-build-run-node-24-not-enginesnode)).
+  - Web, with a fetched headless shell: 672/674 files in the full run. The
+    two `FilePreviewPanel` scroll cases pass alone; the `ChatView` attach case
+    was the fixture fix above.
+
 ## 2026-11-22 — upstream c7a9fba06
 
 - Upstream: `c7a9fba06` from base `bac0508e08` (`170` commits). Branch point:

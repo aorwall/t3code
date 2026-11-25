@@ -29,7 +29,7 @@ Before merging upstream, deciding whether a file is ours or theirs, or making a 
 
 **Environment** is one server the client is connected to plus the machine, filesystem, provider credentials, and state it owns — here, a Moatless deployment. **Project** is an environment-local workspace record rooted at a directory. **Thread** is the durable conversation and work history for a project; against Moatless it is a Task. **Turn** is one user-to-agent cycle including follow-up work like checkpointing. **Provider** is the agent runtime on the other end. **T3 home** is the bundled server's base data directory.
 
-Full glossary with file links: [docs/internals/glossary.md](./docs/internals/glossary.md).
+Full glossary: [docs/internals/00_glossary.md](./docs/internals/00_glossary.md).
 
 ## The three ways to hurt yourself
 
@@ -46,9 +46,10 @@ The most common defect in this repo is a change that works on the path you teste
 - **Entry points.** A behavior reachable from the chat view is usually also reachable from Settings, the command palette, and a keybinding.
 - **Viewports.** The fork's one client is `apps/web`, and it is used from a desktop browser and from a phone browser. A pointer-only affordance is half a feature here.
 - **The other clients.** `apps/desktop` wraps web, `apps/mobile` is React Native, and shared logic lives in `packages/client-runtime` — so a change there is not web-only. They are not fork targets, but they have to keep compiling for the next merge, and CI does not typecheck them: run `vp run --filter <package> typecheck` yourself on any of them you change.
+- **Agents.** A capability a user triggers is a service method that MCP tools and scheduled tasks can reach too, not inline handler code.
 - **Contracts.** Anything crossing the wire is typed in `packages/contracts`, and the implementation on the other end is Moatless. A schema change that no Moatless RPC serves is a button that returns an error.
 - **Reverse states.** If you added a way in, add the way out and the way to see it. Snooze needs unsnooze, close needs reopen. A one-way door is a bug.
-- **Docs.** `docs/` splits by audience: user-visible behavior in `docs/user/` (shipped-product voice, no repo tooling or source paths), architecture and contributor changes in `docs/internals/`, runbooks in `docs/operations/`, new vocabulary in `docs/internals/glossary.md`.
+- **Docs.** `docs/` splits by audience: user-visible behavior in `docs/user/` (shipped-product voice, no repo tooling or source paths), architecture and contributor changes in `docs/internals/`, runbooks in `docs/operations/`, new vocabulary in `docs/internals/00_glossary.md`.
 
 ## Documentation
 
@@ -72,10 +73,10 @@ Most code changes do not need an internal documentation change. Agents can read 
 
 Clients send typed WebSocket requests. The server turns them into _commands_. The _orchestrator_ (`apps/server/src/orchestration-v2/Orchestrator.ts`) serializes commands and decides _events_ without doing any I/O. The _event sink_ commits those events, the _projections_ the UI reads, the _command receipt_, and _outbox_ effects in one transaction. The _effect worker_ then runs the effects, such as starting a provider turn or capturing a checkpoint, and feeds results back as commands. Provider CLIs run as subprocesses; per-provider _adapters_ translate their native protocols into orchestration events. Each turn ends with a _checkpoint_, a hidden git ref, so the app can diff and restore.
 
-Architecture and its constraints: `docs/internals/overview.md`. Glossary: `docs/internals/glossary.md`
+Architecture and its constraints: `docs/internals/01_architecture.md`. Glossary: `docs/internals/00_glossary.md`.
 That describes `apps/server`. It is also the vocabulary the wire is written in, so it is what Moatless implements on the other side of `/ws` — read it as the contract's model, not as the code running behind the fork's client.
 
-- `apps/server` — WebSocket, orchestration, providers, checkpointing. Effect-heavy: read [Effect services](docs/internals/effect-services.md) before adding server code, and `.repos/effect/LLMS.md` for the Effect library itself. Server features are services and transports stay thin: a `ws.ts` handler, HTTP route or MCP tool decodes input, calls one service method, and maps errors.
+- `apps/server` — WebSocket, orchestration, providers, checkpointing. Effect-heavy: read [Effect services](docs/internals/02_effect-services.md) before adding server code, and `.repos/effect/LLMS.md` for the Effect library itself. Server features are services and transports stay thin: a `ws.ts` handler, HTTP route or MCP tool decodes input, calls one service method, and maps errors.
 - `apps/web` — React/Vite UI. `apps/desktop` wraps it, `apps/mobile` is React Native, `apps/marketing` is the site.
 - `packages/contracts` — Effect/Schema contracts plus small derived helpers. No heavy runtime logic.
 - `packages/shared` — shared runtime utils, subpath exports, no barrel.
@@ -84,7 +85,9 @@ That describes `apps/server`. It is also the vocabulary the wire is written in, 
 
 Complexity belongs at the adapter boundary: orchestration stays pure, UI stays dumb.
 
-User-facing text ships in every locale: wrap it for translation, run `vp run i18n:generate`, and translate the new keys in `apps/{web,mobile}/src/i18n/translations` (`vp run i18n:check` gates it).
+User-facing text ships in every locale: wrap it for translation, run `vp run i18n:generate`, and translate the new keys in `apps/{web,mobile}/src/i18n/translations` (`vp run i18n:check` gates it) and `apps/marketing/src/i18n`. See [14_i18n.md](docs/internals/14_i18n.md).
+
+The internal docs are numbered by area — architecture, providers, auth, remote, connection runtime, web UI, i18n, testing, performance, scripts — and indexed in [docs/README.md](docs/README.md). Read the matching one before changing code in that area.
 
 ## Dev servers
 
@@ -97,7 +100,7 @@ User-facing text ships in every locale: wrap it for translation, run `vp run i18
 - Log into Moatless in the same browser first. The session is a host-scoped cookie reused across local ports; there is no pairing step and no token to hand over.
 - Full setup, including the backend's Compose overlay: [docs/user/moatless-local-development.md](./docs/user/moatless-local-development.md).
 
-**Against the bundled server**, for work in `apps/server` or anything you need upstream's runtime to exercise: `vp run dev` starts server and web. In a worktree, state defaults to that worktree's gitignored `.t3`, which deliberately outranks an ambient `T3CODE_HOME` so you cannot land on shared state by accident; an explicit `--home-dir` still wins. A plain `git clone` is not a worktree: it shares `~/.t3/dev` with the main checkout and is not seeded, so isolate one with `vp run migrate-dev-db --base-dir <clone>/.t3`, then `vp run dev --home-dir <clone>/.t3`. Here the web app does require pairing. Sharing over the tailnet is three steps: run `vp run dev --share` in the background, wait for the `pairingUrl:` line in its output, then give that full URL to an unpaired browser. Do not wire up `tailscale serve` by hand, open the URL yourself, or consume the user's pairing link. If a normal one-time token was consumed, mint a fresh one with `node apps/server/src/bin.ts pair`; it carries standard scopes, while the startup URL carries admin scopes needed for Connections settings. A browser holding the reusable dev cookie can use the bare origin: that comes from a fixed `T3CODE_DEV_AUTH_TOKEN` in the main checkout's gitignored `.env`, which the `t3.json` setup links into worktrees (see [Reusable dev credential](docs/operations/development.md#reusable-dev-credential)). Never commit or publish that token or a startup URL.
+**Against the bundled server**, for work in `apps/server` or anything you need upstream's runtime to exercise: `vp run dev` starts server and web. In a worktree, state defaults to that worktree's gitignored `.t3`, which deliberately outranks an ambient `T3CODE_HOME` so you cannot land on shared state by accident; an explicit `--home-dir` still wins. A plain `git clone` is not a worktree: it shares `~/.t3/dev` with the main checkout and is not seeded, so isolate one with `vp run migrate-dev-db --base-dir <clone>/.t3`, then `vp run dev --home-dir <clone>/.t3`. Here the web app does require pairing. Sharing over the tailnet is three steps: run `vp run dev --share` in the background, wait for the `pairingUrl:` line in its output, then give that full URL to an unpaired browser. Do not wire up `tailscale serve` by hand, open the URL yourself, or consume the user's pairing link. If a normal one-time token was consumed, mint a fresh one with `node apps/server/src/bin.ts pair`; it carries standard scopes, while the startup URL carries admin scopes needed for Connections settings. A browser holding the reusable dev cookie can use the bare origin: that comes from a fixed `T3CODE_DEV_AUTH_TOKEN` in the main checkout's gitignored `.env`, which the `t3.json` setup links into worktrees (see [Reusable dev credential](docs/operations/00_development.md#reusable-dev-credential)). Never commit or publish that token or a startup URL.
 
 ## Test data
 
@@ -118,11 +121,11 @@ Only for the bundled server. An empty database is a bad test. Seed your worktree
 - Extend before you add. When an existing test or table covers the behavior, add a row or an assertion there. Write a new `it` only when no case fits.
 - Test at one layer: the lowest one that fails on `main`. Do not repeat the case in a wrapper test, at each call site, or in web and mobile copies of the same logic.
 - Write a browser test only for behavior that needs a real browser: layout and scrolling, focus and pointer input, real workers, or a component wired to its hooks. Logic a component calls gets a unit test beside it (`*.logic.test.ts`). A browser test file spends seconds in CI loading its module graph before its first test runs; a unit test takes milliseconds.
-- [Testing](docs/internals/testing.md) carries these same test rules, plus review guidance, for review bots. Change both together.
+- [Testing](docs/internals/15_testing.md) carries these same test rules, plus review guidance, for review bots. Change both together.
 - **Do not run repo-wide checks.** No `vp check`, no `vp run -r test`, no `vp run -r typecheck` unless asked. But know what does and does not cover you: every workflow inherited from upstream is disabled in GitHub, so CI does not run the full suite. What runs on a push to `main` is `Typecheck` (fork-only, `.github/workflows/typecheck.yml`) and `Build & push moatless-t3` — types for `apps/web` and the workspace packages it imports, the `@t3tools/contracts` tests, and a production build. **Nothing runs any other test suite anywhere but your machine**, so a behavior change is verified by the targeted `vp test run` you did or it is not verified at all.
 - Regenerate `apps/web/src/routeTree.gen.ts` with `node .agents/skills/fork-upstream-merge/scripts/regen-route-tree.mjs` after adding, deleting, or renaming anything under `apps/web/src/routes/`. `@tanstack/router-plugin` only exposes the generator as a Vite plugin, so without that script the file is reachable only by starting the dev server; a stale one fails typecheck with an opaque `not assignable to keyof FileRoutesByPath`.
 - Backend behavior changes ship with focused tests for that behavior.
-- Proof for a bug fix depends on the bug. Logic, data, state, and protocol bugs get a failing test first (the fewest that fail on `main` for that reason, in an existing case of the module's test file where one fits), then the fix. Purely visual bugs (spacing, colour, alignment, a layout shift) get before/after captures as their proof and no test: do not add UI tests for nitpicks, and do not ask for one in review when a capture already shows it. A server-only fix with no visible surface ships the test plus a short runtime transcript. For a bug a user can reproduce in the web client, `vp run scenarios:prove` shows it failing on base and passing on the fix in the real app; see [Scenarios](docs/operations/scenarios.md).
+- Proof for a bug fix depends on the bug. Logic, data, state, and protocol bugs get a failing test first (the fewest that fail on `main` for that reason, in an existing case of the module's test file where one fits), then the fix. Purely visual bugs (spacing, colour, alignment, a layout shift) get before/after captures as their proof and no test: do not add UI tests for nitpicks, and do not ask for one in review when a capture already shows it. A server-only fix with no visible surface ships the test plus a short runtime transcript. For a bug a user can reproduce in the web client, `vp run scenarios:prove` shows it failing on base and passing on the fix in the real app; see [Scenarios](docs/internals/15_testing.md#scenarios).
 - The server is event-sourced, and side effects run after the command commits. In tests, drain the effect worker (`OrchestrationEffectWorkerV2.drain`) or await the specific persisted event or `Deferred` that marks the milestone. Never wait on sleeps or polling. A test that needs a timeout to pass is wrong. Concretely:
   - `it.effect` runs on a `TestClock`; `Effect.sleep` only advances through `TestClock.adjust`. `it.live` is wall-clock and only for subprocess or network fixtures.
   - No `yieldNow` or `sleep` polling loops. Await the `Deferred`, take from the `Queue`, or drain the worker.
@@ -158,6 +161,8 @@ Only for the bundled server. An empty database is a bad test. Seed your worktree
 
 ## Pull requests
 
+- Never make a PR unless the developer explicitly asks you to.
+- `origin` is not always GitHub. Check `git remote get-url origin` before your first forge command and use that forge's CLI.
 - Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
 - UI changes need before/after images; motion or timing needs a short video.
@@ -171,7 +176,7 @@ Ambitious ideas, simple systems, software that feels obvious. Do not preserve co
 
 Complexity belongs at the adapter boundary: orchestration stays pure and the UI stays dumb. Prefer inferred types to annotations, and treat `any` as the enemy. Default to no comment. Write one only for a constraint, an external quirk, or an invariant the code cannot show, in one line where you can and four at most. Comments do not restate names or signatures, narrate steps, record history, or explain the fix you just made — the PR carries that — and `t3code/no-low-value-comments` fails lint on the length cap and the mechanical cases.
 
-Server features are services and transports stay thin: a `ws.ts` RPC handler, HTTP route, or MCP tool decodes input, calls one service method, and maps errors — see [Effect services](docs/internals/effect-services.md).
+Server features are services and transports stay thin: a `ws.ts` RPC handler, HTTP route, or MCP tool decodes input, calls one service method, and maps errors — see [Effect services](docs/internals/02_effect-services.md).
 
 React effects are for synchronizing with something outside React. Derive in render and act in handlers instead of syncing state. `t3code/no-unreasoned-state-sync` reports every effect; one that stays states its reason with `// oxlint-disable-next-line t3code/no-unreasoned-state-sync -- <why>`.
 
