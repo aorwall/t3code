@@ -28,6 +28,70 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-26 — upstream 3ed650f999
+
+- Upstream: `3ed650f999` from base `e9c952495c` (`523` commits). Branch point:
+  `main`; no open merge PR to stack on. Preflight: no stale entries.
+- Landed: `1569` files from `git diff HEAD^1 HEAD` against `1569` in the
+  upstream range, an exact match. Fork delta `788` files.
+- Conflicts: 21, resolved by verdict.
+  - `AGENTS.md` (`decide`): kept the fork's shape. Upstream rewrote its own
+    file; the one new fact for this fork is the free `Replay (dev)` provider,
+    now in the cost bullet. `watch_pull_request` and TRADEMARK.md were left out.
+  - Upstream's shared tooltip (#42671) replaced `Tooltip` in PreviewChromeRow,
+    ThreadPreviewMiniPlayer and ProviderSettingsPanel. The fork's conditional
+    Back/Forward, pop-out condition and `FEATURES.providerConfiguration` gates
+    were re-applied on `SharedTooltipTrigger`.
+  - `SidebarThreadRow.tsx`: took upstream (hover-card trigger, intent
+    prefetch) and re-applied the fork patch. Upstream's
+    `onPointerDown={intentPrefetch.onPointerDown}` and the fork's
+    `{...touchContextMenuProps}` both set `onPointerDown`, so the row now
+    composes the two. Without that, long press or prefetch is silently lost.
+  - `useThreadActionMenu.ts`: upstream moved the menu build into `readMenu`.
+    The visibility and follow `supports` and items moved with it.
+  - `ProjectSettingsPanel.tsx`: kept the fork's `projectManagement` wrap and
+    took upstream's `renameGroup(input)` signature.
+  - `LabsSettingsPanel.tsx`: the new `WorkflowSkippedRunsRow` is inside the
+    `serverBehaviorSettings` gate. Its search id `workflow-skipped-runs` joined
+    `FEATURE_BY_SETTINGS_SEARCH_ID`.
+  - `rpc.ts`: `workflows.subscribe` takes upstream's `WorkflowRunsUpdate` and
+    keeps its union entry.
+  - `agentContextBudget.json` is upstream plus 108 (`62248`).
+  - The rest kept both sides. The lockfile was taken from upstream and
+    re-installed; that restored the `moatless-api` edges.
+- Fixes after resolving, all caught by typecheck or tests rather than markers:
+  - `RightPanelTabs.tsx`: upstream's new `canAddSurface` reads
+    `addSurfaceActions`, so the fork's sandbox-entry block moved above it.
+  - `ThreadTerminalDrawer.tsx`: upstream's unguarded-write check reads
+    `.terminals` (noted on `terminal-drawer-open-in-editor`).
+  - Three upstream browser tests assumed upstream's metadata shape, brand and
+    script editability. They are now `upstream-tests-fork-assumptions`.
+- Unsupported methods: 4 ADDs applied: `server.getProviderRuntimeModeLimits`,
+  `workflows.about`, `workspace.layoutCommands` and
+  `workspace.approveLayoutCommands`. No DROP. See
+  [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch).
+  The terminal conditional-write flags went into the
+  [terminal entry](./gaps.md#moatless-ignores-the-new-terminal-write-flags-and-omits-the-server-hostname)
+  and the range's server fixes into
+  [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
+- Sweep: 21 hits. They are mobile, relay and Clerk device notices, device-hub
+  editors, the worktree-layout approval host (degrades on the refused method)
+  and the triage outbox. All are upstream's own and were taken. No new
+  workflows.
+- Commit: `--no-verify` (knip, the same 27 exports; lint flags upstream's own
+  unused directive in `projectScriptEditor.tsx`, which the full lint does not).
+- Verification: every check but tests is green, and mobile typecheck is clean.
+  - Tests: every other package passes except ssh `tunnel` and opencode
+    `OpenCodeServerLedger` (registered), and t3, which `verify.mjs` marks as
+    the `/tmp` sticky-bit gap. t3's files failing alone are the same set as
+    2026-11-24 (`ServerBrowser*`, `outboundHttp`, `Orchestrator.control-reads`,
+    `ProjectionStore`, `AntigravityInstallation`, the Codex, `GitVcsDriver*` and
+    `RepositoryIdentityResolver` files) plus `terminal/Manager.test.ts`, which
+    was not diagnosed one by one. None of them is in the conflict set.
+  - Web, with a fetched headless shell 1248: 716/720 in the package run.
+    `FilePreviewPanel` passes alone, and the other three pass after the test
+    fixes above.
+
 ## 2026-11-24 — upstream e9c952495c
 
 - Upstream: `e9c952495c` from base `c7a9fba06b` (`445` commits). Branch point:

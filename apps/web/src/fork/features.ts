@@ -237,6 +237,7 @@ export const FEATURE_BY_SETTINGS_SEARCH_ID: Readonly<Record<string, FeatureName>
   "prompt-suggestions-beta": "serverBehaviorSettings",
   "worktree-fast-checkout": "serverBehaviorSettings",
   "workflows-beta": "serverBehaviorSettings",
+  "workflow-skipped-runs": "serverBehaviorSettings",
   diagnostics: "diagnostics",
   "mobile-app": "connections",
 };
