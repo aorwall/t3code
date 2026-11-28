@@ -1,179 +1,52 @@
-# Build the T3 Code web app into a static image and publish it as
-# `aorwall/moatless-t3` on Docker Hub, where the Moatless Helm chart pulls it
-# from.
-#
-# This is a fork-only workflow, one of the two that are active in this
-# repository — `typecheck.yml` is the other. Every workflow inherited from
-# upstream sits on disk exactly as upstream wrote it and is switched off in
-# GitHub's Actions settings, because it asks for runner labels nothing answers
-# here. See the README in this directory.
-#
-# What runs when:
-#   pull_request       build only, no registry credentials, no push. This is
-#                      what proves the Dockerfile and the nginx config still
-#                      work; the image build runs `nginx -t`.
-#   push to main       build and publish `:latest` and `:sha-<short>`.
-#   workflow_dispatch  same, with a chooseable tag, for republishing without a
-#                      commit.
-#
-# Configuration:
-#   secrets.DOCKERHUB_USERNAME / secrets.DOCKERHUB_TOKEN
-#                      Docker Hub credentials with write access to the target
-#                      namespace, as secrets of the `dockerhub` environment,
-#                      which only `main` can enter (soap-infra
-#                      terraform/github). Only the publishing paths enter it.
-#   vars.REGISTRY_ORG  registry namespace, defaults to `aorwall` (same
-#                      convention as the moatless repository's workflows).
-#   vars.DOCKER_BUILD_RUNNER
-#                      runner label, defaults to `ci-runners-large`. See the
-#                      runner notes below.
-#
-# Runners:
-#   `ci-runners-large` is an org-scoped ARC scale set defined in
-#   soaplabs/soap-platform-gitops (`apps/nonprod/arc-runner-ci-large-set`) — 4 CPU
-#   and 8 GiB with a DinD sidecar, which is the set meant for image builds. It
-#   is org-scoped (`githubConfigUrl: https://github.com/soaplabs`), so this
-#   repository can use it with nothing to configure.
-#
-#   It has no staging pod role: the job pushes to Docker Hub with its own
-#   credentials and needs nothing from the cluster or AWS.
-#
-#   It is not merely preferred over GitHub-hosted runners, it is the only thing
-#   that works: every `ubuntu-*` job in this repository's history fails in about
-#   30 seconds with no runner assigned and no step recorded.
-#
-#   Two properties of that set shape the Dockerfile. Its nodes are spot, so a
-#   job can vanish mid-step with no logs — retry before investigating. And its
-#   egress allowlist permits only 443/TCP outbound, so anything the build
-#   fetches over plain HTTP hangs until it times out rather than failing fast.
+# Fork workflow for the T3 Code web image used by the Moatless Helm chart.
+# Configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in the dockerhub environment.
 
 name: Build moatless-t3 image
 
-# The two path lists are duplicated rather than shared through a YAML anchor:
-# the Actions workflow parser does not resolve anchors. Keep them in step.
 on:
-  pull_request:
-    paths:
-      - apps/web/**
-      - packages/**
-      - scripts/**
-      - patches/**
-      - docker/**
-      - .dockerignore
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - tsconfig.base.json
-      - vite.config.ts
-      - .github/workflows/build-moatless-t3-image.yml
   push:
-    branches:
-      - main
-    paths:
-      - apps/web/**
-      - packages/**
-      - scripts/**
-      - patches/**
-      - docker/**
-      - .dockerignore
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - tsconfig.base.json
-      - vite.config.ts
-      - .github/workflows/build-moatless-t3-image.yml
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Tag to publish as (the image is always also tagged sha-<short>)"
-        type: string
-        default: "latest"
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: moatless-t3-image-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: moatless-t3-latest
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Build & push moatless-t3
-    runs-on: ${{ vars.DOCKER_BUILD_RUNNER || 'ci-runners-large' }}
-    # An empty name enters no environment, so a pull request still builds.
-    environment: ${{ github.event_name != 'pull_request' && 'dockerhub' || '' }}
+    name: Publish moatless-t3 latest
+    if: github.repository == 'aorwall/t3code'
+    runs-on: ubuntu-latest
+    environment: dockerhub
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
 
-      - name: Compute image refs
-        id: refs
-        env:
-          IMAGE: ${{ vars.REGISTRY_ORG || 'aorwall' }}/moatless-t3
-          # A pull request builds to prove the Dockerfile still works; only the
-          # branch that is deployed publishes.
-          PUBLISH: ${{ github.event_name != 'pull_request' }}
-          REQUESTED_TAG: ${{ inputs.tag || 'latest' }}
-        run: |
-          set -euo pipefail
-          SHORT="${GITHUB_SHA::7}"
-          {
-            echo "publish=${PUBLISH}"
-            echo "tag-list=${IMAGE}:${REQUESTED_TAG}, ${IMAGE}:sha-${SHORT}"
-            echo "tags<<EOF"
-            echo "${IMAGE}:${REQUESTED_TAG}"
-            echo "${IMAGE}:sha-${SHORT}"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+      - name: Set up ARM64 emulation for the nginx stage
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4
 
       - name: Login to Docker Hub
-        if: steps.refs.outputs.publish == 'true'
         uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push
-        id: build
+      - name: Build and publish latest
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7
         with:
           context: .
           file: docker/Dockerfile
-          # The Moatless clusters are amd64. Building the other architecture
-          # would roughly double the job for an image nothing pulls.
-          platforms: linux/amd64
-          push: ${{ steps.refs.outputs.publish == 'true' }}
-          tags: ${{ steps.refs.outputs.tags }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: aorwall/moatless-t3:latest
           build-args: |
+            SOURCE_REPOSITORY=${{ github.server_url }}/${{ github.repository }}
             SOURCE_COMMIT=${{ github.sha }}
-          # No layer cache. The Dockerfile copies the whole context before
-          # installing, so any change to any file invalidates the install layer
-          # and everything after it — a cache would export hundreds of MB per
-          # run to serve a hit rate near zero. The cold build is ~2 minutes.
-
-      # Runs on failure too, so it has to report what happened rather than what
-      # was intended: `publish` only says the run was allowed to push, and a run
-      # whose push was rejected still has it set. Read the build step's outcome
-      # for the other half.
-      - name: Summarize
-        if: always()
-        run: |
-          {
-            echo "## moatless-t3"
-            echo ""
-            echo "| Field | Value |"
-            echo "| --- | --- |"
-            if [ "${{ steps.refs.outputs.publish }}" != "true" ]; then
-              echo "| pushed | no — pull request builds do not publish |"
-              echo "| would push | \`${{ steps.refs.outputs.tag-list }}\` |"
-            elif [ "${{ steps.build.outcome }}" = "success" ]; then
-              echo "| pushed | \`${{ steps.refs.outputs.tag-list }}\` |"
-            else
-              echo "| pushed | **no** — the build and push step did not succeed |"
-              echo "| would have pushed | \`${{ steps.refs.outputs.tag-list }}\` |"
-            fi
-            echo "| commit | \`${{ github.sha }}\` |"
-          } >> "$GITHUB_STEP_SUMMARY"
+            CSP_FRAME_SRC=https: http://*.preview.moatless.localhost
