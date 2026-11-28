@@ -28,6 +28,68 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-28 — upstream 85d855bd82
+
+- Upstream: `85d855bd82` from base `3ed650f999` (`683` commits). Branch point:
+  `main`; no open merge PR to stack on. Preflight: no stale entries.
+- Landed: `1576` files from `git diff HEAD^1 HEAD` against `1576` in the
+  upstream range, an exact match. Fork delta `789` files.
+- Conflicts: 10, resolved by verdict.
+  - `ChatMarkdown.tsx`: took upstream's `useFileDownload` and kept the
+    `FEATURES.openInEditor` gate on `canUseShellActions`.
+  - `ChatView.tsx`: `ChatRightPanel` takes upstream's `ref` and keeps the
+    fork's `threadRef`.
+  - `Sidebar.tsx`, `useThreadActionMenu.ts` and its test: took upstream's
+    `canMarkLatestRunUnread` and kept `isPublic`, `isFollowed` and the
+    test's `source: {}`.
+  - `ThreadDetailsPanel.tsx`: `ThreadArtifactsSection` still follows the
+    lineage panel, and upstream's new Agent tasks section (#29705) comes after
+    it.
+  - `FilePreviewPanel.tsx`: took upstream's positioned `useFileLineReveal`
+    (#44374) and kept `browserFrameRevision`.
+  - `PreviewView.tsx`: imports both `previewNavStatus` and
+    `previewRuntimeCapability`.
+  - `reviewCommentSelection.test.ts` (unlisted, `theirs`): the fork's
+    "prose" to "text" rename of a test title was dropped.
+  - `agentContextBudget.json` is upstream plus 108 (`62578`), and
+    `AgentContextBudget.test.ts` passes.
+  - The lockfile was taken from upstream and re-installed, which restored the
+    fork's edges.
+- Fixes after resolving, caught by typecheck or tests rather than markers:
+  - `sandboxControl.placement.test.tsx` (fork-only) passes upstream's new
+    required `onCloseSelectedSurfaces` (#43946).
+  - Upstream made file reveal ids one module-wide counter (#44374).
+    `rightPanelStore.ts`'s fork `retargetFile` now takes `++lastFileRevealRequestId`
+    rather than `open.revealRequestId + 1`, which could reuse another surface's
+    id. Its two tests now compare ids relative to each other.
+  - Upstream's #43920 case in `ChatView.browser.test.tsx` expects a draft's
+    diff to load. The fork's sandbox gate shows "Sandbox required" there, so
+    the case now asserts that, and the file joined
+    `upstream-tests-fork-assumptions`.
+- Unsupported methods: no ADD and no DROP; the range adds no RPC method.
+  - Upstream's new Download action (#43833) asks for a `draft-workspace-file`
+    asset that Moatless refuses. Recorded as
+    [Download file](./gaps.md#download-file-asks-for-an-asset-resource-moatless-refuses).
+  - Jira joined the
+    [issue trackers](./gaps.md#methods-the-backend-does-not-dispatch) item.
+  - The range's server fixes went into
+    [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
+- Sweep: 3 hits. `app-state-wakeups.test.ts` is mobile,
+  `IssueTrackerHostLive.test.ts` is server and `originRepositoryLookup.test.ts`
+  is the Cursor Origin source control package. All are upstream's own and were
+  taken. No new workflows.
+- Commit: `--no-verify` (the known knip failure).
+- Verification: every check but tests is green.
+  - Tests: ssh `tunnel` and opencode `OpenCodeServerLedger` fail as before.
+  - t3 fails and `verify.mjs` marks it as the `/tmp` sticky-bit gap. Its files
+    that fail alone are the same set as 2026-11-26, plus `processRunner.test.ts`.
+    That file fails in upstream's new spawn proxy (`Failed to spawn process
+    'sh'`) and is not in the fork delta.
+  - Web: run with `PLAYWRIGHT_BROWSERS_PATH` at a fetched headless shell 1248
+    (the image now ships 1255). 738 of 738 files pass after the fixes above.
+    The three `Sidebar.browser` cases that timed out in the package run pass
+    alone.
+
 ## 2026-11-26 — upstream 3ed650f999
 
 - Upstream: `3ed650f999` from base `e9c952495c` (`523` commits). Branch point:

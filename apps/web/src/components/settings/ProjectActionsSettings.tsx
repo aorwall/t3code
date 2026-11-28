@@ -109,12 +109,16 @@ export function ProjectActionsSettings() {
       // previews off a port, so keep the port when the URL names one.
       port: portFromPreviewUrl(fileScript.previewUrl),
     };
-    const result = await submit(null, payload);
+    let createdScriptId: string | undefined;
+    const result = await submit(null, payload, (id) => {
+      createdScriptId = id;
+    });
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       const error = squashAtomCommandFailure(result);
       setRequest({
         scriptId: null,
         initial: payload,
+        ...(createdScriptId ? { createdScriptId } : {}),
         error:
           error instanceof Error
             ? (thrownErrorMessage(error, m) ?? error.message)
