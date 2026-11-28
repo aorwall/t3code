@@ -20,14 +20,13 @@
 ARG NODE_VERSION=24.18.1
 ARG NGINX_VERSION=1.31
 
-# Named so the image is referenced once and pulled once: the builder borrows
-# its CA bundle, and the runtime stage is built from it.
-FROM nginx:${NGINX_VERSION}-alpine AS nginx-base
+# Use the builder's platform so both runtime targets reuse one web build.
+FROM --platform=$BUILDPLATFORM nginx:${NGINX_VERSION}-alpine AS builder-ca
 
 # ---------------------------------------------------------------------------
 # Builder
 # ---------------------------------------------------------------------------
-FROM node:${NODE_VERSION}-slim AS builder
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-slim AS builder
 
 ENV CI=1 \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0
@@ -36,15 +35,13 @@ WORKDIR /src
 
 # node:24-slim carries no system trust store, and `vp build` constructs an HTTP
 # client at startup unconditionally — with an empty store it does not fail the
-# request, it panics before the build begins. Taking the bundle from the nginx
-# image costs nothing, since that image is already being pulled for the runtime
-# stage.
+# request, it panics before the build begins. Borrow the nginx CA bundle.
 #
 # Note for anyone reaching for apt here instead: the CI runners deny all
 # outbound traffic except 443/TCP (the arc-runners egress allowlist in
 # soap-platform-gitops), and Debian's default sources are plain HTTP, so
 # `apt-get update` does not fail fast — it hangs until it times out.
-COPY --from=nginx-base /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder-ca /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     SSL_CERT_DIR=/etc/ssl/certs
 
@@ -107,7 +104,7 @@ EOT
 # ---------------------------------------------------------------------------
 # Runtime
 # ---------------------------------------------------------------------------
-FROM nginx-base
+FROM nginx:${NGINX_VERSION}-alpine
 
 # Pull the latest patched Alpine packages on top of the base image. Bump the
 # date to invalidate this layer and force `apk upgrade` to re-pull the newest
@@ -150,10 +147,11 @@ RUN CSP_FRAME_SRC="${CSP_FRAME_SRC}" \
     && rm -f /tmp/default.conf.template /tmp/csp-inline-script-hashes \
     && nginx -t
 
+ARG SOURCE_REPOSITORY=https://github.com/soaplabs/t3code
 ARG SOURCE_COMMIT=unknown
 LABEL org.opencontainers.image.title="moatless-t3" \
       org.opencontainers.image.description="T3 Code web app served as a static SPA against the Moatless backend" \
-      org.opencontainers.image.source="https://github.com/soaplabs/t3code" \
+      org.opencontainers.image.source="${SOURCE_REPOSITORY}" \
       org.opencontainers.image.revision="${SOURCE_COMMIT}"
 
 EXPOSE 80
