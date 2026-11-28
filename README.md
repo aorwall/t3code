@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is a fork of [T3 Code](https://github.com/pingdotgg/t3code) that we use as the UI for [Moatless](https://github.com/aorwall/moatless).
+
 <p align="center">
   <a href="https://t3.codes">
     <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
