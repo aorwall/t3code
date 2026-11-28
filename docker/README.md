@@ -51,9 +51,12 @@ The build installs only `@t3tools/web` and its workspace dependencies (4 of the
 
 ## Publishing
 
-`.github/workflows/build-moatless-t3-image.yml`. Pull requests build without
-publishing; pushes to `main` publish `:latest` and `:sha-<short>`; a manual run
-can publish any tag.
+The [publishing workflow](../.github/workflows/build-moatless-t3-image.yml)
+builds Linux AMD64 and ARM64 images. On `soaplabs/t3code`, pull requests validate
+the images, pushes to `main` publish `:latest` and `:sha-<short>`, and a manual
+run can select a tag. On the `aorwall/t3code` clone, pushes to `main` publish
+`:latest`. Both publishers allow HTTPS preview frames and HTTP frames under
+`*.preview.moatless.localhost`.
 
 ## Changing the nginx config
 
