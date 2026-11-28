@@ -77,10 +77,8 @@ const STEPS = [
   {
     name: "test",
     slow: true,
-    // Same as `pnpm test` (`"test": "vp run -r test"`), called directly so
-    // `--log labeled` can prefix every line with the package it came from —
-    // that prefix is what makes a failure attributable to a package to retry.
-    argv: ["vp", "run", "-r", "--log", "labeled", "test"],
+    // Each package's `test` task, run by `runTestPool` rather than `pnpm test` (`vp run -r test`):
+    // that one stops scheduling after the first failure and exits 0 when it skips a package.
     what: "every workspace test suite",
     retryPackagesOnFailure: true,
   },
@@ -109,43 +107,37 @@ function run(step) {
 }
 
 /**
- * Runs a command with its output streamed live (same as `stdio: "inherit"`)
- * while also collecting it, so the labeled prefixes can be parsed once the
- * process exits without making the run itself silent.
+ * Runs a command with its output streamed live (same as `stdio: "inherit"`) while also collecting
+ * it, unlabeled, for parsing once it exits. `label` prefixes every streamed line.
  */
-function runCapturing(command, args) {
+function runCapturing(command, args, label = "") {
   return new Promise((resolve) => {
     const child = NodeChildProcess.spawn(command, args, { cwd: REPO_ROOT, env: heapEnv() });
     let buffer = "";
+    let partial = "";
     const onData = (chunk) => {
       buffer += chunk;
-      process.stdout.write(chunk);
+      if (!label) {
+        process.stdout.write(chunk);
+        return;
+      }
+      // Whole lines only, so two packages' output never interleaves inside one line.
+      const text = partial + chunk;
+      const end = text.lastIndexOf("\n") + 1;
+      partial = text.slice(end);
+      if (end > 0) process.stdout.write(text.slice(0, end).replace(/^(?=.)/gm, label));
     };
     child.stdout.on("data", onData);
     child.stderr.on("data", onData);
-    child.on("close", (status, signal) => resolve({ status, signal, output: buffer }));
+    child.on("close", (status, signal) => {
+      if (label && partial) process.stdout.write(`${label}${partial}\n`);
+      resolve({ status, signal, output: buffer });
+    });
   });
 }
 
 /** `[@scope/pkg#test] rest of the line` under `--log labeled`. */
 const LABEL_LINE = /^\[([^\]]+)#test\]\s?(.*)$/;
-
-/**
- * Which packages vitest's own summary says failed.
- *
- * Keyed off `Test Files  N failed`, printed once per failing package, so it neither double counts
- * nor misses a package with no `FAIL` line (setup rejection).
- */
-function failedPackagesFromOutput(output) {
-  const failed = new Set();
-  for (const line of output.split("\n")) {
-    const match = LABEL_LINE.exec(line);
-    if (!match) continue;
-    const [, pkg, rest] = match;
-    if (/Test Files\s+\d+\s+failed/.test(rest)) failed.add(pkg);
-  }
-  return failed;
-}
 
 /**
  * Every workspace package name, read out of `pnpm-workspace.yaml`.
@@ -185,23 +177,6 @@ function workspacePackages() {
 }
 
 /**
- * Every package whose suite ran to the end, passing or failing.
- *
- * Keyed off vitest's closing `Test Files` line: `vp run -r test` kills packages still running
- * after a failure, and counting those as tested is a false green.
- */
-const COMPLETION_LINE = /Test Files\s+\d|No test files found/;
-
-function completedPackages(output) {
-  const seen = new Set();
-  for (const line of output.split("\n")) {
-    const match = LABEL_LINE.exec(line);
-    if (match && COMPLETION_LINE.test(match[2])) seen.add(match[1]);
-  }
-  return seen;
-}
-
-/**
  * Runs one package's test task alone, away from the other packages' load.
  *
  * Returns raw status and signal, since the summary tells an OOM kill from a failing test by them.
@@ -214,12 +189,12 @@ function runPackageAlone(pkg, files = []) {
 const ANSI = /\[[0-9;]*m/g;
 
 /**
- * The test files vitest named as failing, read off its `FAIL <path> > ...` lines.
+ * The test files vitest named as failing, read off its `FAIL [project] <path> > ...` lines.
  *
  * A package with no such line (setup crash, unhandled rejection) yields nothing; the caller
  * reports that rather than guessing.
  */
-const FAIL_FILE = /(?:^|\s)FAIL\s+(\S+\.(?:test|spec)\.[cm]?[jt]sx?)\b/;
+const FAIL_FILE = /(?:^|\s)FAIL\s+(?:\S+(?: \([^)]*\))?\s+)?(\S+\.(?:test|spec)\.[cm]?[jt]sx?)\b/;
 
 function failedFilesFromOutput(output) {
   const files = new Set();
@@ -264,7 +239,49 @@ async function confirmPackageFailure(pkg) {
   };
 }
 
-const isFinding = (entry) => entry.verdict === "confirmed" || entry.verdict === "unidentified";
+const isFinding = (entry) =>
+  entry.verdict === "confirmed" ||
+  entry.verdict === "unidentified" ||
+  entry.verdict === "known-gap";
+
+/**
+ * Started first, slowest first, as measured on 2026-11-28: `t3` 95 min, mobile 9, web 8. In name
+ * order `t3` started last and the whole pass waited on it.
+ */
+const SLOWEST = ["t3", "@t3tools/mobile", "@t3tools/web"];
+
+const slowestFirst = (packages) => [
+  ...SLOWEST.filter((pkg) => packages.includes(pkg)),
+  ...packages.filter((pkg) => !SLOWEST.includes(pkg)),
+];
+
+/** `vp run`'s own default `--concurrency-limit`, so the pool loads the machine as `pnpm test` did. */
+const POOL_SIZE = 4;
+
+/**
+ * Every package's test task, `limit` at a time, each run to its end whatever the others do.
+ *
+ * Lines are labeled `[pkg#test]` as `--log labeled` would, and a `PKG` ledger line lands as each
+ * package exits, so a cut-off log still says which passed.
+ */
+async function runTestPool(packages, limit) {
+  const queue = [...packages];
+  const results = [];
+  const worker = async () => {
+    while (queue.length > 0) {
+      const pkg = queue.shift();
+      const at = process.hrtime.bigint();
+      const run = await runCapturing("vp", ["run", "--filter", pkg, "test"], `[${pkg}#test] `);
+      const seconds = Number(process.hrtime.bigint() - at) / 1e9;
+      const mark =
+        (run.status ?? 1) === 0 ? green("PASS") : red(`FAIL(${run.signal ?? run.status})`);
+      process.stdout.write(`${bold(`PKG ${pkg}`)} ${mark} ${dim(`${seconds.toFixed(0)}s`)}\n`);
+      results.push({ pkg, ...run, seconds });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, packages.length) }, worker));
+  return results.sort((a, b) => a.pkg.localeCompare(b.pkg));
+}
 
 /**
  * Every test package, one at a time, with a ledger line as each one lands.
@@ -294,24 +311,51 @@ async function runPackagesSequentially(packages) {
   return ledger;
 }
 
-/**
- * Draws a line under the parallel pass before anything is re-run.
- *
- * `vp run -r test` kills running packages on a failure, so the log can hold a `FAIL` for a package
- * that was cut off and passes alone. This marks it superseded where the reader scrolls.
- */
-function supersededBanner(packages) {
-  return (
-    `${yellow("── everything above this line is the parallel pass")}\n` +
-    `${dim(`Its output for ${packages.join(", ")} is superseded by the runs below: \`vp run -r test\``)}\n` +
-    `${dim("stops the packages still running when one fails, so a FAIL up there can belong to a")}\n` +
-    `${dim("package that was truncated mid-file. Read the runs below and the summary, not the log above.")}\n`
+const PLAYWRIGHT_PACKAGE = "@t3tools/web";
+const PLAYWRIGHT_DIR = NodePath.join(REPO_ROOT, "apps/web");
+/** Gitignored, so it is fetched again with `node_modules` after a fresh install. */
+const LOCAL_BROWSERS = NodePath.join(REPO_ROOT, "node_modules/.cache/ms-playwright");
+
+/** The pinned headless-shell dirs absent under `env`, or `null` when Playwright cannot say. */
+function missingBrowserDirs(env) {
+  const probe = NodeChildProcess.spawnSync(
+    "pnpm",
+    ["exec", "playwright", "install", "--dry-run", "chromium-headless-shell"],
+    { cwd: PLAYWRIGHT_DIR, env, encoding: "utf8" },
   );
+  if (probe.status !== 0) return null;
+  const dirs = [...probe.stdout.matchAll(/Install location:\s+(\S+)/g)].map((match) => match[1]);
+  return dirs.filter((dir) => !NodeFS.existsSync(dir));
+}
+
+/**
+ * Points `PLAYWRIGHT_BROWSERS_PATH` at a directory holding the build the lockfile pins.
+ *
+ * The image's `/opt/playwright-browsers` follows its own Playwright, not this lockfile; when they
+ * differ every browser test fails `Executable doesn't exist` and the web package is red with no
+ * file named. So the pinned build is fetched into `LOCAL_BROWSERS` rather than trusted to match.
+ */
+function ensurePlaywrightBrowsers() {
+  const missing = missingBrowserDirs(process.env);
+  if (missing === null || missing.length === 0) return;
+  const local = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: LOCAL_BROWSERS };
+  process.stdout.write(
+    `${yellow("playwright")} ${dim(`pinned browser absent (${missing.join(", ")}); using ${LOCAL_BROWSERS}`)}\n`,
+  );
+  if (missingBrowserDirs(local)?.length !== 0) {
+    NodeChildProcess.spawnSync(
+      "pnpm",
+      ["exec", "playwright", "install", "chromium-headless-shell"],
+      { cwd: PLAYWRIGHT_DIR, env: local, stdio: "inherit" },
+    );
+  }
+  process.env.PLAYWRIGHT_BROWSERS_PATH = LOCAL_BROWSERS;
 }
 
 async function runTestStep(step, onlyPackage, sequential) {
   const started = process.hrtime.bigint();
   process.stdout.write(`\n${bold(cyan(`── ${step.name}`))} ${dim(step.what)}\n`);
+  if (!onlyPackage || onlyPackage === PLAYWRIGHT_PACKAGE) ensurePlaywrightBrowsers();
 
   // One package is not one run: its own files still run concurrently, so a
   // failure here goes through the same file-level confirmation as a retry.
@@ -343,75 +387,42 @@ async function runTestStep(step, onlyPackage, sequential) {
     };
   }
 
-  const [command, ...args] = step.argv;
-  const { status, signal, output } = await runCapturing(command, args);
+  const packages = [...workspacePackages().withTests].sort();
+  const pool = await runTestPool(slowestFirst(packages), POOL_SIZE);
+  const failed = pool.filter((entry) => (entry.status ?? 1) !== 0);
 
-  // `vp run -r test` exits 0 when it skips a package, so a merge can pass without the fork's main
-  // surface tested. Packages that finished printed a summary line; run the rest rather than only
-  // naming them.
-  const skipped = [...workspacePackages().withTests].filter(
-    (pkg) => !completedPackages(output).has(pkg),
-  );
-  const skippedFailed = [];
-  if (skipped.length > 0) {
-    process.stdout.write(
-      `\n${supersededBanner(skipped)}` +
-        `\n${yellow(`${skipped.length} package(s) declare a test script and did not finish: ${skipped.join(", ")}`)}\n` +
-        `${dim("running each alone — `vp run -r test` skips or truncates them")}\n`,
-    );
-    for (const pkg of skipped) {
-      process.stdout.write(
-        `\n${bold(cyan(`── skipped ${pkg}`))} ${dim("supersedes its truncated output in the parallel pass above")}\n`,
-      );
-      const confirmation = await confirmPackageFailure(pkg);
-      if (confirmation.verdict !== "passed") skippedFailed.push(confirmation);
+  const retried = [];
+  for (const entry of failed) {
+    // Rerunning a failure the register already explains only re-proves it, and @t3tools/web's
+    // rerun alone costs minutes.
+    const gap = knownGapFor(entry.pkg);
+    if (gap) {
+      retried.push({
+        pkg: entry.pkg,
+        verdict: "known-gap",
+        gap,
+        files: failedFilesFromOutput(entry.output),
+        status: entry.status,
+        signal: entry.signal,
+      });
+      continue;
     }
+    process.stdout.write(
+      `\n${bold(cyan(`── retry ${entry.pkg}`))} ${dim("alone, superseding its run in the pool above")}\n`,
+    );
+    retried.push(await confirmPackageFailure(entry.pkg));
   }
-  const skippedFindings = skippedFailed.filter(isFinding);
 
   const seconds = Number(process.hrtime.bigint() - started) / 1e9;
-
-  if ((status ?? 1) === 0 || status === 137 || signal === "SIGKILL") {
-    return {
-      ...step,
-      status: skippedFindings.length > 0 ? 1 : (status ?? 1),
-      signal,
-      seconds,
-      skipped,
-      skippedFailed,
-    };
-  }
-
-  const failedPackages = failedPackagesFromOutput(output);
-  if (failedPackages.size === 0) {
-    // Output didn't match the expected shape — do not guess. Report the
-    // plain failure the way every other step does.
-    return { ...step, status, signal, seconds, skipped, skippedFailed };
-  }
-
-  process.stdout.write(
-    `\n${supersededBanner([...failedPackages])}` +
-      `\n${dim(`retrying ${failedPackages.size} failing package(s) alone: ${[...failedPackages].join(", ")}`)}\n`,
-  );
-  const retried = [];
-  for (const pkg of failedPackages) {
-    process.stdout.write(
-      `\n${bold(cyan(`── retry ${pkg}`))} ${dim("supersedes its output in the parallel pass above")}\n`,
-    );
-    retried.push(await confirmPackageFailure(pkg));
-  }
-
-  const findings = [...retried, ...skippedFailed].filter(isFinding);
+  const findings = retried.filter(isFinding);
   return {
     ...step,
-    skipped,
-    skippedFailed,
+    what: `${packages.length} packages, ${POOL_SIZE} at a time`,
     // A package that passes alone, and one whose failing file passes as a single
     // file, no longer fail the step: neither is something to fix in the merge.
-    // A file that fails on its own keeps it red.
-    status: findings.length > 0 ? status || 1 : 0,
-    signal,
+    status: findings.length > 0 ? (findings[0].status ?? 1) || 1 : 0,
     seconds,
+    pool,
     retried,
   };
 }
@@ -516,6 +527,15 @@ function confirmationNotes(entries) {
       "is contention inside the package rather than a merge regression.",
     );
   }
+  const knownGap = of("known-gap");
+  for (const entry of knownGap) {
+    notes.push(
+      `Failed, not rerun: ${withFiles([entry]).join("")}`,
+      `known gap: ${entry.gap.heading}`,
+      `  \`${entry.gap.predicate}\` still fails, so this is the registered failure` +
+        ` rather than a new one. ${GAPS_PATH} has the reasoning.`,
+    );
+  }
   const confirmed = of("confirmed");
   if (confirmed.length > 0) {
     notes.push(`Confirmed failing alone, not machine noise: ${withFiles(confirmed).join("; ")}`);
@@ -540,10 +560,8 @@ function summarize(results) {
   for (const result of results) {
     const took = `${result.seconds.toFixed(0)}s`;
 
-    // `--sequential` has its own shape: there is no skipped set to reconcile,
-    // because every package was run deliberately. The confirmation ladder is the
-    // same — running a package away from the others does not stop it contending
-    // with itself, which is the question the file-level retry exists to answer.
+    // `--sequential` keeps the confirmation ladder: running a package away from the others does
+    // not stop it contending with itself, which is what the file-level retry exists to answer.
     if (result.sequential) {
       const ran = `${result.sequential.length} package(s) ran one at a time`;
       const notes = confirmationNotes(
@@ -565,33 +583,15 @@ function summarize(results) {
       continue;
     }
 
-    // Said before the pass/fail line below, because "green" from a run that
-    // skipped a package is the one result worth distrusting.
-    const notes = [];
-    if (result.skipped?.length > 0) {
-      notes.push(
-        `\`vp run -r test\` did not finish: ${result.skipped.join(", ")}`,
-        "Each was run alone instead. A green step without this line means every package ran.",
-      );
-    }
-
-    // Both paths to a failure: a package that failed the full run and failed its
-    // retry, and a package that never finished the full run and failed when run
-    // alone. Reporting one list and returning hid a confirmed desktop failure
-    // behind a skipped-package failure on 2026-09-07.
-    const entries = [...(result.retried ?? []), ...(result.skippedFailed ?? [])];
-    notes.push(...confirmationNotes(entries));
+    const entries = result.retried ?? [];
+    const notes = confirmationNotes(entries);
 
     if (entries.some(isFinding)) {
       section.fail(`${result.name} exited ${result.status || 1} ${dim(took)}`, notes);
       continue;
     }
     if (notes.length > 0) {
-      const headline =
-        result.skipped?.length > 0
-          ? `${result.skipped.length} package(s) needed a run of their own`
-          : "failed under load, not on its own";
-      section.warn(`${result.name} ${dim(took)} — ${headline}`, notes);
+      section.warn(`${result.name} ${dim(took)} — failed under load, not on its own`, notes);
       continue;
     }
     if (result.status === 0) {
@@ -683,7 +683,7 @@ runMain(async () => {
     return 1;
   }
   const loadNoise = results.some((result) =>
-    [...(result.retried ?? []), ...(result.skippedFailed ?? []), ...(result.sequential ?? [])].some(
+    [...(result.retried ?? []), ...(result.sequential ?? [])].some(
       (entry) => entry.verdict === "passed" || entry.verdict === "load-sensitive",
     ),
   );

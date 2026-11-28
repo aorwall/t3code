@@ -9,6 +9,7 @@
         { "url": "https://github.com/soaplabs/moatless.git" }
       ],
       "languageServers": ["typescript", "rust"],
+      "dockerAccess": true,
       "resources": {
         "requests": { "cpu": "1", "memory": "6Gi" },
         "limits": { "cpu": "4", "memory": "14Gi" },

@@ -2782,10 +2782,10 @@ green. The 2026-08-16 merge landed four broken web tests that `verify.mjs`
 reported nothing about.
 
 What holds it open: nothing fork-owned — root `package.json` has no fork delta,
-so this is upstream's task graph, not a fork decision. `verify.mjs` compensates
-rather than fixes. It reads which packages printed a closing `Test Files` line,
-runs every other package that declares a test script alone, and fails the step
-on the ones that fail alone. So run the check, not the raw command:
+so this is upstream's task graph, not a fork decision. `verify.mjs` does not use
+it: it runs each package that declares a test script as its own
+`vp run --filter <pkg> test`, four at a time, lets every one finish, and reruns
+only the ones that failed. So run the check, not the raw command:
 
 ```bash
 node .agents/skills/fork-upstream-merge/scripts/verify.mjs --only test
@@ -2793,8 +2793,7 @@ node .agents/skills/fork-upstream-merge/scripts/verify.mjs --only test
 
 - **Closes when:** `pnpm test` reaches every package that declares a test script
   and lets the packages still running finish.
-- **Then here:** delete this entry, and delete `completedPackages` and the
-  alone-run loop from `verify.mjs`.
+- **Then here:** delete this entry; `verify.mjs` can go back to `vp run -r test`.
 
 ### Node 25 breaks the prompt-stash tests
 
@@ -2905,18 +2904,18 @@ on fork main `3fe6756c6`, whose test and driver match this merge byte for byte
 
 ### The sandbox ships a different Playwright headless shell than the lockfile pins
 
-The web package's browser tests launch `chromium_headless_shell-1248`, which
-the lockfile's Playwright pins; the sandbox image ships 1255 under
-`/opt/playwright-browsers` (1254 before 2026-11-28). Every browser test file fails at
-`browserType.launch: Executable doesn't exist`, so `@t3tools/web` reads as one
-red package with no file named, and a merge spends a full pass finding out why.
-The 2026-11-21, 2026-11-22 and 2026-11-28 merges fetched it by hand:
-`PLAYWRIGHT_BROWSERS_PATH=/opt/moatless/workspace/pw-browsers pnpm exec
-playwright install chromium-headless-shell` in `apps/web`, then the suite run
-with the same variable. Closes when the image's browser revision matches the
-lockfile's (`ls /opt/playwright-browsers` lists the revision `pnpm exec
-playwright install --dry-run chromium-headless-shell` names); nothing to delete
-here then.
+The web package's browser tests launch the `chromium_headless_shell` build the
+lockfile's Playwright pins (1248 at 1.64.1); the sandbox image ships whatever
+its own Playwright wants under `/opt/playwright-browsers` (1255 on 2026-11-28).
+Run bare, every browser test file fails at `browserType.launch: Executable
+doesn't exist`. `verify.mjs` compensates: before the test step it asks
+`playwright install --dry-run` where the pinned build lives, and when that is
+absent it fetches it into `node_modules/.cache/ms-playwright` (about 10 seconds)
+and points `PLAYWRIGHT_BROWSERS_PATH` there. A `vp test run` by hand outside
+`verify.mjs` still needs the same variable. Closes when the image's revision
+matches the lockfile's (`ls /opt/playwright-browsers` lists the revision
+`pnpm exec playwright install --dry-run chromium-headless-shell` names in
+`apps/web`); nothing to delete here then.
 
 ### The full suite needs a raised heap
 

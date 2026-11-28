@@ -65,9 +65,10 @@ the same derived heap `verify.mjs` gives the tests, and on a failure says
 whether it ran out of memory or the manifests are actually broken. Arguments
 pass through, so `install.mjs --frozen-lockfile` works.
 
-`verify.mjs --fast` drops the test step and keeps everything else. The full pass
-is about thirteen minutes and the tests are most of it, so a merge with anything
-to fix pays that twice — once to find the problem, once to confirm the fix.
+`verify.mjs --fast` drops the test step and keeps everything else. The test
+step alone took 106 minutes on a 4-CPU sandbox on 2026-11-28, and `t3`
+(`apps/server`) was 95 of them, so a merge with anything to fix pays that twice —
+once to find the problem, once to confirm the fix.
 Iterate on `--fast`, then run the whole thing once before writing anything down.
 `verify.mjs --sequential` runs that final pass one test package at a time — the
 answer when a sandbox keeps getting evicted during the tests, covered under
@@ -542,12 +543,15 @@ pod loses the run, the `node_modules` it installed, and the log that would have
 said how far it got — strictly worse than the exit 137 the heap was raised to
 avoid.
 
-The full pass is about thirteen minutes and the test step is most of it. When
-something fails, fix it and re-run `verify.mjs --fast`, which keeps every check
-except the tests; run the full command again once it is green.
+The test step is most of the full pass: 106 minutes on 2026-11-28, set by `t3`'s
+95 alone, which the pool starts first. Every other package together takes about
+15 minutes beside it, and `@t3tools/web` 8. When something fails, fix it and
+re-run `verify.mjs --fast`, which keeps every check except the tests, or
+`--only test --package <name>` for the one package; run the full command again
+once it is green.
 
 A test package that fails is retried alone before being reported: the packages
-`pnpm test` runs share one sandbox's CPU and memory, and a merge on a loaded
+test step runs four at a time share one sandbox's CPU and memory, and a merge on a loaded
 machine reliably turns up a perf-budget miss or a timeout that has nothing to
 do with the merge. A package that passes alone is reported `failed in the full
 run, passed in isolation`, not silently green — read it, but it does not block
@@ -581,7 +585,8 @@ a red package has no cue to. So the marker is derived rather than remembered:
 register and runs the predicate, which exits nonzero only while the gap is
 actually open. An entry without both slots prints nothing, so backfilling them
 is incremental. **The marker does not make the step green** — a known gap is
-still a failure, it just stops costing a diagnosis pass. See
+still a failure, it just stops costing a diagnosis pass. In the full test step
+it also skips the rerun alone, which would only fail the same way. See
 _Marking a package this register already explains_ in `docs/fork/gaps.md` for
 how to write the two slots.
 
@@ -599,8 +604,11 @@ interruption loses. In a Moatless sandbox, hand the whole pass to `moat cmd run`
 instead. The sandbox owns the process and wakes you when it exits:
 
 ```bash
-moat cmd run "node .agents/skills/fork-upstream-merge/scripts/verify.mjs"
+moat cmd run --timeout 10800 "node .agents/skills/fork-upstream-merge/scripts/verify.mjs"
 ```
+
+Three hours, not one: a one-hour deadline kills the test step before `t3`
+finishes, and the log then shows no summary at all.
 
 Read the outcome back with `moat cmd logs <id>`, and do not poll it. Where that
 CLI is absent, run the test step a package at a time:
@@ -613,7 +621,7 @@ node .agents/skills/fork-upstream-merge/scripts/verify.mjs --only test --package
 stop re-running the parallel pass:
 
 ```bash
-moat cmd run "node .agents/skills/fork-upstream-merge/scripts/verify.mjs --sequential"
+moat cmd run --timeout 14400 "node .agents/skills/fork-upstream-merge/scripts/verify.mjs --sequential"
 ```
 
 The parallel test step's peak memory is what gets a loaded sandbox evicted, and
@@ -719,3 +727,36 @@ Land upstream with a merge commit. A cherry-pick moves the code without moving
 the merge base, so the next merge replays commits that are already in,
 re-conflicts files already identical to upstream, and reports file counts that
 do not reconcile until someone works out why by hand.
+
+## Testing a Moatless change from this sandbox
+
+A merge that has to follow upstream into the backend (`crates/t3code`, the shell
+projection, a dispatch arm) changes `/opt/moatless/workspace/moatless` too, and
+plain `cargo test -p <crate>` skips the `db-tests` tier, where the projection is
+tested against a real database. Run it against a throwaway Postgres in the
+workspace's Docker sidecar (`dockerAccess`, which sets `DOCKER_HOST`; the
+sidecar shares the pod's network, so a published port is on `localhost`):
+
+```bash
+docker run -d --rm --name db-tests-pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:17-alpine
+until pg_isready -q -h localhost -U postgres; do sleep 1; done
+export DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres CARGO_BUILD_JOBS=2
+cd /opt/moatless/workspace/moatless
+cargo build -q -p moatless-t3code --features moatless-t3code/db-tests -p moatless-core --example migrate
+target/debug/examples/migrate postgres://postgres:postgres@localhost:5432/template1
+cargo test -p moatless-t3code --features db-tests
+```
+
+Migrating `template1` is what CI does: each `#[sqlx::test]` database is a copy
+of it, so tests skip the per-test migration. Build `migrate` in the same package
+selection as the tests, or cargo resolves a second `sqlx`. For the server's
+composition suites, which caught moatless#1552's projection break only after it
+merged, run `task test:integration` (`moatless-backend` with `db-tests`); `cargo metadata --no-deps --format-version 1 | jq -r '.packages[] |
+select(.features["db-tests"]) | .name'` lists every crate with the tier. Hand
+the backend run to `moat cmd run`: it outlives a shell call. Stop the database
+with `docker stop db-tests-pg` when done.
+
+Postgres runs in the sidecar's own memory and storage limits, not the
+sandbox's. The cargo build does not: it peaks near 6 GiB beside a 14 GiB cap,
+and its `target/` (about 7 GiB) shares the 30 GiB volume with this checkout's
+`node_modules` (about 4 GiB). Run it while no `verify.mjs` test pass is running.
