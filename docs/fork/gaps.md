@@ -790,6 +790,11 @@ what a person loses, which is the part the derivation cannot tell you:
   The 2026-11-22 merge added a TanStack Source forge and tracker (#40207)
   behind upstream's server-side `featureFlags.tanstackSource` (#40594), which
   Moatless never reports, so nothing shows; it is one more tracker not served.
+  The 2026-11-28 merge added Jira Cloud and Jira Service Management trackers
+  (#38003, #39942): `credential.fields` on `issueTrackers.connect`, the
+  `commentAudiences` and `assigneeSearch` capabilities, and
+  `IssueDetailInput.refresh` / `IssueCandidatesInput.query`. Connecting stays
+  refused and Moatless reports neither capability, so nothing new shows.
 - **Typed run results** — the 2026-11-21 merge lets a turn declare an
   `outputSchema` and return a value the server checks against it (#38874):
   the agent submits it with the `run.output.submit` command, and the client
@@ -828,6 +833,27 @@ what a person loses, which is the part the derivation cannot tell you:
   the two sides come from is _Deriving the unsupported set_ in the inventory.
 - **Then here:** drop the union entry in `packages/contracts/src/rpc.ts` and, if
   the method was the last one behind a flag, the flag too.
+
+### Download file asks for an asset resource Moatless refuses
+
+The 2026-11-28 merge added **Download** to the Files panel and to path links in
+chat (#43833, `apps/web/src/components/files/useFileDownload.ts`). It asks
+`assets.createUrl` for a `draft-workspace-file` resource (`cwd` and `path`,
+`disposition: "attachment"`). Moatless's `create_url`
+(`crates/t3code/src/assets.rs`) serves `workspace-file` and `media-file`, but
+the `draft-workspace-file` tag lands in its refusal arm. So the action shows
+whenever the viewer holds the filesystem read scope, and every click ends in a
+"Could not download file" toast. A file can still be opened in the file panel,
+and a binary file still gets its own download from `WorkspaceBinaryFile`.
+
+- **Held open here by:** nothing. A `FEATURES` flag would hide the action only
+  once the backend listed it in `unsupportedSurfaces`. Teaching the backend the
+  resource costs about the same as that and closes the gap.
+- **Closes when:** `create_url` maps `draft-workspace-file` to a checkout file
+  (`cwd` is the thread's worktree) and honours `disposition`. To check, run
+  `grep -n draft-workspace-file crates/t3code/src/assets.rs` in moatless and
+  download a file from the Files panel.
+- **Then here:** nothing to delete.
 
 ### A turn arrives whole, so there is nothing for a streaming mode to govern
 
@@ -1368,6 +1394,28 @@ Upstream server fixes the fork cannot use, because Moatless owns the surface
 itself. None is a placeholder here — there is nothing in this repository holding
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
+
+- **The 85d855bd82 range (2026-11-28 merge): settlement, delegation, titles
+  and read paths.** Settle scripts run one at a time, and forks or side chats
+  sharing a worktree skip the settle script (#44363, #44491). A successful
+  settle script's terminal is closed (#44351). Settling a delivered delegated
+  child archives it (#44615), and the selection menu counts only threads that
+  settle would settle (#44143). A partially deleted worktree stays removable
+  (#44406). Delegated completions wake the thread's own session (#44637), and
+  `task_cancel` also cancels queued follow-ups (#44560). A thread stays Working
+  until a late background subagent finishes (#44453), and a child a Monitor
+  woke is not cut off (#43899). A message sent before a launch binds its
+  worktree no longer strands the run (#44133). A blank `t3_thread_launch`
+  starts no turn (#44467). Titles stop at the first line break (#44597,
+  #44481), and a title the provider refused is not retried (#44057). Idle
+  threads detach from shared provider sessions (#44020). `/compact` skips a
+  session missing the thread's history (#44295), and context handoffs honour
+  token caps (#43868). PR sweeps share thread reads (#44369, #44341), and
+  filtered turn-item reads stop walking the whole thread (#43981, #43549).
+  Workspace rescans after a turn are limited (#43969), and checkpoints skip
+  nested untracked checkouts (#43744). A PR watch wakes on a new passing check
+  when the repository has no required checks (#42787). Review each against
+  `crates/`, and remove the item when an equivalent backend test passes.
 
 - **The 3ed650f999 range (2026-11-26 merge) — deletion, settlement, worktrees
   and checkpoints.** Deleting a thread removes its history, and a startup purge
@@ -2858,11 +2906,11 @@ on fork main `3fe6756c6`, whose test and driver match this merge byte for byte
 ### The sandbox ships a different Playwright headless shell than the lockfile pins
 
 The web package's browser tests launch `chromium_headless_shell-1248`, which
-the lockfile's Playwright pins; the sandbox image ships 1254 under
-`/opt/playwright-browsers`. Every browser test file fails at
+the lockfile's Playwright pins; the sandbox image ships 1255 under
+`/opt/playwright-browsers` (1254 before 2026-11-28). Every browser test file fails at
 `browserType.launch: Executable doesn't exist`, so `@t3tools/web` reads as one
 red package with no file named, and a merge spends a full pass finding out why.
-The 2026-11-21 and 2026-11-22 merges both fetched it by hand:
+The 2026-11-21, 2026-11-22 and 2026-11-28 merges fetched it by hand:
 `PLAYWRIGHT_BROWSERS_PATH=/opt/moatless/workspace/pw-browsers pnpm exec
 playwright install chromium-headless-shell` in `apps/web`, then the suite run
 with the same variable. Closes when the image's browser revision matches the

@@ -58,6 +58,7 @@ function render(options: {
         onCloseOtherSurfaces={() => undefined}
         onCloseSurfacesToRight={() => undefined}
         onCloseAllSurfaces={() => undefined}
+        onCloseSelectedSurfaces={() => undefined}
         onCopyFilePath={() => undefined}
         onAddBrowser={() => undefined}
         onAddBrowserInProfile={() => undefined}
