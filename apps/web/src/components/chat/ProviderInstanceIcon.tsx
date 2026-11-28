@@ -12,6 +12,7 @@ import {
   AntigravityIcon,
   ClaudeAI,
   Icon,
+  MiniSweAgentIcon,
   OllamaIcon,
   OpenAI,
   OpenRouterIcon,
@@ -30,6 +31,7 @@ const PROVIDER_ICON_BY_PROVIDER: Partial<Record<ProviderDriverKind, Icon>> = {
   [ProviderDriverKind.make("codex")]: OpenAI,
   [ProviderDriverKind.make("claudeAgent")]: ClaudeAI,
   [ProviderDriverKind.make("antigravity")]: AntigravityIcon,
+  [ProviderDriverKind.make("mini-swe")]: MiniSweAgentIcon,
   // Text generators, by the service they reach (see textGeneratorBrand).
   [ProviderDriverKind.make("openai")]: OpenAI,
   [ProviderDriverKind.make("anthropic")]: AnthropicIcon,
