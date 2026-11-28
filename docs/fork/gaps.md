@@ -488,15 +488,18 @@ what a person loses, which is the part the derivation cannot tell you:
   both refused, so the pull request panel's review guide fails. The shared
   `PullRequestRpcError` already carries `UnsupportedMethodError`. Closes when
   the backend serves them again; nothing to delete here.
-- **Workflows and agent feedback** — the nine `workflows.*` methods and
+- **Workflows and agent feedback** — the ten `workflows.*` methods and
   `agentFeedback.answerRequest`, new upstream in the 2026-11-24 merge (#38882,
-  #38884, #35871). Upstream's server runs multi-step workflows from files in its
+  #38884, #35871; `workflows.about`, which lists runs by subject, in the
+  2026-11-26 merge, #42517). Upstream's server runs multi-step workflows from files in its
   T3 home and lets agents file feedback reports; Moatless has neither runtime,
   and reports neither `workflowsEnabled` nor `capabilities.agentFeedback`, so
   no workflow surface or feedback card appears. The Labs page's Workflows row
   is behind `FEATURES.serverBehaviorSettings` (with its `workflows-beta` search
-  id); the Agent feedback row and its search item hide themselves on the absent
-  capability. Holds open those ten union
+  id); the 2026-11-26 merge's Skipped runs kept row sits inside the same gate,
+  with `workflow-skipped-runs` in `FEATURE_BY_SETTINGS_SEARCH_ID`. The Agent
+  feedback row and its search item hide themselves on the absent
+  capability. Holds open those eleven union
   entries in `packages/contracts/src/rpc.ts`. Closes when
   `unsupported-methods.mjs` reports them as DROP; delete the entries then.
 - **Workflow scripts** — `orchestration.getWorkflowScript`, also new upstream.
@@ -809,6 +812,18 @@ what a person loses, which is the part the derivation cannot tell you:
   task over several repositories and dispatches the family; delete the four
   union entries then.
 
+- **Runtime-mode limits and worktree layout commands** — the 2026-11-26 merge
+  added `server.getProviderRuntimeModeLimits` (#43162), which the runtime-mode
+  picker asks which modes a provider cannot run in a folder, and
+  `workspace.layoutCommands` / `approveLayoutCommands` (#42386), which show a
+  project's worktree setup commands and record a person's approval of their
+  exact text before a New worktree send. Moatless dispatches neither. The
+  picker reads a refused query as no limits, so every mode stays offered; the
+  send path treats a refused read as nothing to approve and sends. Neither
+  needed a gate. Closes when Moatless reports per-mode limits for a sandbox's
+  provider, and models worktree setup commands it would run; delete the three
+  union entries in `packages/contracts/src/rpc.ts` then.
+
 - **Check:** run `unsupported-methods.mjs` rather than reading this list. Where
   the two sides come from is _Deriving the unsupported set_ in the inventory.
 - **Then here:** drop the union entry in `packages/contracts/src/rpc.ts` and, if
@@ -893,12 +908,23 @@ Moatless builds its snapshots without it (`crates/t3code/src/terminal.rs`,
 `rpc/watch.rs`, `rpc/dispatch/streams.rs`), so every snapshot gets a fresh
 `Symbol` and the client never drops a terminal another client closed while it
 was disconnected.
+The 2026-11-26 merge added conditional writes: `TerminalWriteInput` gains
+`expectedPid` and `bracketedPaste`/`plainWrite` phases, refused with
+`TerminalProcessChangedError` when the PTY was replaced, and gated by the
+session's `supportsConditionalWrites`. Attach input gains
+`supportsSnapshotSequenceState`, answered with `historySequenceState` and
+`pendingControlSequence` on the snapshot. Moatless sends neither capability, so
+the client falls back to unguarded writes (`ThreadTerminalDrawer.tsx` compares
+PIDs from the metadata listing instead), and a multi-chunk paste or an escape
+sequence split across a rejoin replays as upstream's older servers did.
 
 - **Closes when:** `git grep -n 'binary\|reply' crates/t3code/src/rpc/dispatch/terminal.rs`
   in the Moatless repository shows both flags handled, with `binary` written as
   Latin-1 bytes and replies dropped from all but one viewer, and `server.getConfig`
   returns `hostname`, and `git grep -n managerId crates/t3code/src` shows a
-  stable per-process id on every terminal metadata snapshot.
+  stable per-process id on every terminal metadata snapshot, and
+  `git grep -n supportsConditionalWrites crates/t3code/src` shows the session
+  reporting it with `expectedPid` honoured.
 - **Then here:** nothing to delete; the client sends the flags and reads
   `managerId` already. Strike the entry.
 
@@ -1342,6 +1368,23 @@ Upstream server fixes the fork cannot use, because Moatless owns the surface
 itself. None is a placeholder here — there is nothing in this repository holding
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
+
+- **The 3ed650f999 range (2026-11-26 merge) — deletion, settlement, worktrees
+  and checkpoints.** Deleting a thread removes its history, and a startup purge
+  clears threads deleted before the upgrade (#42119, #42814). A message steered
+  in after a self-settle request keeps the thread open (#42092); a scheduled
+  task posting into a snoozed thread leaves it snoozed (#43139); a run paused
+  while a wake arrives stays paused (#42673). A thread folder's removal keeps
+  a checkout that gained work while the command waited (#42432), and a checkout
+  a side chat shares survives setup cancellation (#43230). Delegated worktree
+  children start every repository from the parent's branch (#42546, #42261).
+  Forks, merge-back and MCP app context respect `/clear` (#42114, #30044).
+  Agents below full access ask before a push runs repository hooks (#42535),
+  carried as `pushHooks` on the approval request. Checkpoint capture runs fewer
+  git commands and reuses a per-thread index (#42473, #42476); local VCS status
+  skips refreshes for unrelated ref changes (#43027). Issue, PR and tracker
+  HTTP errors moved from 502 to 503. Review each against `crates/`, and remove
+  the item when an equivalent backend test passes.
 
 - **The e9c952495c range (2026-11-24 merge) — run ends, stops, delegation,
   deleted threads and transport.** A run finishes when the provider turn ends

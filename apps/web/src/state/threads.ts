@@ -38,8 +38,10 @@ export const threadEnvironment = createThreadEnvironmentAtoms(
   // Fork: see the import above. The graft wraps upstream's family merge, the
   // base snapshot the optimistic lifecycle layers over, so adopted threads get both.
   createAdoptedEnvironmentSnapshotAtom(threadFamilies.snapshotAtom),
+  environmentShell.statusAtom,
 );
 const environmentThreads = createEnvironmentThreadStateAtoms(connectionAtomRuntime);
+export const environmentThreadStateAtom = environmentThreads.stateAtom;
 export const environmentThreadDetails = createEnvironmentThreadDetailAtoms(
   environmentThreads.stateAtom,
 );
