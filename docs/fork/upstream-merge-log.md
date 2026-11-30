@@ -28,6 +28,64 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-29 — upstream 72d700a78c
+
+- Upstream: `72d700a78c` from base `85d855bd82` (`332` commits). Branch point:
+  `main`; no open merge PR to stack on. Preflight: no stale entries.
+- Landed: `639` files from `git diff HEAD^1 HEAD` against `639` in the
+  upstream range, an exact match. Fork delta `793` files.
+- Conflicts: 7, resolved by verdict.
+  - `FilePreviewPanel.tsx`: took upstream's manual preview refresh
+    (`refreshRevision`, #44975) beside the fork's `frameRevision`. The frame
+    revision is `frameRevision` with upstream's refresh suffix, else
+    `fileRevision ?? assetRevision`. Plain `frameRevision ??` failed upstream's
+    two HTML refresh cases, because a refresh never reloaded the page. The
+    `WorkspaceBinaryFile` branch still precedes upstream's
+    `WorkspaceDocumentPreview` `binary_file` arm. Its test keeps
+    `binaryPath: null` with upstream's `state.fileRefresh`.
+  - `Sidebar.logic.ts`: import-only conflict. It keeps `threadKey` for the
+    fork's `isSidebarHiddenThread` filters, and upstream's
+    `isShownUnderParent` import is dropped as unused.
+  - `SidebarThreadRow.tsx`: imports both `UnplugIcon` and `UserIcon`.
+  - `threads.ts`: imports both `createAdoptedEnvironmentSnapshotAtom` and
+    `environmentPresentations`. The graft stays on
+    `createThreadEnvironmentAtoms`.
+  - `agentContextBudget.json`: upstream plus 108 (`62357`), as
+    `AgentContextBudget.test.ts` measured.
+  - The lockfile was taken from upstream and re-installed. The fork's edges
+    are back.
+- Fixes after resolving:
+  - Upstream's new Polish catalog (`pl.json`) carried 21 keys for upstream
+    copy the fork removed, and lacked the fork's "Version control" key, so
+    `scripts/i18n-check.ts` failed. The stray keys are dropped and the key is
+    added in English, as in the other locales. `verify.mjs` does not run this
+    check.
+  - `.github/workflows/README.md` (fork-only, from #315) was formatted. It
+    failed `fmt:check` on `main` already.
+- Unsupported methods: no ADD and no DROP. Host pressure (a
+  `server.subscribeConfig` opt-in) and usage-access consent extend
+  [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch).
+- Sweep: 8 hits. Five are upstream's host-pressure UI (machine load, not
+  auth), `hostedBrowserWebviewStyle.test.ts` is desktop, and
+  `MobileClientsUserProfilePage.logic.test.ts` is a Clerk date-locale test.
+  All are upstream's own and were taken. The ten `i18n/translations/*.json`
+  auto-merged and stay unlisted. No new workflows.
+- Commit: `--no-verify` (the known knip failure, the same 27 exports).
+- Verification: `verify.mjs --sequential`. Every check but tests is green.
+  - Web: 745 of 746 files passed. The one failure was the refresh regression
+    above. After the fix, `FilePreviewPanel` and `AttachmentFilePreview` pass
+    158/158 (run with `PLAYWRIGHT_BROWSERS_PATH` at the fetched headless shell
+    1248).
+  - t3 fails alone in registered sandbox gaps only:
+    [Node 24](./gaps.md#ci-and-the-image-build-run-node-24-not-enginesnode)
+    (`statement.stat` in `Orchestrator.control-reads` and `ProjectionStore`),
+    `outboundHttp`, `processRunner`, `ServerBrowser`, the Codex tests,
+    `RepositoryIdentityResolver` and `GitVcsDriver*`
+    ([`insteadOf`](./gaps.md#the-sandboxs-global-insteadof-rewrites-the-remote-urls-the-git-tests-build)).
+    Of these, only `GitVcsDriverCore.test.ts` is in the fork delta, and it
+    fails on `insteadOf`.
+  - Every other package passed.
+
 ## 2026-11-28 — upstream 85d855bd82
 
 - Upstream: `85d855bd82` from base `3ed650f999` (`683` commits). Branch point:

@@ -24,6 +24,7 @@ import { environmentShell } from "./shell";
 // is, so the snapshot these atoms read is the listing's plus any thread the
 // client is holding that the listing left out.
 import { createAdoptedEnvironmentSnapshotAtom } from "../fork/adoptedThreadShells";
+import { environmentPresentations } from "./presentation";
 
 export const threadFamilies = createThreadFamilyAtoms(
   connectionAtomRuntime,
@@ -47,6 +48,7 @@ export const environmentThreadDetails = createEnvironmentThreadDetailAtoms(
 );
 export const environmentThreadShells = createEnvironmentThreadShellAtoms({
   catalogValueAtom: environmentCatalog.catalogValueAtom,
+  connectionPhaseAtom: environmentPresentations.connectionPhaseAtom,
   snapshotAtom: threadEnvironment.snapshotAtom,
   hiddenThreadTagsAtom: serverEnvironment.hiddenThreadTagsAtom,
 });

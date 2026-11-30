@@ -542,6 +542,14 @@ what a person loses, which is the part the derivation cannot tell you:
   `apps/web/src/components/usage/UsageLimits.tsx` catches it and shows "Could
   not use the reset credit." Closes if Moatless ever drives a provider CLI on
   the client's behalf, which is the same condition as _Provider setup_ below.
+- **Usage access consent** — upstream now asks before reading an agent's usage
+  and sign-in (2026-11-29 merge): `usageAccess` on the provider instance
+  config (`packages/contracts/src/providerInstance.ts`) and
+  `UsageSummary.accessRequests` (`usage.ts`), shown by `UsageAccessDialog` and
+  the provider card. Moatless reads no local provider accounts, emits no
+  `accessRequests` and ignores `usageAccess`, so the prompt never appears —
+  which is correct while the backend reads nothing on the user's machine.
+  Nothing to delete here; revisit with _Provider setup_ below.
 - **Host resource sampling** — `server.getHostResources`, new upstream in the
   2026-09-07 merge, which samples a machine's CPU and memory
   (`apps/server/src/resourceTelemetry/HostResources.ts`) so a client can route a
@@ -552,6 +560,17 @@ what a person loses, which is the part the derivation cannot tell you:
   a correct answer, not a broken button. Needs no fork gate. Closes when the
   backend reports its sandbox host's CPU and memory, which is only worth doing
   if a deployment ever offers a choice of machines.
+  The 2026-11-29 merge added disk (`diskFreeBytes`, `diskTotalBytes`) to the
+  same read and a second, pushed form of it: host pressure (memory, disk, CPU,
+  IO, with the heaviest agents named), sent as `hostPressureUpdated` on
+  `server.subscribeConfig` to a subscriber that passes `hostPressure: true`
+  (`packages/contracts/src/environment.ts`, `resourceTelemetry.ts`). The
+  backend never sends it, so `SidebarHostPressureWarning`,
+  `SidebarThreadHostPressure` and the thread details machine-load row stay
+  empty rather than wrong; no gate. Closes when `crates/t3code` publishes
+  `hostPressureUpdated` for the sandbox's cgroup and filesystem, gated on the
+  opt-in the way `usage_limit_sources` is; `git grep hostPressure` in
+  `crates/t3code` is the check.
 - **Provider setup** — the redesigned provider editor's authenticate-and-install
   flow: `provider.auth.start` / `.respond` / `.complete` / `.cancel` / `.logout`
   / `.subscribe` and `provider.install.start` / `.cancel` / `.subscribe` /
