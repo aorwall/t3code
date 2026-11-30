@@ -113,14 +113,16 @@ describe("buildThreadActionMenuItems", () => {
     expect(archiveItem?.destructive).toBeFalsy();
   });
 
-  it("disables archive and turning into a project while the thread is running", () => {
+  it("disables archive, moving and turning into a project while the thread is running", () => {
     const items = buildThreadActionMenuItems({
       ...baseState,
       isRunning: true,
       canTurnIntoProject: true,
+      canContinueElsewhere: true,
     });
     expect(items.find((item) => item.id === "archive")?.disabled).toBe(true);
     expect(items.find((item) => item.id === "turn-into-project")?.disabled).toBe(true);
+    expect(items.find((item) => item.id === "continue-elsewhere")?.disabled).toBe(true);
   });
 
   // Fork: the visibility item names the level the click moves to, and is the

@@ -1,10 +1,11 @@
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { threadKey as threadEntityKey } from "@t3tools/client-runtime/state/entities";
 import {
   resolveThreadConnectionStatus,
   resolveThreadWorkingStartedAt,
 } from "@t3tools/client-runtime/state/models";
-import { threadKey } from "@t3tools/client-runtime/state/entities";
+import { movedThreadCopyKeys } from "@t3tools/client-runtime/state/threads";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { threadPullRequestSearchTerms } from "@t3tools/shared/threadPullRequests";
 import * as React from "react";
@@ -617,23 +618,32 @@ export function filterSidebarV2VisibleThreads<
     "archivedAt" | "environmentId" | "id" | "lineage" | "source"
   > & {
     projectId: string;
+    handoff?: SidebarThreadSummary["handoff"];
   },
 >(
   threads: readonly T[],
   scopedProjectKeys: ReadonlySet<string> | null,
   delegatedUnderParent: ReadonlySet<string>,
 ): T[] {
-  return threads.filter(
+  const listed = threads.filter(
     (thread) =>
       thread.archivedAt === null &&
       // Fork: `isSidebarHiddenThread` rather than `isShownUnderParent`, which
       // reads `lineage` alone and would hide a Moatless child task.
       !isSidebarHiddenThread(thread) &&
       !delegatedUnderParent.has(
-        threadKey({ environmentId: thread.environmentId, threadId: thread.id }),
+        threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
       ) &&
       (scopedProjectKeys === null ||
         scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`)),
+  );
+  // Only a continuation the sidebar lists hides its source; otherwise both would vanish.
+  const movedCopies = movedThreadCopyKeys(listed);
+  return listed.filter(
+    (thread) =>
+      !movedCopies.has(
+        threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
+      ),
   );
 }
 
@@ -1415,7 +1425,7 @@ export function getFallbackThreadIdAfterDelete<
           // Fork: `isSidebarHiddenThread`, as in the sidebar filter above.
           !isSidebarHiddenThread(thread) &&
           !delegatedUnderParent.has(
-            threadKey({ environmentId: thread.environmentId, threadId: thread.id }),
+            threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
           ),
       ),
       sortOrder,

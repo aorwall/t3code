@@ -28,6 +28,57 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-11-30 — upstream c16ad0ce17
+
+- Upstream: `c16ad0ce17` from base `72d700a78c` (`186` commits). Branch point:
+  `main`; no open merge PR to stack on. Preflight: no stale entries.
+- Landed: `633` files from `git diff HEAD^1 HEAD` against `630` in the
+  upstream range. The 3 extra are fork docs (`gaps.md`, `inventory.json`,
+  `upstream-merge-inventory.md`). Fork delta `794` files.
+- Conflicts: 8, all `converged`, resolved by verdict.
+  - `ThreadDetailsPanel.tsx`: upstream made the sections user-ordered blocks
+    (`ThreadDetailsBlocks`). The fork adds no block id. `SandboxDetailsRow` is
+    the `environment` block's else-arm, `FEATURES.scheduledTasks` heads
+    `automations`, and `ThreadArtifactsSection` rides in `relationships`. The
+    `project-scripts-control` and `thread-details-sandbox-row` entries are updated.
+  - `SidebarThreadRow.tsx`: upstream made the row a token layout. The owner
+    name, `SidebarParentLink` and `SidebarChildTasksBadge` are now
+    `forkFamilyItems`, rendered by the `agents` item before the provider
+    glyph. Upstream made `onPointerDown` optional, so the fork's combined
+    handler calls `?.()`.
+  - `Sidebar.logic.ts`: uses upstream's `threadEntityKey` alias, keeps
+    `movedThreadCopyKeys`, and drops `isShownUnderParent`. Upstream's new
+    handoff test fixture gained `source`.
+  - `useProjectScriptEditing.ts`: the fork's Workspace branch stays ahead of
+    upstream's `const { settings } = input`.
+  - `threadActionMenu.logic.test.ts`: the fork's ordering tests stay beside
+    upstream's renamed "moving" test.
+  - `ThreadDetailsPanel.browser.test.tsx`: `activeProjectScriptsEditable`
+    stays beside upstream's `draftId`/`worktreePath` props.
+  - `commands.ts`: imports both `ThreadToolOverrides` and `ThreadVisibility`.
+  - `agentContextBudget.json`: upstream plus 108 (`63191`). The test passed.
+  - Lockfile: auto-merged with the fork's edges intact, and `install.mjs` left
+    it unchanged.
+- Duplicate adds: one false positive, `new Set(),` in `Sidebar.logic.test.ts`,
+  is declared in `duplicateAddExceptions`. The stale `it.each([` exception is
+  dropped.
+- Unlisted: the 11 web translation catalogs gained a `web-translations` entry
+  (`pnpm i18n:check` matches). `useThreadActionMenu.test.ts` joined
+  `thread-visibility-upstream-files`.
+- Unsupported methods: ADD `threadHandoff.options`, `start`, `cancel`, `adopt`
+  and `tools.list`. No DROP. See
+  [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch).
+- Sweep: 4 hits. `HostPressurePill.tsx` and the `hostPressureDismissals` pair
+  are host pressure, and `onboarding.ssh.test.ts` is SSH onboarding. All are
+  upstream's own and were taken. No new workflows.
+- Commit: `--no-verify` (the known knip failure, the same 27 exports).
+- Verification: the full `verify.mjs` run. Every check but tests is green.
+  - Web: 3 files failed in the full run, and 750 of 750 passed in isolation.
+  - t3: 9 files, all registered sandbox gaps: Node 24 (`StatementSync.stat`,
+    `setTypeOfService`, and `Uint8Array.fromBase64` in `ServerBrowser`, newly
+    listed), the `/tmp` sticky bit (Codex), and `insteadOf` (git).
+  - Every other package passed.
+
 ## 2026-11-29 — upstream 72d700a78c
 
 - Upstream: `72d700a78c` from base `85d855bd82` (`332` commits). Branch point:
