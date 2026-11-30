@@ -20,13 +20,18 @@ export type SecretRequestItem = Extract<
 >;
 
 /** A `file` request lets the agent's commands read the value, so its card must not promise more. */
-// Fork: a Moatless request names its `storage`, and the agent can read every place it saves to.
+// Fork: a Moatless request names its `storage`, and the agent can read every place it saves to
+// unless it is a network secret, which the agent holds only as a placeholder.
 export const secretRequestPrivacyNote = (
   item: Pick<SecretRequestItem, "delivery" | "fields" | "storage">,
   resolve: MFunctionType = mFallback,
 ) =>
   item.storage !== undefined
-    ? `Kept out of chat, saved to ${item.storage.scope === "global" ? "the deployment's" : "your"} secrets as ${item.storage.key}, which this agent can read`
+    ? `Kept out of chat, saved to ${item.storage.scope === "global" ? "the deployment's" : "your"} secrets as ${item.storage.key}, ${
+        item.storage.hosts !== undefined && item.storage.hosts.length > 0
+          ? `sent only in requests to ${item.storage.hosts.join(", ")}. This agent gets a placeholder, not the value`
+          : "which this agent can read"
+      }`
     : item.delivery !== "file"
       ? resolve(msg("Stored securely, never shown to the agent"))
       : item.fields === undefined
@@ -263,7 +268,7 @@ export type SecretRequestReply =
 
 /** Null until every input has a value, or while a reference is not `source`'s syntax. */
 export function secretRequestAnswerInput(
-  item: Pick<SecretRequestItem, "id" | "threadId" | "label" | "placeholder" | "fields">,
+  item: Pick<SecretRequestItem, "id" | "threadId" | "label" | "placeholder" | "fields" | "storage">,
   answer: SecretRequestReply,
 ): SecretRequestAnswerInput | null {
   const base = { threadId: item.threadId, turnItemId: item.id };
@@ -280,7 +285,12 @@ export function secretRequestAnswerInput(
   );
   if (entries.some(([, value]) => value.length === 0)) return null;
   if (item.fields === undefined) {
-    return { ...base, answer: { type: "save", secret: entries[0]?.[1] ?? "" } };
+    const secret = entries[0]?.[1] ?? "";
+    // Fork: sends back the hosts the privacy note showed.
+    const hosts = item.storage?.hosts;
+    return hosts !== undefined && hosts.length > 0
+      ? { ...base, answer: { type: "save", secret, hosts } }
+      : { ...base, answer: { type: "save", secret } };
   }
 
   return { ...base, answer: { type: "save", values: Object.fromEntries(entries) } };

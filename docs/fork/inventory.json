@@ -1292,7 +1292,7 @@
         "packages/client-runtime/src/secretRequest.test.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep `secretRequestPrivacyNote` reading the optional `storage` of a Moatless `secret_request` first: it names the key and scope it saves to and says the agent can read it, rather than upstream's \"never shown to the agent\". The test keeps the fork's storage case beside upstream's. Drop it when Moatless stops sending `storage`."
+      "note": "Take upstream, then keep `secretRequestPrivacyNote` reading the optional `storage` of a Moatless `secret_request` first: it names the key and scope it saves to and says the agent can read it, rather than upstream's \"never shown to the agent\". With `storage.hosts` it names those hosts and says the agent gets a placeholder, and `secretRequestAnswerInput` sends the same hosts back in a single-value save. The test keeps the fork's storage cases beside upstream's. Drop it when Moatless stops sending `storage`."
     },
     {
       "id": "workspace-file-asset-disposition",

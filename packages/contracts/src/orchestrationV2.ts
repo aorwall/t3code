@@ -1932,10 +1932,13 @@ export type OrchestrationV2SecretRequestField = typeof OrchestrationV2SecretRequ
 
 // Fork: where Moatless saves the answer. An `env` or `runtime_file` secret is
 // readable by the agent, so the card's privacy note reads this, not `delivery`.
+// With `hosts` it is a network secret: the agent holds a placeholder that the
+// zone gateway swaps for the value only in a request header to those hosts.
 export const OrchestrationV2SecretRequestStorage = Schema.Struct({
   key: TrimmedNonEmptyString,
   scope: Schema.Literals(["user", "global"]),
   kind: Schema.Literals(["env", "runtime_file"]),
+  hosts: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
 });
 export type OrchestrationV2SecretRequestStorage = typeof OrchestrationV2SecretRequestStorage.Type;
 

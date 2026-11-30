@@ -49,6 +49,26 @@ describe("secretRequestAnswerInput", () => {
     );
   });
 
+  // Fork: a Moatless network secret binds only the hosts its card showed.
+  it("sends back the hosts a Moatless request showed", () => {
+    const storage = { key: "LINEAR_API_KEY", scope: "user", kind: "env" } as const;
+    expect(
+      secretRequestAnswerInput(
+        { ...single, storage: { ...storage, hosts: ["api.linear.app"] } } as never,
+        {
+          type: "save",
+          values: { "": "k" },
+        },
+      ),
+    ).toEqual({ ...ids, answer: { type: "save", secret: "k", hosts: ["api.linear.app"] } });
+    expect(
+      secretRequestAnswerInput({ ...single, storage: { ...storage, hosts: [] } } as never, {
+        type: "save",
+        values: { "": "k" },
+      }),
+    ).toEqual({ ...ids, answer: { type: "save", secret: "k" } });
+  });
+
   it("answers a fields request only once every field has a value, keyed by name", () => {
     expect(
       secretRequestAnswerInput(login as never, {
@@ -85,6 +105,13 @@ describe("secretRequestPrivacyNote", () => {
     expect(
       secretRequestPrivacyNote({ storage: { key: "STRIPE_KEY", scope: "global", kind: "env" } }),
     ).toContain("the deployment's secrets");
+    expect(
+      secretRequestPrivacyNote({
+        storage: { key: "LINEAR_API_KEY", scope: "user", kind: "env", hosts: ["api.linear.app"] },
+      }),
+    ).toBe(
+      "Kept out of chat, saved to your secrets as LINEAR_API_KEY, sent only in requests to api.linear.app. This agent gets a placeholder, not the value",
+    );
   });
 });
 
