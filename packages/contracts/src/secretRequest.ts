@@ -19,7 +19,13 @@ export const SecretRequestAnswerInput = Schema.Struct({
   threadId: ThreadId,
   turnItemId: TurnItemId,
   answer: Schema.Union([
-    Schema.Struct({ type: Schema.Literal("save"), secret: TrimmedNonEmptyString }),
+    Schema.Struct({
+      type: Schema.Literal("save"),
+      secret: TrimmedNonEmptyString,
+      // Fork: the `storage.hosts` the card showed. Moatless binds only these, and refuses
+      // a save without them when the request named hosts.
+      hosts: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
+    }),
     /** A request with `fields`: one value per field name. */
     Schema.Struct({
       type: Schema.Literal("save"),
