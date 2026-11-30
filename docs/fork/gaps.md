@@ -324,6 +324,19 @@ what a person loses, which is the part the derivation cannot tell you:
   `FEATURES.connections` hides. Closes when Moatless dispatches a family;
   delete its union entries and the two settings-search ids in
   `FEATURE_BY_SETTINGS_SEARCH_ID` then.
+- **Continuing a thread on another machine, and the agent tool listing** —
+  the 2026-11-30 merge added five. `threadHandoff.options`, `start`, `cancel`
+  and `adopt` (#44775, #44774, #44773) move a thread to a linked environment
+  from the thread menu, the command palette and the `HandoffRequestCard` an
+  agent's request raises. The menu item needs `canMoveThreadsAtom`, which reads
+  `offersLinkedEnvironments`, so against Moatless it is never offered; it joins
+  the linked-environments family above. `tools.list` (#45175) lists the MCP
+  servers and skills a thread's agent gets, through `serverEnvironment.toolsList`
+  in client-runtime, which no web surface reads yet; the per-project
+  `mcpServers` and `disabledSkills` settings it pairs with save to
+  `server.updateSettings` and reach no Moatless provider session. Closes when
+  Moatless dispatches a method; delete its union entry in
+  `packages/contracts/src/rpc.ts` then.
 - **GitHub sign-in through the T3 Code for GitHub app** — the 2026-10-29 merge
   added four (#26245, upstream marks it internal testing only).
   `sourceControl.signInStart`, `signInWait` and `signInCancel` run a device-flow
@@ -1414,6 +1427,18 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The c16ad0ce17 range (2026-11-30 merge): search, worktrees, runtime.**
+  Thread search lists every older settled match (#44741), skips link
+  addresses (#45499, #45271, #45354) and finds non-ASCII whole words (#45582).
+  A new worktree's index swap no longer locks out Git (#42260), a task folder
+  that loses a branch race leaves the winner's checkout alone (#45618), and a
+  worktree thread in a plain folder runs in the folder (#44799, #45560).
+  Repeated thread actions no longer stay pending (#45565), cancelling a queued
+  follow-up cancels only its own run (#45414), evicted terminals leave
+  connected clients (#45506), and switching providers no longer waits on the
+  old one's background work (#45373). `pull_request_create` adds labels
+  (#45533), Forgejo auto-merges once checks pass (#38773), and GitLab reads and
+  retries CI jobs (#45027).
 - **The 85d855bd82 range (2026-11-28 merge): settlement, delegation, titles
   and read paths.** Settle scripts run one at a time, and forks or side chats
   sharing a worktree skip the settle script (#44363, #44491). A successful
@@ -2979,8 +3004,10 @@ The sandbox runs Node 24 too, and since the 2026-11-13 merge upstream's server
 tests lean on Node 26: `ProjectionStore.test.ts` and (since 2026-11-15)
 `Orchestrator.control-reads.test.ts` call `StatementSync.stat`,
 `026_CanonicalizeModelSelectionOptions.test.ts` expects Node 26's SQLite JSON
-decoding, and `outboundHttp.test.ts` expects fetch to call `setTypeOfService`.
-None of the three is in the fork delta, so each fails here and nowhere else.
+decoding, `outboundHttp.test.ts` expects fetch to call `setTypeOfService`, and
+(since 2026-11-30) `preview/ServerBrowser.test.ts`'s recording cases reach
+`Uint8Array.fromBase64`.
+None of them is in the fork delta, so each fails here and nowhere else.
 
 - **Closes when:** the runner image carries `libatomic1`, so
   `node-version-file: package.json` starts Node 26, and pnpm is installed

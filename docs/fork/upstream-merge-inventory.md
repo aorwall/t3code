@@ -295,10 +295,11 @@ says whose it is. Two upstream files. Take upstream first, then re-state:
 
 - **`contracts/src/orchestration.ts`** — `ownerName` on
   `OrchestrationThreadShell` only, beside `visibility`.
-- **`Sidebar.tsx`** — two elements inside `SidebarThreadRow`: the name on the
-  card meta line directly left of the environment and provider glyphs,
-  truncated, and the whole name on the owner line of the row tooltip. Additive,
-  and outside upstream's aria-hidden icon cluster.
+- **`sidebar/SidebarThreadRow.tsx`** — two elements: the name, truncated, in
+  `forkFamilyItems`, which the `agents` row item renders directly before the
+  provider glyph, and the whole name on the owner line of the row tooltip.
+  Additive, and outside upstream's aria-hidden icon cluster. Upstream's row is a
+  user-arranged token layout, so the name follows the provider glyph's line.
 
 No capability gates this. The client is never told which user it is signed in
 as, so the server decides: Moatless sends the name only when the Task's owner is
