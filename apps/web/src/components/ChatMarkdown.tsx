@@ -99,6 +99,8 @@ import { MarkdownThreadLink } from "./chat/MarkdownThreadLink";
 // Fork: Moatless Artifact links.
 import { MoatlessArtifactChip } from "../fork/MoatlessArtifactChip";
 import { parseMoatlessArtifactHref } from "../fork/moatlessArtifactLink";
+// Fork: a link to a Moatless task or thread URL renders as the thread chip.
+import { parseMoatlessThreadHref } from "../fork/moatlessThreadHref";
 import { artifactTemplateFromHastProperties } from "@t3tools/shared/codexArtifactTemplates";
 import {
   decodeMarkdownLinkEscapes,
@@ -1358,17 +1360,27 @@ const CHAT_MARKDOWN_COMPONENTS = {
         />
       );
     }
-    const threadLink = href ? parseThreadLinkHref(href) : null;
+    // Fork: a Moatless task or thread URL renders as the thread chip too.
+    const moatlessThreadLink = href ? parseMoatlessThreadHref(href, environmentId) : null;
+    const threadLink = href ? (parseThreadLinkHref(href) ?? moatlessThreadLink) : null;
     if (threadLink) {
       const written = hastPlainTextDeep(node);
       // An autolink's text is its own URL, which is no label.
-      const label = written && parseThreadLinkHref(written) === null ? written : null;
+      // Fork: so is a Moatless task or thread URL.
+      const label =
+        written &&
+        parseThreadLinkHref(written) === null &&
+        parseMoatlessThreadHref(written, environmentId) === null
+          ? written
+          : null;
       return environmentId ? (
         <MarkdownThreadLink
           environmentId={environmentId}
           threadRef={threadRef}
           link={threadLink}
           label={label}
+          // Fork: a Moatless task URL opens in the side panel, like a subagent's Open chat.
+          opensBeside={moatlessThreadLink !== null}
         />
       ) : (
         <span>{label ?? gt("Thread")}</span>

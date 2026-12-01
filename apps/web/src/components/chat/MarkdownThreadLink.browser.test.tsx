@@ -311,3 +311,29 @@ it("keeps a linked environment thread label when copying a table", async () => {
   );
   expect(serializeTableElementToHtml(table)).toContain(">Linked thread</td>");
 });
+
+it("opens a Moatless task link in this thread's side panel, and on the main screen with the modifier", async () => {
+  const { registry, reply } = setup();
+  using _registry = { [Symbol.dispose]: () => registry.dispose() };
+  registry.set(
+    reply,
+    AsyncResult.success({ task: { title: "Forgejo Phase 0b", projectId: null } }),
+  );
+  await using screen = await render(
+    <RegistryContext value={registry}>
+      <MarkdownThreadLink
+        environmentId={EnvironmentId.make("environment")}
+        threadRef={HERE}
+        link={{ environmentId: null, threadId: ThreadId.make("task") }}
+        label={null}
+        opensBeside
+      />
+    </RegistryContext>,
+  );
+  const chip = screen.getByRole("link", { name: "Thread, Forgejo Phase 0b" });
+  await chip.click();
+  expect(panel()).toMatchObject({ isOpen: true, surfaces: [{ threadId: "task" }] });
+  expect(screen.router?.state.location.pathname).toBe("/");
+  await chip.click({ modifiers: [isMacPlatform(navigator.platform) ? "Meta" : "Control"] });
+  await vi.waitFor(() => expect(screen.router?.state.location.pathname).toBe("/environment/task"));
+});

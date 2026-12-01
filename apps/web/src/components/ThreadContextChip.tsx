@@ -1,9 +1,12 @@
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import type { ThreadContextRecord, ProjectId } from "@t3tools/contracts";
+// Fork: `panelRef` opens the chip's thread beside the one it is written in.
+import type { ThreadContextRecord, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { MessagesSquareIcon } from "lucide-react";
 import { useGT } from "gt-react";
 
+// Fork: `panelRef` opens through the same path as a subagent's Open chat.
+import { openThreadBesideOnClick } from "~/fork/openThreadBeside";
 import { resolveThreadOpenRoute } from "~/lib/sideChatPane";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { useProject, useThreadShell } from "~/state/entities";
@@ -20,6 +23,8 @@ export function ThreadContextChip(props: {
   projectId?: ProjectId | null;
   copyMarkdown?: string;
   unreadable?: boolean;
+  /** Fork: the thread the chip is written in; set, a click opens it there as a side panel tab. */
+  panelRef?: ScopedThreadRef | null;
 }) {
   const gt = useGT();
   const { environmentId, threadId } = props.record;
@@ -49,6 +54,17 @@ export function ThreadContextChip(props: {
                 to="/$environmentId/$threadId"
                 params={{ environmentId, threadId }}
                 onClick={(event) => {
+                  // Fork: a chip given `panelRef` opens where the side-thread setting says.
+                  if (
+                    openThreadBesideOnClick(
+                      event,
+                      { environmentId, threadId },
+                      props,
+                      shell,
+                      navigate,
+                    )
+                  )
+                    return;
                   if (shell?.lineage.sideChat !== true || event.button !== 0) return;
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                   // A side chat opens as a tab beside its parent, not as its own page.

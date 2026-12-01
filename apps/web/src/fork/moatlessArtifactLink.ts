@@ -33,7 +33,7 @@ export function parseMoatlessArtifactHref(
   };
 }
 
-function primaryEnvironmentOrigin(): string | null {
+export function primaryEnvironmentOrigin(): string | null {
   try {
     return new URL(resolvePrimaryEnvironmentHttpUrl("/")).origin;
   } catch {
