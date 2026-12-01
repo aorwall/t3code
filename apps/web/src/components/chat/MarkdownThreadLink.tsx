@@ -31,6 +31,8 @@ export function MarkdownThreadLink(props: {
   readonly threadRef?: ScopedThreadRef | undefined;
   readonly link: ThreadLink;
   readonly label: string | null;
+  /** Fork: open in `threadRef`'s side panel, as a subagent's Open chat does, not on the main screen. */
+  readonly opensBeside?: boolean;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -136,6 +138,8 @@ export function MarkdownThreadLink(props: {
       record={{ ...ref, title }}
       projectId={resolved?.metadata.projectId ?? null}
       copyMarkdown={formatHostedThreadLink(ref, title, configuredHostedAppUrl())}
+      // Fork: a Moatless task link opens beside the thread it is written in.
+      {...(props.opensBeside ? { panelRef } : {})}
     />
   );
 }

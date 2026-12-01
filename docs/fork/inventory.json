@@ -1413,6 +1413,20 @@
       "mustSurvive": "Keep fork sandbox lifecycle and subtask state surfaces separate. sandbox exposes both status (polled query, the fallback) and statusStream (the pushed subscription); dropping either leaves the sandbox without a live indicator. The subscription tag is also listed in EnvironmentSubscriptionRpcTag in rpc/client.ts, an upstream file. subtasks is a query on a refresh interval, not a subscription: a child task settles at the pace of a task, not of a container probe. threadShellLookup is a query with no refresh at all: it is how the client learns a row the listing never sent, and once it has one nothing is pushing changes to re-read. threadBrowse is a query on a refresh interval, because nothing pushes a change to a listing the viewer does not follow: the fork deliberately did not widen orchestration.subscribeShell for it, so the browse stays out of the snapshot every other surface reads."
     },
     {
+      "id": "moatless-task-links",
+      "name": "Task and thread URLs open as thread chips in the side panel",
+      "paths": [
+        "apps/web/src/fork/moatlessThreadHref.ts",
+        "apps/web/src/fork/moatlessThreadHref.test.ts",
+        "apps/web/src/fork/openThreadBeside.ts",
+        "apps/web/src/fork/moatlessArtifactLink.ts",
+        "apps/web/src/components/ChatMarkdown.tsx",
+        "apps/web/src/components/chat/MarkdownThreadLink.tsx",
+        "apps/web/src/components/ThreadContextChip.tsx"
+      ],
+      "mustSurvive": "A chat link to /tasks/<task id> on the primary environment's origin, or to /<environment id>/<thread id> naming the message's own environment, renders as the thread chip titled from the thread, and a plain click opens it as a tab in the side panel of the thread it is written in (per the side-thread open setting, Ctrl/Cmd for the other place), as a subagent's Open chat does. ChatMarkdown.tsx parses it after parseThreadLinkHref and passes opensBeside to MarkdownThreadLink, which passes panelRef to ThreadContextChip; the chip's Link onClick calls openThreadBesideOnClick first."
+    },
+    {
       "id": "moatless-artifact-links",
       "name": "Artifact links open in the right panel",
       "paths": [
