@@ -1095,6 +1095,36 @@
       "note": "Take upstream, then re-apply the Workspace branch: a project that reports `scriptsEditable` saves its scripts through `updateWorkspaceScripts` (`projectEnvironment.update`) rather than `server.updateSettings`, and in useProjectScriptSettings.ts `isWorkspace` exempts it from the settings-write scope check and turns a reset into a write of its unchanged list. See the `project-script-editing-capability` inventory entry."
     },
     {
+      "id": "project-script-port-test-fixtures",
+      "paths": ["apps/web/src/components/settings/useProjectScriptSettings.browser.test.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream's tests, then keep the fixture script on the fork's `ProjectScript` shape: `port: null` where upstream writes `previewUrl` and `autoOpenPreview`, per `project-script-port-field`. Drop this entry with that one."
+    },
+    {
+      "id": "moatless-task-link-upstream-files",
+      "paths": [
+        "apps/web/src/components/ThreadContextChip.tsx",
+        "apps/web/src/components/chat/MarkdownThreadLink.tsx"
+      ],
+      "verdict": "converged",
+      "note": "Take upstream, then re-apply the side-panel open the `moatless-task-links` inventory entry owns: ThreadContextChip's optional `panelRef` prop and the `openThreadBesideOnClick` call heading its Link onClick, and MarkdownThreadLink's `opensBeside` prop passing `panelRef` through. Both are additive props; upstream's own click path stays the fallback."
+    },
+    {
+      "id": "preview-navigate-client-runtime",
+      "paths": ["packages/client-runtime/src/state/preview.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then re-add the `navigate` RPC command beside upstream's preview commands, per the `preview-navigate-fork-method` inventory entry."
+    },
+    {
+      "id": "provider-icons",
+      "paths": [
+        "apps/web/src/components/Icons.tsx",
+        "apps/web/src/components/chat/ProviderInstanceIcon.tsx"
+      ],
+      "verdict": "converged",
+      "note": "Take upstream, then re-add the fork's `MiniSweAgentIcon` (an inline PNG data URL) to Icons.tsx and its `mini-swe` driver row in ProviderInstanceIcon.tsx's icon map. Both are additions upstream never touches; drop the entry if the Moatless `mini-swe` driver goes away."
+    },
+    {
       "id": "thread-adoption-graft",
       "paths": ["apps/web/src/state/threads.ts"],
       "verdict": "converged",
@@ -1128,7 +1158,7 @@
       "id": "agent-context-budget",
       "paths": ["apps/server/src/provider/agentContextBudget.json"],
       "verdict": "converged",
-      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28 and 2026-11-29). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
+      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29 and 2026-12-02). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
     },
     {
       "id": "fork-additive-web-files",
@@ -1183,10 +1213,11 @@
         "apps/web/src/components/ThreadTerminalDrawer.browser.test.tsx",
         "apps/web/src/components/chat/McpAppFrame.browser.test.tsx",
         "apps/web/src/components/chat/ThreadDetailsPanel.browser.test.tsx",
-        "apps/web/src/components/ChatView.browser.test.tsx"
+        "apps/web/src/components/ChatView.browser.test.tsx",
+        "apps/web/src/components/ChatView.previewAttach.browser.test.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep the `// Fork:` lines that make upstream's tests match fork behavior (2026-11-26 merge). In ThreadTerminalDrawer's test, the terminal metadata atom is faked as `TerminalMetadataState` (terminal-metadata-state), not the bare listing. In McpAppFrame's test, the update-the-server message is built from `APP_BASE_NAME` (moatless-branding), not \"T3 Code\". In ThreadDetailsPanel's test, `Panel` passes `activeProjectScriptsEditable={withScripts}`, because the fork offers t3.json actions only to an editable project (project-scripts-control). In ChatView's test, upstream's \"a new thread on a branch with changes\" case (#43920) expects \"Sandbox required\" rather than \"Loading changes...\", because a draft has no sandbox and the fork gates workspace surfaces on one (sandbox-state-surfaces; 2026-11-28 merge). Without them these upstream cases fail alone, which the full suite cannot tell apart from machine noise."
+      "note": "Take upstream, then keep the `// Fork:` lines that make upstream's tests match fork behavior (2026-11-26 merge). In ThreadTerminalDrawer's test, the terminal metadata atom is faked as `TerminalMetadataState` (terminal-metadata-state), not the bare listing. In McpAppFrame's test, the update-the-server message is built from `APP_BASE_NAME` (moatless-branding), not \"T3 Code\". In ThreadDetailsPanel's test, `Panel` passes `activeProjectScriptsEditable={withScripts}`, because the fork offers t3.json actions only to an editable project (project-scripts-control). In ChatView's test, upstream's \"a new thread on a branch with changes\" case (#43920) expects \"Sandbox required\" rather than \"Loading changes...\", because a draft has no sandbox and the fork gates workspace surfaces on one (sandbox-state-surfaces; 2026-11-28 merge). In ChatView.previewAttach's test (#46418, 2026-12-02 merge), `useSandboxAvailability` is mocked as ready, because the fake environment serves no sandbox status and the browser surface would otherwise stay behind the sandbox gate. Without them these upstream cases fail alone, which the full suite cannot tell apart from machine noise."
     },
     {
       "id": "image-compression-test-budgets",

@@ -91,7 +91,9 @@ install, #35346; absent, the client skips staging) and `peerLinkPairingCodes`
 absent, `peerPairingCode.ts` mints no code) and `previewTunnelSetting`
 (upstream, 2026-11-20: a switch for the preview tunnel with
 `settings.enablePreviewTunnel`, #39415; absent, `ConnectionsSettings.tsx`
-shows no switch) — so
+shows no switch) and `htmlPreviewTheme` (upstream, 2026-12-02: rendered
+HTML previews follow the app theme through `subscribeHtmlPreviewTheme`, #45877;
+absent, `useHtmlRenderTheme.ts` never subscribes) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
@@ -336,6 +338,14 @@ what a person loses, which is the part the derivation cannot tell you:
   `mcpServers` and `disabledSkills` settings it pairs with save to
   `server.updateSettings` and reach no Moatless provider session. Closes when
   Moatless dispatches a method; delete its union entry in
+  `packages/contracts/src/rpc.ts` then.
+- **Rendered HTML following the app theme** — the 2026-12-02 merge added
+  `subscribeHtmlPreviewTheme` (#45877), a stream that pushes the app's light or
+  dark theme into an HTML file rendered from the thread, so its CSS variables
+  match. `useHtmlRenderTheme.ts` subscribes only when the environment reports
+  `capabilities.htmlPreviewTheme`, which Moatless omits, so against Moatless a
+  rendered page keeps its own theme and nothing calls the method. Closes when
+  Moatless dispatches it and reports the capability; delete its union entry in
   `packages/contracts/src/rpc.ts` then.
 - **GitHub sign-in through the T3 Code for GitHub app** — the 2026-10-29 merge
   added four (#26245, upstream marks it internal testing only).
@@ -1287,7 +1297,11 @@ settle/unsettle and clears it on new activity. Its one automatic rule is
 inactivity: the reaper settles an unpinned follow idle past
 `settle_after_hours` (moatless #1232, `crates/tasks/src/task/settle_dao.rs`).
 It reads no pull request, so a stranger's PR cannot file a live thread under
-Settled.
+Settled. Upstream's server since the 2026-12-02 merge settles a snoozed thread
+when its own pull request merges (#46857, `apps/server`); Moatless does not, so
+a snoozed thread whose PR merged stays snoozed until the person or the
+inactivity reaper settles it. Worth reproducing only together with a rule that
+ties a PR to the thread that opened it.
 
 One fork delta remains, in `Sidebar.tsx`'s partition: **a pinned thread never
 classifies as settled** — the pin check runs before the `settledOverride` check,
@@ -1427,6 +1441,20 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The fc5ddf3d3c range (2026-12-02 merge): lifecycle, workflows, PRs.**
+  Deleting a thread deletes its subagent threads (#45963), and a late session
+  release no longer marks its replacement stopped (#43062). Workflow deadlines
+  hold across agent restarts (#46465), workflow agent stops retry after a
+  cancellation (#46376), and a linked workflow uses the restarted turn's result
+  (#46351). Daemons a Codex thread starts end with its app-server (#47123),
+  launched commands die with the server (#45965), and a queued fresh-context
+  or output-schema send restores a missing worktree first (#47169). PR watches
+  call CI done when a failure arrives after the other checks (#46399) and do
+  not wake moved threads (#46571); `pull_request_create` no longer reports a
+  failure after it pushed (#46231) and `pull_request_read` shows the commit
+  just pushed (#46224). Thread search is accent-insensitive and emoji-safe
+  (#47091, #47027, #47109), and a far-back match opens as a `detached` history
+  page (#46285; Moatless serves `through_entry_id` but not `detach`).
 - **The c16ad0ce17 range (2026-11-30 merge): search, worktrees, runtime.**
   Thread search lists every older settled match (#44741), skips link
   addresses (#45499, #45271, #45354) and finds non-ASCII whole words (#45582).
@@ -2655,6 +2683,12 @@ the keys of upstream copy the fork removed and added the fork's one catalogued
 key, the "Version control" settings title, to every locale in English. That key
 needs a real translation in each locale.
 
+The 2026-12-02 merge brought General Translation v12 (#46460), which writes
+every `gt` call as a tagged template (`` gt`Add project` ``,
+`` gt({ context: "…" })`Back` ``, `` gt`Edit ${{ name }}` ``); `msg("…")` call
+form still exists upstream. Fork copy inside upstream files that is already
+wrapped follows the new form; write any new fork `gt` that way.
+
 ### Upstream's GitHub star prompt asks Moatless users to star T3 Code
 
 Upstream's `apps/web/src/components/GitHubStarPrompt.tsx` (#27832, #29922),
@@ -2887,15 +2921,38 @@ desktop app is kept in tree and is not a compliance target.
 `CodexManagedRuntime.test.ts` fail with `Untrusted IPC parent`. Upstream's
 `CodexManagedTokenBroker` (#21786) puts its socket under `os.tmpdir()` only
 when that directory is root-owned and sticky, or owned by the user and not
-group- or world-writable. The sandbox's `/tmp` is mode `2777`: world-writable
-with no sticky bit, so the broker correctly refuses it.
+group- or world-writable. The sandbox's `/tmp` was mode `2777`: world-writable
+with no sticky bit. On 2026-12-02 it is `1777` but owned by `moatless`, not
+root, so the broker still correctly refuses it.
 
 - **Package:** `t3`
-- **Open while:** `node -e 'process.exit(require("fs").statSync(require("os").tmpdir()).mode & 0o1000 ? 0 : 1)'`
+- **Open while:** `node -e 'const s = require("fs").statSync(require("os").tmpdir()); process.exit(s.mode & 0o1000 && s.uid === 0 ? 0 : 1)'`
 - **Check:** run both files with `TMPDIR` pointing at a `0700` directory the
   user owns. They pass (58 tests on 2026-10-23).
 - **Then here:** nothing to delete. The fix is a sticky `/tmp` in the sandbox
   image.
+
+### The sandbox already runs at an OOM score above the one agents raise to
+
+`packages/shared/src/AgentScope.test.ts` (upstream #45874, 2026-12-02 merge)
+expects `agentScopeCommand` to raise the child's `oom_score_adj` to
+`AGENT_OOM_SCORE_ADJ` (300). Every process in this sandbox already starts at
+609, and an unprivileged process cannot lower its score, so the child reads 609. The file is byte-identical to upstream.
+
+- **Package:** `@t3tools/shared`
+- **Open while:** `test "$(cat /proc/self/oom_score_adj)" -le 300`
+- **Then here:** nothing to delete. The fix is the sandbox's starting score.
+
+### ProcessRunner's busy-server helper test times out in this sandbox
+
+`apps/server/src/processRunner.test.ts`'s "keeps a helper whose replies wait
+behind a busy server" (added upstream with #45965, 2026-12-02 merge) fails
+alone here: the spawn proxy does not answer within its 1000 ms deadline. The
+file and `processRunner.ts` are byte-identical to upstream, and the cause in
+the sandbox is not established. The next merge should check whether it still
+fails alone, then give this entry an **Open while:** predicate or strike it.
+
+- **Then here:** nothing to delete.
 
 ### The sandbox's PID 1 does not reap orphans, so a killed SSH server stays alive
 
@@ -2956,7 +3013,12 @@ doesn't exist`. `verify.mjs` compensates: before the test step it asks
 `playwright install --dry-run` where the pinned build lives, and when that is
 absent it fetches it into `node_modules/.cache/ms-playwright` (about 10 seconds)
 and points `PLAYWRIGHT_BROWSERS_PATH` there. A `vp test run` by hand outside
-`verify.mjs` still needs the same variable. Closes when the image's revision
+`verify.mjs` still needs the same variable. On 2026-12-02 the sandbox's egress
+refused the download (403 from `cdn.playwright.dev`), so every browser file
+failed again. Symlinking the image's `chromium_headless_shell-1255` (and
+`ffmpeg-1013`) into `node_modules/.cache/ms-playwright` as `-1248` let
+`verify.mjs` skip the fetch, and 766 of 768 web files passed against it.
+Closes when the image's revision
 matches the lockfile's (`ls /opt/playwright-browsers` lists the revision
 `pnpm exec playwright install --dry-run chromium-headless-shell` names in
 `apps/web`); nothing to delete here then.

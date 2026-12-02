@@ -28,6 +28,74 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-02 — upstream fc5ddf3d3c
+
+- Upstream: `fc5ddf3d3c` from base `c16ad0ce17` (`712` commits). Branch point:
+  `main`; no open merge PR to stack on. Preflight: no stale entries.
+- Landed: `2396` files from `git diff HEAD^1 HEAD` against `2397` in the
+  upstream range. `inventory.json` is the extra file; the two missing are
+  `PreviewLocalServerCard.tsx` (a `deletedUpstreamPaths` entry, kept deleted)
+  and `PreviewPanel.tsx` (the fork's runtime notice replaces both strings
+  upstream re-wrapped). Fork delta `801` files.
+- Conflicts: 39, resolved by verdict. Most came from General Translation v12
+  (#46460), which rewrote every `gt("…")` as a tagged template. Where upstream
+  changed only that, the fork's side was kept and its `gt` calls converted
+  (see [fork strings](./gaps.md#the-forks-own-strings-are-english-in-every-locale)).
+  - `ChatView.tsx`: upstream's side-chat reasons in the new form, without the
+    `isSubagentThread` refusal the fork removed in #277.
+  - `ProviderInstanceCard.tsx`: upstream's `instance.driver === "grok"` joins
+    the `FEATURES.providerConfiguration` gate on the enable switch.
+  - `SettingsPanels.tsx`: the fork's gated text-generation row takes
+    upstream's new `textGenerationTargets.entries` argument in both calls.
+  - `ProjectSettingsPanel.tsx`: upstream's Danger section, with its new
+    `plural()` description, inside the fork's `FEATURES.projectManagement`.
+  - `ProjectActionsSettings.tsx`: `scriptsEditable` now reads upstream's
+    `scopedSettingsTargetMember`.
+  - `RightPanelTabs.tsx`: upstream re-indented the '+' menu; the result is
+    upstream's with the `sandboxControl` line back in the Sandbox row.
+    `rightPanelStore.ts` carries upstream's `workflow-run` surface beside
+    `sandbox`.
+  - `rpc.ts`: upstream's `ThreadHandoffOption` keeps the fork's
+    `UnsupportedMethodError`. The fork's sandbox RPCs sit beside upstream's
+    new `WsSubscribeHtmlPreviewThemeRpc`.
+  - `vite.config.ts`: the fork's `defineConfig` with its `NODE_ENV` pin takes
+    upstream's `mode`.
+  - `agentContextBudget.json`: upstream plus 108 (`63687`). The test passed.
+  - Translations: took upstream's catalogs and ran `gt generate`. That dropped
+    only keys for copy the fork removed, and `generate --check` matches.
+  - Lockfile: auto-merged with the fork's edges intact; `install.mjs` left it
+    unchanged.
+- Unlisted: `Icons.tsx` (`provider-icons`), `ThreadContextChip.tsx` and
+  `MarkdownThreadLink.tsx` (`moatless-task-link-upstream-files`),
+  client-runtime `state/preview.ts` (`preview-navigate-client-runtime`) and
+  `useProjectScriptSettings.browser.test.tsx`
+  (`project-script-port-test-fixtures`) gained path-policy entries.
+- Unsupported methods: ADD `subscribeHtmlPreviewTheme`, applied. No DROP. See
+  [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch).
+- Sweep: 5 hits. The relay account-deletion notice (migration and
+  `AccountEmails.ts`) is relay infra the fork does not deploy.
+  client-runtime's `hostFreeze.test.ts` and `threadCommands.reconnect.test.ts`
+  are upstream's own tests. All were taken. No new workflows.
+- Commit: `--no-verify` (the known knip failure, the same 27 exports).
+- Fixed after resolving: upstream's new `ChatView.previewAttach.browser.test.tsx`
+  (#46418) opens the browser surface, which the fork keeps behind the sandbox
+  gate. The fake environment serves no sandbox status, so the test mocks
+  `useSandboxAvailability` as ready (`upstream-tests-fork-assumptions`).
+- Verification: the full `verify.mjs` run. Every check but tests is green.
+  - Web: Chromium 1248 could not be fetched (egress 403), so the browser
+    project ran against the image's 1255, symlinked in
+    ([Playwright](./gaps.md#the-sandbox-ships-a-different-playwright-headless-shell-than-the-lockfile-pins)).
+    766 of 768 files passed. `FilePreviewPanel` passed alone, and
+    `ChatView.previewAttach` passes 5/5 after the fix above.
+  - t3: 12 files. Ten are registered sandbox gaps: Node 24
+    (`StatementSync.stat`, `setTypeOfService`), `insteadOf`, the Codex broker's
+    `/tmp` (entry updated: `/tmp` is now sticky but not root-owned), and
+    `ServerBrowser`. `processRunner.test.ts` fails alone and is identical to
+    upstream ([new entry](./gaps.md#processrunners-busy-server-helper-test-times-out-in-this-sandbox)).
+  - shared: `AgentScope.test.ts` fails on the sandbox's starting OOM score
+    ([new entry](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  - Every other package passed.
+
 ## 2026-11-30 — upstream c16ad0ce17
 
 - Upstream: `c16ad0ce17` from base `72d700a78c` (`186` commits). Branch point:

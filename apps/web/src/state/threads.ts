@@ -40,6 +40,7 @@ export const threadEnvironment = createThreadEnvironmentAtoms(
   // base snapshot the optimistic lifecycle layers over, so adopted threads get both.
   createAdoptedEnvironmentSnapshotAtom(threadFamilies.snapshotAtom),
   environmentShell.statusAtom,
+  environmentShell.commandHistoryAtom,
 );
 const environmentThreads = createEnvironmentThreadStateAtoms(connectionAtomRuntime);
 export const environmentThreadStateAtom = environmentThreads.stateAtom;
