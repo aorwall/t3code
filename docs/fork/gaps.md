@@ -93,7 +93,10 @@ absent, `peerPairingCode.ts` mints no code) and `previewTunnelSetting`
 `settings.enablePreviewTunnel`, #39415; absent, `ConnectionsSettings.tsx`
 shows no switch) and `htmlPreviewTheme` (upstream, 2026-12-02: rendered
 HTML previews follow the app theme through `subscribeHtmlPreviewTheme`, #45877;
-absent, `useHtmlRenderTheme.ts` never subscribes) — so
+absent, `useHtmlRenderTheme.ts` never subscribes) and `threadWorkspaceMoves`
+(upstream, 2026-12-03: "Move to project…" and the missing-workspace recovery
+call `threads.moveWorkspace`, #47234; absent, `canMoveThreadWorkspaceAtom` is
+false and neither the menu item nor `MissingWorkspaceWarning`'s actions show) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
@@ -870,6 +873,14 @@ what a person loses, which is the part the derivation cannot tell you:
   needed a gate. Closes when Moatless reports per-mode limits for a sandbox's
   provider, and models worktree setup commands it would run; delete the three
   union entries in `packages/contracts/src/rpc.ts` then.
+- **Moving a thread's workspace** — the 2026-12-03 merge added
+  `threads.moveWorkspace` (#47234): "Move to project…" in the thread menu, a
+  folder pick in the command palette, and `MissingWorkspaceWarning`'s recovery
+  when a thread's folder is gone. A Moatless thread's workspace is its
+  sandbox, so the move has no counterpart. Every entry point is behind the
+  absent `threadWorkspaceMoves` capability, so no gate was added. Closes when
+  Moatless can rebind a task to another project and reports the capability;
+  delete the union entry then.
 
 - **Check:** run `unsupported-methods.mjs` rather than reading this list. Where
   the two sides come from is _Deriving the unsupported set_ in the inventory.
@@ -1441,6 +1452,17 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The 3067c49847 range (2026-12-03 merge): worktrees, PR checkouts, perf.**
+  Worktree recovery finishes after a stopped turn (#47694), and a retried turn
+  or failed checkout hook reruns worktree setup (#47681, #47679, #47685).
+  Commits stop when another checkout switches branches mid-commit (#47617,
+  #47526, #47438), and reused PR worktrees stay on the recorded head (#47596,
+  #47528, #47799). Scheduled runs resume watching their turn after a restart
+  (#47732) and do not fire twice when the clock steps back (#47722); Codex
+  resumes and forks keep the selected reasoning effort (#47811). Perf: shell
+  snapshot and enrichment queries (#47780), workflow questions in one query
+  (#47734), bounded history reads before queued sends (#47544), event-log
+  pruning (#47862), and task-folder lookups off the event-write queue (#46480).
 - **The fc5ddf3d3c range (2026-12-02 merge): lifecycle, workflows, PRs.**
   Deleting a thread deletes its subagent threads (#45963), and a late session
   release no longer marks its replacement stopped (#43062). Workflow deadlines
@@ -2808,6 +2830,14 @@ Nothing is broken now — the base is correct again as of the 2026-08-06 merge
 commit. This is a rule, not a repair: **land upstream with a merge commit.** A
 cherry-pick moves the code without moving the base, and every later merge pays
 for it.
+
+A squash merge does the same. #323 (upstream `fc5ddf3d3c`) was squash-merged
+as `f455503fd`, so the 2026-12-03 merge forecast 1013 commits and 180
+conflicts instead of 301 and 5. That merge repaired it with
+`git merge -s ours fc5ddf3d3c` (tree unchanged) before merging upstream. The
+check: `git merge-base main upstream/main` names the upstream commit the latest
+tracker entry names. Nothing closes this but merging merge PRs with "Create a
+merge commit"; a repository setting that forbids squash would.
 
 ### knip reports the fork's unused exports, so the pre-commit hook fails
 

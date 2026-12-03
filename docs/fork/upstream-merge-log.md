@@ -4864,3 +4864,40 @@ bullet here that no one will read again.
   `review.getDiffFileContents`. All three were dropped from the union.
   `workspaceSearchContents` stays in `FEATURES` until every deployment runs
   #1499 ([content search](./gaps.md#methods-the-backend-does-not-dispatch)).
+
+## 2026-12-03 — upstream 3067c49847
+
+- Upstream: `3067c49847` from base `fc5ddf3d3c` (`301` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Base repair: #323 was squash-merged (`f455503fd`), so `main` no longer had
+  `fc5ddf3d3c` as an ancestor and preflight forecast base `c16ad0ce17`, 1013
+  commits and 180 conflicts. `git merge -s ours fc5ddf3d3c` (tree unchanged)
+  restored the ancestry first; see [merge commits](./gaps.md#merges-must-be-merge-commits).
+- Landed: `817` files from `git diff HEAD^1 HEAD` against `819` in the
+  upstream range; the two missing are `cli/pair.ts` and `cli/pair.test.ts`
+  (`deletedUpstreamPaths`, kept deleted). Fork delta `802` files.
+- Conflicts: 5, by verdict. `cli/pair.ts` and its test: modify/delete, kept
+  deleted. `textarea.tsx`: upstream's `[aria-invalid=true]` class plus the
+  fork's `font` prop. `agentContextBudget.json`: upstream's values with
+  `mcpToolListJsonBytes` 63684 (upstream + 108; the test passes). Lockfile
+  re-derived from upstream's copy.
+- Sweep: 6 hits — four vendored `libghostty-vt` headers (the 1.0.2 bump) and
+  two upstream e2e scenarios. All false positives. No new workflows.
+- Union buckets: ADD `threads.moveWorkspace` (#47234), applied; no DROP.
+  Recorded under [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch)
+  and [capabilities](./gaps.md#capabilities-are-reported-but-not-the-ones-the-newer-surfaces-need)
+  (`threadWorkspaceMoves`); [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server)
+  extended.
+- Verification: the parallel pass got the pod evicted, so it ran
+  `--sequential`. Duplicate adds, tripwires, resolution check, lockfile, fmt,
+  lint, typecheck and build green. 40 of 41 test packages ran: 39 pass;
+  `@t3tools/shared` fails only `AgentScope.test.ts` ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  `t3` did not finish: the container stopped after about 3 hours, 84 files in.
+  Its failures so far were all known sandbox gaps: `GitVcsDriver*`
+  ([`insteadOf`](./gaps.md#the-sandboxs-global-insteadof-rewrites-the-remote-urls-the-git-tests-build)),
+  `ServerBrowser`, `CodexChatGptAuth` ([`/tmp`](./gaps.md#the-sandboxs-tmp-has-no-sticky-bit-so-the-codex-token-broker-refuses-it)),
+  and `ProjectionStore` and `Orchestrator.control-reads`, which call Node 26's
+  `StatementSync.stat` ([Node 24](./gaps.md#ci-and-the-image-build-run-node-24-not-enginesnode)).
+  The `t3` files beside the fork's server delta were then run on their own:
+  12 files, 366 tests, all pass. Commit bypassed the known knip pre-commit
+  failure.
