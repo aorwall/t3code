@@ -902,27 +902,6 @@ what a person loses, which is the part the derivation cannot tell you:
 - **Then here:** drop the union entry in `packages/contracts/src/rpc.ts` and, if
   the method was the last one behind a flag, the flag too.
 
-### Download file asks for an asset resource Moatless refuses
-
-The 2026-11-28 merge added **Download** to the Files panel and to path links in
-chat (#43833, `apps/web/src/components/files/useFileDownload.ts`). It asks
-`assets.createUrl` for a `draft-workspace-file` resource (`cwd` and `path`,
-`disposition: "attachment"`). Moatless's `create_url`
-(`crates/t3code/src/assets.rs`) serves `workspace-file` and `media-file`, but
-the `draft-workspace-file` tag lands in its refusal arm. So the action shows
-whenever the viewer holds the filesystem read scope, and every click ends in a
-"Could not download file" toast. A file can still be opened in the file panel,
-and a binary file still gets its own download from `WorkspaceBinaryFile`.
-
-- **Held open here by:** nothing. A `FEATURES` flag would hide the action only
-  once the backend listed it in `unsupportedSurfaces`. Teaching the backend the
-  resource costs about the same as that and closes the gap.
-- **Closes when:** `create_url` maps `draft-workspace-file` to a checkout file
-  (`cwd` is the thread's worktree) and honours `disposition`. To check, run
-  `grep -n draft-workspace-file crates/t3code/src/assets.rs` in moatless and
-  download a file from the Files panel.
-- **Then here:** nothing to delete.
-
 ### A turn arrives whole, so there is nothing for a streaming mode to govern
 
 `FEATURES.assistantStreaming` is `false` because Moatless delivers each
