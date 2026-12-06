@@ -81,9 +81,7 @@ one-shot scheduled tasks #28104) and `freshContext`, `voiceTranscription`,
 thread modes #30326) and `vcsBranchStatus`, `fastWorktreeCheckout` and
 `cloudVoiceTranscription` (upstream, 2026-11-09: sidebar branch labels without
 a full git status #32947, cached-checkout worktrees on macOS #32927, cloud
-dictation #31769) and `linkedThreadRefreshes` (upstream,
-2026-11-14: a push stream for linked-thread changes, #35865; absent, the
-client polls `pullRequests.linkedThreads` every ten seconds instead) and
+dictation #31769) and
 `serverUpdateStaging` (upstream, 2026-11-15: "Update everything" stages a
 server update with `server.updateServer`'s `stageOnly` while providers
 install, #35346; absent, the client skips staging) and `peerLinkPairingCodes`
@@ -551,13 +549,11 @@ what a person loses, which is the part the derivation cannot tell you:
   calls it; Moatless records the condition in `docs/deferred-changes.md`.
 - **Pull requests** — the `pullRequests.*` group is served except
   `routing`, `routingIdentity`, `filterOptions`, `filesViewed`,
-  `setFilesViewed`, `reportState` and `subscribeLinkedThreadRefreshes` (new
-  upstream in the 2026-11-14 merge; the handshake omits
-  `capabilities.linkedThreadRefreshes`, so the client polls `linkedThreads`
-  every ten seconds instead). Moatless dispatches the reads (`list`,
+  `setFilesViewed` and `reportState`. Moatless dispatches the reads (`list`,
   `listStats`, `summary`, `detail`, `preview`, `activity`, `checks`, `stack`,
   `changeBreakdown`, `linkedThreads`, `threadComments`, `diffFileContents`,
-  `invalidate`), `subscribeRefreshes`,
+  `invalidate`), `subscribeRefreshes`, `subscribeLinkedThreadRefreshes`
+  (advertised as `capabilities.linkedThreadRefreshes`),
   and the writes (`comment`, `replyToThread`, `setThreadResolution`,
   `submitReview`, `setReaction`, `update`, `updateComment`, `setLabels`,
   `labelCandidates`, `requestReviewers`, `reviewerCandidates`, and `runAction`
@@ -796,9 +792,10 @@ what a person loses, which is the part the derivation cannot tell you:
   (`crates/t3code/src/rpc/dispatch/secrets.rs`), but reads only the
   single-value `{ type: "save", secret }` answer. The 2026-11-21 merge added
   multi-value cards (#31257): a request carrying `fields` is answered with
-  `{ type: "save", values }`, which Moatless refuses as unreadable. Moatless
-  never sends `fields`, so no card offers it; it becomes a gap only when the
-  backend wants several values in one card. #29803 extends MCP apps to Claude tool calls, and is covered by the
+  `{ type: "save", values }`. Moatless never sends `fields`, so no card offers
+  it, and it answers a `values` save with `SecretRequestError`
+  `fields_mismatch`; it becomes a gap only when the backend wants several
+  values in one card. #29803 extends MCP apps to Claude tool calls, and is covered by the
   MCP apps paragraph above. Closes per feature when the backend serves it; the
   flag mapping for `ghq-clone-layout` goes with `projectManagement`.
 - **Branch labels, prompt suggestions and database reclaim** —
@@ -980,48 +977,24 @@ repository and fails on first contact with a deployment.
 - **Then here:** nothing to delete. Strike the entry once that check has been
   run against a deployment.
 
-### Moatless ignores the new terminal write flags and omits the server hostname
+### Moatless does not hold a terminal paste or resume a split escape sequence
 
-Upstream (2026-11-16 merge, #37223 and #37233) added two optional flags to
-`TerminalWriteInput` in `packages/contracts/src/terminal.ts`. With `binary`,
-`data` is one byte per UTF-16 code unit. The ghostty renderer sets it for
-legacy X10 mouse reports (`apps/web/src/terminal/ghostty/core.ts`) and
-`ProviderAuthTerminal.tsx` sets it for raw input. With `reply`, the write is a
-renderer's answer to a DA/DSR/DECRQM query, and the server passes on only one
-viewer's replies. The terminal dispatch in Moatless
-(`crates/t3code/src/rpc/dispatch/terminal.rs`) reads neither flag. So a legacy
-mouse report past column 95 is written as UTF-8 and lands on the wrong cell, and
-a terminal with two viewers gets every query answered twice. The new optional
-`error` field on `TerminalSessionSnapshot`, which shows a shell startup failure
-to later attachments, is also not sent. Neither is `ServerConfig.hostname`
-(#37133), so a `file://<host>/…` link printed by a sandbox shell does not
-resolve to a file. The client treats a missing hostname as an older server.
-The 2026-11-20 merge (#38998) added an optional `managerId` to the terminal
-metadata `snapshot` event, which the client keeps as the feed's `snapshotId`
-and hands to `reconcileTerminalIds` (`apps/web/src/terminalUiStateStore.ts`).
-Moatless builds its snapshots without it (`crates/t3code/src/terminal.rs`,
-`rpc/watch.rs`, `rpc/dispatch/streams.rs`), so every snapshot gets a fresh
-`Symbol` and the client never drops a terminal another client closed while it
-was disconnected.
-The 2026-11-26 merge added conditional writes: `TerminalWriteInput` gains
-`expectedPid` and `bracketedPaste`/`plainWrite` phases, refused with
-`TerminalProcessChangedError` when the PTY was replaced, and gated by the
-session's `supportsConditionalWrites`. Attach input gains
-`supportsSnapshotSequenceState`, answered with `historySequenceState` and
-`pendingControlSequence` on the snapshot. Moatless sends neither capability, so
-the client falls back to unguarded writes (`ThreadTerminalDrawer.tsx` compares
-PIDs from the metadata listing instead), and a multi-chunk paste or an escape
-sequence split across a rejoin replays as upstream's older servers did.
+The 2026-11-26 merge gave `TerminalWriteInput` `bracketedPaste`/`plainWrite`
+phases, so a paste split into chunks is held against other writers, and gave
+attach input `supportsSnapshotSequenceState`, answered with
+`historySequenceState` and `pendingControlSequence` on the snapshot. Moatless
+reports `supportsConditionalWrites` and honours `expectedPid`, but writes each
+paste chunk as it arrives (an empty `abort` is answered without a write) and
+sends no sequence state, so a multi-chunk paste can interleave with another
+viewer's input and an escape sequence split across a rejoin replays as
+upstream's older servers did. Moatless records this in its
+`docs/deferred-changes.md`.
 
-- **Closes when:** `git grep -n 'binary\|reply' crates/t3code/src/rpc/dispatch/terminal.rs`
-  in the Moatless repository shows both flags handled, with `binary` written as
-  Latin-1 bytes and replies dropped from all but one viewer, and `server.getConfig`
-  returns `hostname`, and `git grep -n managerId crates/t3code/src` shows a
-  stable per-process id on every terminal metadata snapshot, and
-  `git grep -n supportsConditionalWrites crates/t3code/src` shows the session
-  reporting it with `expectedPid` honoured.
-- **Then here:** nothing to delete; the client sends the flags and reads
-  `managerId` already. Strike the entry.
+- **Closes when:** `git grep -n historySequenceState crates/t3code/src` in the
+  Moatless repository shows the snapshot reporting it, and the sandbox's
+  `TerminalManager::write` holds a paste's chunks together.
+- **Then here:** nothing to delete; the client sends the phases and reads the
+  sequence state already. Strike the entry.
 
 ### A script runs on the backend, and only the backend can edit one
 
@@ -1526,7 +1499,7 @@ runtime knows the answer was already worked out upstream.
   failure after it pushed (#46231) and `pull_request_read` shows the commit
   just pushed (#46224). Thread search is accent-insensitive and emoji-safe
   (#47091, #47027, #47109), and a far-back match opens as a `detached` history
-  page (#46285; Moatless serves `through_entry_id` but not `detach`).
+  page (#46285; Moatless serves it).
 - **The c16ad0ce17 range (2026-11-30 merge): search, worktrees, runtime.**
   Thread search lists every older settled match (#44741), skips link
   addresses (#45499, #45271, #45354) and finds non-ASCII whole words (#45582).
