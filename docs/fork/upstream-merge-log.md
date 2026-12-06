@@ -355,8 +355,7 @@ bullet here that no one will read again.
     `upstream-tests-fork-assumptions`.
 - Unsupported methods: no ADD and no DROP; the range adds no RPC method.
   - Upstream's new Download action (#43833) asks for a `draft-workspace-file`
-    asset that Moatless refuses. Recorded as
-    [Download file](./gaps.md#download-file-asks-for-an-asset-resource-moatless-refuses).
+    asset that Moatless refuses. Recorded as a gap, closed by moatless #1833.
   - Jira joined the
     [issue trackers](./gaps.md#methods-the-backend-does-not-dispatch) item.
   - The range's server fixes went into
