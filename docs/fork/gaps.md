@@ -866,17 +866,16 @@ what a person loses, which is the part the derivation cannot tell you:
   counterpart. Nothing to delete when it closes.
 
 - **Multi-repository projects** — the 2026-11-22 merge lets a project track
-  several repository folders (#35925): `workspace.listFolders`,
-  `scanFolders`, `taskFolder` and `addTaskFolderRepository` list a project's
-  tracked folders and a thread's task folder, and the Diff panel, thread
-  details and revert dialog grow per-repository scopes from them. Moatless
-  dispatches none, so the four carry union entries. `DiffPanel.tsx` and the
-  revert dialog ask only for a project with `trackedFolders`, which Moatless
-  never publishes; `ThreadDetailsPanel.tsx` asks `taskFolder` for any server
-  thread with a `worktreePath`, is refused, and falls back to the pre-merge
-  single-folder view. No fork gate was added. Closes when Moatless models a
-  task over several repositories and dispatches the family; delete the four
-  union entries then.
+  several repository folders (#35925). Moatless publishes `trackedFolders`
+  for a Workspace placing several repositories and serves
+  `workspace.listFolders` and `taskFolder` from its stored placements, so the
+  Diff panel, thread details and revert dialog show per-repository scopes;
+  a single-repository Task answers `taskFolder: null`. Still refused:
+  `workspace.scanFolders` and `addTaskFolderRepository`, because a
+  Workspace's repositories are configured in Moatless, not tracked from the
+  client. `ProjectRepositoriesSettings.tsx` gates Add folder and the scan
+  behind `FEATURES.projectManagement`. Closes when Moatless lets a person add
+  a repository to a running Task; delete the two union entries then.
 
 - **Runtime-mode limits and worktree layout commands** — the 2026-11-26 merge
   added `server.getProviderRuntimeModeLimits` (#43162), which the runtime-mode

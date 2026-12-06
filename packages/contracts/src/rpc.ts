@@ -2148,12 +2148,7 @@ const WsFilesystemBrowseRpc = Rpc.make(WS_METHODS.filesystemBrowse, {
 const WsWorkspaceListFoldersRpc = Rpc.make(WS_METHODS.workspaceListFolders, {
   payload: WorkspaceListFoldersInput,
   success: WorkspaceListFoldersResult,
-  // Fork: Moatless does not dispatch this method. See docs/fork/gaps.md.
-  error: Schema.Union([
-    WorkspaceFoldersError,
-    EnvironmentAuthorizationError,
-    UnsupportedMethodError,
-  ]),
+  error: Schema.Union([WorkspaceFoldersError, EnvironmentAuthorizationError]),
 });
 
 const WsWorkspaceScanFoldersRpc = Rpc.make(WS_METHODS.workspaceScanFolders, {
@@ -2170,8 +2165,7 @@ const WsWorkspaceScanFoldersRpc = Rpc.make(WS_METHODS.workspaceScanFolders, {
 const WsWorkspaceTaskFolderRpc = Rpc.make(WS_METHODS.workspaceTaskFolder, {
   payload: WorkspaceTaskFolderInput,
   success: WorkspaceTaskFolderResult,
-  // Fork: Moatless does not dispatch this method. See docs/fork/gaps.md.
-  error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError, UnsupportedMethodError]),
+  error: Schema.Union([TaskFolderError, EnvironmentAuthorizationError]),
 });
 
 const WsWorkspaceAddTaskFolderRepositoryRpc = Rpc.make(

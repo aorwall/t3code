@@ -19,6 +19,7 @@ import { FolderIcon, PlusIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { useId, useState } from "react";
 
+import { FEATURES } from "../../fork/features";
 import { checkProjectAccess, reportProjectFailure } from "../../hooks/useProjectGroupUpdate";
 import type { SidebarProjectGroupMember } from "../../sidebarProjectGrouping";
 import { useEnvironments } from "../../state/environments";
@@ -90,8 +91,9 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
   const folders: ReadonlyArray<ProjectTrackedFolder & { state?: WorkspaceFolderState }> =
     listQuery.data?.folders ?? tracked;
   // Only a workspace file's folders are offered: the rest is found without asking.
+  // Fork: Moatless refuses `workspace.scanFolders`; see FEATURES.projectManagement.
   const scanQuery = useEnvironmentQuery(
-    access.canReadFiles
+    access.canReadFiles && FEATURES.projectManagement
       ? filesystemEnvironment.scanFolders({
           environmentId,
           input: { workspaceRoot: member.workspaceRoot },
@@ -148,15 +150,19 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
         title={member.environmentLabel ?? gt`Environment`}
         description={member.workspaceRoot}
         control={
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={disabled || folders.length >= PROJECT_TRACKED_FOLDERS_MAX}
-            onClick={() => setIsAddingFolder(true)}
-          >
-            <PlusIcon className="size-3.5" />
-            <T>Add folder</T>
-          </Button>
+          // Fork: Moatless places a Workspace's repositories in its own configuration and
+          // refuses `trackFolders`; see FEATURES.projectManagement.
+          FEATURES.projectManagement ? (
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={disabled || folders.length >= PROJECT_TRACKED_FOLDERS_MAX}
+              onClick={() => setIsAddingFolder(true)}
+            >
+              <PlusIcon className="size-3.5" />
+              <T>Add folder</T>
+            </Button>
+          ) : null
         }
       />
       {folders.length === 0 ? (
