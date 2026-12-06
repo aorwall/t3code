@@ -419,7 +419,7 @@ bullet here that no one will read again.
   `workspace.approveLayoutCommands`. No DROP. See
   [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch).
   The terminal conditional-write flags went into the
-  [terminal entry](./gaps.md#moatless-ignores-the-new-terminal-write-flags-and-omits-the-server-hostname)
+  [terminal entry](./gaps.md#moatless-does-not-hold-a-terminal-paste-or-resume-a-split-escape-sequence)
   and the range's server fixes into
   [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
 - Sweep: 21 hits. They are mobile, relay and Clerk device notices, device-hub
@@ -634,7 +634,7 @@ bullet here that no one will read again.
 - Unsupported methods: no ADD or DROP; `rpc.ts` is unchanged upstream. New
   gaps: `previewTunnelSetting` and terminal `managerId` (see
   [capabilities](./gaps.md#capabilities-are-reported-but-not-the-ones-the-newer-surfaces-need)
-  and [terminal](./gaps.md#moatless-ignores-the-new-terminal-write-flags-and-omits-the-server-hostname)).
+  and [terminal](./gaps.md#moatless-does-not-hold-a-terminal-paste-or-resume-a-split-escape-sequence)).
   Backend fixes are listed under
   [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
 - Sweep: 5 hits. `LinkSeveralEnvironments.tsx` (mobile peer links) and
@@ -816,7 +816,7 @@ bullet here that no one will read again.
   this merge only. Lockfile re-derived; install left it unchanged. Removed the
   stale duplicate-add exception `git-vcs-driver-status-details-call`.
 - Unsupported methods: no ADD or DROP. New
-  [terminal write flags and `hostname`](./gaps.md#moatless-ignores-the-new-terminal-write-flags-and-omits-the-server-hostname)
+  [terminal write flags and `hostname`](./gaps.md#moatless-does-not-hold-a-terminal-paste-or-resume-a-split-escape-sequence)
   gap, plus a 05ccd6bfb5 bullet under
   [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
 - Sweep: 3 hits (`096_RepairStaleTitleRegeneration` migration and its test,
