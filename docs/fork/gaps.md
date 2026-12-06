@@ -1452,6 +1452,22 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The 28a4a03a51 range (2026-12-04 merge): forks, schedules, workflows.**
+  A fork of a moved thread no longer inherits the move (#48498), and fork and
+  merge-back wait for the latest checkpoint (#48049). Fixed-time scheduled
+  tasks no longer skip an on-time slot after downtime (#48502). A repeated
+  workflow signal answers "already delivered" (#48534), and signal waits accept
+  an infinite timeout (#47973). A mid-turn skill mention is queued rather than
+  steering the turn (#48547). Claude turns that keep retrying are not failed
+  after 10 minutes (#48013), and a late launcher reply no longer kills running
+  Claude agents (#48240). PR tool failures carry a `SourceControlFailureReason`
+  (#47725; optional, Moatless may omit it), and filesystem and browse paths
+  keep edge whitespace (`NonBlankString`, #47982). Voice gains a manual model
+  unload (`POST /api/voice/models/unload`, `modelLoadState`, #41501); without
+  `modelLoadState` the Voice settings row reads "status unavailable" and its
+  button stays disabled. Perf: no empty transaction per streamed snapshot
+  (#48545), no re-snapshot of untouched repositories (#48231), and no run
+  history scan when finding a scheduled turn (#48256).
 - **The 3067c49847 range (2026-12-03 merge): worktrees, PR checkouts, perf.**
   Worktree recovery finishes after a stopped turn (#47694), and a retried turn
   or failed checkout hook reruns worktree setup (#47681, #47679, #47685).
@@ -3032,6 +3048,37 @@ on fork main `3fe6756c6`, whose test and driver match this merge byte for byte
 - **Check:** `vp test run src/vcs/GitVcsDriverCore.test.ts -t 'makes background upstream status fetches non-interactive'`
   in `apps/server`.
 - **Then here:** nothing to delete; strike this entry when the check passes.
+
+### The sandbox's managed MCP config drops `--strict-mcp-config` from Claude text generation
+
+`apps/server/src/textGeneration/ClaudeTextGeneration.test.ts` fails here with
+"text generation must not load configured MCP servers". The sandbox image
+carries `/etc/claude-code/managed-mcp.json`, and upstream's
+`hasClaudeManagedMcpConfig` (`provider/Drivers/ClaudeHome.ts`) omits
+`--strict-mcp-config` whenever that file exists, which the test's fake CLI
+rejects. It fails the same way with a cleared environment (2026-12-04).
+
+- **Package:** `t3`
+- **Open while:** `test ! -e /etc/claude-code/managed-mcp.json`
+- **Check:** `vp test run src/textGeneration/ClaudeTextGeneration.test.ts` in
+  `apps/server`.
+- **Then here:** nothing to delete. The fix is in the image, or in the test
+  stubbing `hasClaudeManagedMcpConfig`.
+
+### Two upstream server tests fail on fork `main` in this sandbox, cause unknown
+
+`apps/server/src/orchestration-v2/CheckpointRollbackService.taskFolder.test.ts`
+("symlinked worktrees", both cases: `api` is rewound to `[]` rather than
+`['a.txt']`, after about 60s) and `apps/server/src/cloud/serviceProtection.test.ts`
+("writes and removes only its drop-ins…": `stderr` carries a path under `/tmp`)
+fail alone, with the merged tree and with pre-merge `main`'s `apps/server/src`
+(2026-12-04), and with `GIT_CONFIG_GLOBAL=/dev/null`. Neither file nor its
+subject is in the fork delta, and neither changed in the 28a4a03a51 range, so
+they are not merge regressions; the sandbox cause is not established.
+
+- **Package:** `t3`
+- **Check:** run both files in `apps/server`; strike this entry when they pass.
+- **Then here:** nothing to delete.
 
 ### The sandbox ships a different Playwright headless shell than the lockfile pins
 

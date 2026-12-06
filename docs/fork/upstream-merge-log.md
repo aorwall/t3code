@@ -28,6 +28,42 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-04 — upstream 28a4a03a51
+
+- Upstream: `28a4a03a51` from base `3067c49847` (`217` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `655` files from `git diff HEAD^1 HEAD` against `655` in the
+  upstream range, an exact match. Fork delta `802` files.
+- Conflicts: 3, by verdict. `GitVcsDriverCore.test.ts`: the fork's
+  spawner-intercepting case kept; upstream's shell-quoted `GIT_SSH_COMMAND`
+  (two lines) dropped, since the fork's case uses no ssh wrapper.
+  `DiffPanel.tsx`: upstream now shows the Turn submenu only when
+  `orderedTurnDiffSummaries.length > 0`; `FEATURES.turnDiffs` joins that
+  condition. `zh.json`: upstream's catalog, then `gt generate`;
+  `pnpm i18n:check` matches. Lockfile re-derived from upstream's copy.
+- Sweep: 85 hits — vendored `libghostty-vt` xcframework files and its vendor
+  script, `provider-acp-registry`'s `sessionPages`, and five upstream e2e
+  scenarios. All false positives. No new workflows.
+- Union buckets: no ADD, no DROP (`rpc.ts` unchanged upstream). New upstream
+  HTTP and schema items are in
+  [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
+- Commit: `--no-verify` (knip, the same 27 exports).
+- Verification: the parallel pass got the pod evicted, so it ran
+  `--sequential`, which hit its 4h deadline during `t3`'s last retry. Duplicate
+  adds, tripwires, resolution check, unsupported methods, lockfile, fmt, lint
+  (0 errors), typecheck and build green. 39 of 41 packages ran to a result:
+  - `@t3tools/web`: 783/784; `recordingCompositor.browser.test.ts` passed alone.
+  - `@t3tools/shared`: `AgentScope.test.ts` ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  - `t3`: 13 of 577 files, none in the fork delta. Registered: `outboundHttp`
+    and `ProjectionStore`/`Orchestrator.control-reads` (Node 24),
+    `processRunner`, `ServerBrowser`, `CodexChatGptAuth`/`CodexManagedRuntime`
+    (`/tmp`), `GitVcsDriver`/`RepositoryIdentityResolver` (`insteadOf`),
+    `GitVcsDriverCore` (background fetch). New entries:
+    [`ClaudeTextGeneration`](./gaps.md#the-sandboxs-managed-mcp-config-drops---strict-mcp-config-from-claude-text-generation),
+    and [`CheckpointRollbackService.taskFolder` and `serviceProtection`](./gaps.md#two-upstream-server-tests-fail-on-fork-main-in-this-sandbox-cause-unknown),
+    which also fail with pre-merge `main`'s server source.
+  - The 41st package did not run before the deadline.
+
 ## 2026-12-02 — upstream fc5ddf3d3c
 
 - Upstream: `fc5ddf3d3c` from base `c16ad0ce17` (`712` commits). Branch point:
