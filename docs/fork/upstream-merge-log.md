@@ -28,6 +28,80 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-06 — upstream b1f4a74ce7
+
+- Upstream: `b1f4a74ce7` from base `28a4a03a51` (`545` commits). Branch point:
+  `main`; no open merge PR. Preflight: two stale entries, both browser tests
+  upstream deleted in #49319 ("delete 21k low-value tests"):
+  `ProjectScriptsControl.browser.test.tsx` (`project-scripts-control`) and
+  `WorktreeSetupCard.browser.test.tsx` (`worktree-setup-card-labels`). The
+  paths were dropped from both entries and the deletions taken.
+- Landed: `4562` files from `git diff HEAD^1 HEAD` against `4562` in the
+  upstream range. The three missing are `cli/pair.ts`, its test and
+  `useDiscoveredLocalServers.test.ts` (`deletedUpstreamPaths`, kept deleted).
+  The three extra are `fork/features.ts`, `gaps.md` and `inventory.json`.
+  Fork delta `799` files.
+- Conflicts: 38, resolved by verdict. Most were #49319 deleting upstream tests
+  the fork had adapted: the deletion was taken and fork-authored cases kept.
+  Decisions worth knowing:
+  - `sidebar-hidden-thread`: upstream moved the list filter and partition into
+    client-runtime's `state/threadList.ts`. The fork's source-aware
+    `isHiddenUnderParent`, the `visibleThreads` input and the pinned-never-settled
+    rule moved there with it, so mobile follows the fork rule too.
+  - `settings-surface-gates`: upstream's `McpGatewayRow` goes inside the
+    `FEATURES.serverBehaviorSettings` fragment, and `mcp-gateway-beta` was
+    mapped in `FEATURE_BY_SETTINGS_SEARCH_ID`. `/settings/tools` is left to
+    upstream's `useHasMcpGatewayEnvironment`.
+  - `ChatView.tsx`: upstream's `previewScripts` prop was dropped (the fork
+    deletes local-server discovery). Upstream's `onAttachFile` and the fork's
+    `onRetargetFile` are both kept.
+  - `fileContentRevision.ts`: upstream's SHA-256 hash, keeping the fork's
+    export (new entry `file-content-revision-export`).
+  - `AGENTS.md`: fork shape, plus upstream's new facts (`apps/mobile-nitro`,
+    the test keep bar, Verification in a PR body).
+  - `vite.config.ts`: upstream's `T3CODE_DEV_WEB_HOST`/`127.0.0.1` host plus
+    the fork's wildcard-HMR guard and proxy override.
+  - `agentContextBudget.json`: upstream's values, with `mcpToolListJsonBytes`
+    63352 (upstream + 108).
+  - `zh.json`: upstream's copy; `i18n-check` matches.
+  - The lockfile was re-derived from upstream's copy.
+- Post-merge fixes:
+  - `PendingBackgroundWorkTurnItem.origin` is `unknown`: upstream's `string`
+    (#49240) rejects the fork's message-origin object.
+  - `apps/mobile-nitro`, upstream's new client, reads `.terminals` off
+    `TerminalMetadataState`.
+  - `Sidebar.logic.ts` re-imports `threadEntityKey`.
+  - `SETTINGS_SEARCH_ITEMS` is re-exported for `fork/features.test.ts`.
+  - Mobile's `threadListV2.test.ts` subagent case uses a `provider` child,
+    since the fork's list rule now reaches mobile (`sidebar-hidden-thread`).
+- Duplicate adds: two declared exceptions (`AgentToolsListError` in `rpc.ts`
+  and `archivedAt: null` in `threadShell.test.ts`). Both are distinct lines,
+  not duplicates. The stale `new Set(),` exception was retired.
+- Sweep: 48 hits. They are the new `apps/mobile-nitro` client (Clerk, cloud,
+  relay, pairing), upstream's `McpClientOAuth`, a Clerk patch and an e2e
+  scenario. None is in a fork-owned surface: all are false positives, left
+  as upstream. New workflow `mobile-nitro-cd.yml` arrives enabled; disable it
+  after merge.
+- Union buckets: ADD the MCP gateway family (`mcpGateway.servers`,
+  `serverIcons`, `signIn.start`, `signIn.complete`, `signOut`) and
+  `tools.agentMcpServers`, applied; no DROP. Recorded under
+  [methods not dispatched](./gaps.md#methods-the-backend-does-not-dispatch).
+- Commit: `--no-verify` (knip, now 27 exports).
+- Verification: the parallel pass got the pod evicted in `t3`, so it ran
+  `--sequential` (1h57m of tests). Duplicate adds, tripwires, resolution
+  check, unsupported methods, lockfile, fmt, lint, typecheck and build green;
+  `i18n-check` matches. 41 packages ran:
+  - `@t3tools/web`: `ChatView.browser.test.tsx` (identical to upstream) failed
+    in the package and passed as a single file.
+  - `@t3tools/mobile`: `threadListV2.test.ts` failed and was fixed (above);
+    the package then passed.
+  - `@t3tools/shared`: `AgentScope.test.ts` ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  - `t3`: only the registered sandbox gaps, the same files as the 2026-12-04
+    entry: `Orchestrator.control-reads`/`ProjectionStore` (Node 24),
+    `ServerBrowser`, `CodexChatGptAuth`/`CodexManagedRuntime` (`/tmp`),
+    `ClaudeTextGeneration`, `GitVcsDriver` (`insteadOf`) and `GitVcsDriverCore`
+    (background fetch). `AgentContextBudget.test.ts` passes at 63352.
+
 ## 2026-12-04 — upstream 28a4a03a51
 
 - Upstream: `28a4a03a51` from base `3067c49847` (`217` commits). Branch point:

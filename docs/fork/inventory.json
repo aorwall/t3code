@@ -487,11 +487,18 @@
   ],
   "duplicateAddExceptions": [
     {
-      "id": "sidebar-logic-test-new-set",
-      "path": "apps/web/src/components/Sidebar.logic.test.ts",
-      "line": "new Set(),",
-      "reason": "The empty `delegatedUnderParent` argument closes two different `filterSidebarV2VisibleThreads` calls: the fork's child-task listing test and upstream's handoff continuation test (2026-11-30). Both are wanted; deleting either breaks a call.",
-      "retiredWhen": "Either test stops passing `new Set(),` as its last argument, or leaves this file."
+      "id": "contracts-rpc-agent-tools-list-error",
+      "path": "packages/contracts/src/rpc.ts",
+      "line": "AgentToolsListError,",
+      "reason": "One copy is the import (upstream split the `./agentTools.ts` import across lines on 2026-12) and the other closes the `WsToolsListRpc` error union the fork widens with `UnsupportedMethodError`. Neither is a duplicate; deleting either breaks the file.",
+      "retiredWhen": "The import fits on one line again, or `WsToolsListRpc`'s error union fits on one line."
+    },
+    {
+      "id": "thread-shell-test-archived-at",
+      "path": "packages/client-runtime/src/state/threadShell.test.ts",
+      "line": "archivedAt: null,",
+      "reason": "Two thread fixtures: upstream's and the fork's `listed` helper in the `isListed` describe the fork re-added after upstream deleted `resolveListedAncestorThreadRef`'s tests (#49319). Both are wanted.",
+      "retiredWhen": "The fork's `isListed` describe leaves this file or stops building its own thread fixture."
     }
   ],
   "pathPolicy": [
@@ -677,9 +684,12 @@
     },
     {
       "id": "terminal-sessions-metadata-read",
-      "paths": ["apps/web/src/state/terminalSessions.ts"],
+      "paths": [
+        "apps/web/src/state/terminalSessions.ts",
+        "apps/web/src/state/terminalSessions.test.ts"
+      ],
       "verdict": "converged",
-      "note": "Take upstream, then read the metadata scan's `.terminals` wherever upstream passes the scan result to `terminalMetadataIndex` or `selectKnownTerminalSessions`, because `terminal-metadata-scan` makes the scan carry announcements beside the listing. Upstream moved the known-sessions read into `knownTerminalSessionsFamily` on 2026-11-02."
+      "note": "Take upstream, then read the metadata scan's `.terminals` wherever upstream passes the scan result to `terminalMetadataIndex` or `selectKnownTerminalSessions`, because `terminal-metadata-scan` makes the scan carry announcements beside the listing. Upstream moved the known-sessions read into `knownTerminalSessionsFamily` on 2026-11-02. In terminalSessions.test.ts the mocked `metadataAtom` is typed `TerminalMetadataState`, imported beside upstream's `selectRunningSubprocessTerminalIds`."
     },
     {
       "id": "route-tree-generated",
@@ -693,20 +703,24 @@
         "packages/client-runtime/src/state/terminalSession.ts",
         "packages/client-runtime/src/state/terminalSession.test.ts",
         "apps/mobile/src/features/terminal/ThreadTerminalRouteScreen.tsx",
-        "apps/mobile/src/state/use-terminal-session.ts"
+        "apps/mobile/src/state/use-terminal-session.ts",
+        "apps/mobile-nitro/src/state/terminal.ts",
+        "apps/mobile-nitro/src/features/terminal/ThreadTerminalScreen.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply `TerminalMetadataState` and `EMPTY_TERMINAL_METADATA_STATE`: `applyTerminalMetadataStreamEvent` scans to the listing plus the last announcement and an `announcedOpens` count, only an announced upsert moves the count, and a snapshot announces nothing. Every reader of the metadata atom, mobile's `readLiveTerminalSessions` included, takes `.terminals` (announced-terminal-drawer)."
+      "note": "Take upstream, then re-apply `TerminalMetadataState` and `EMPTY_TERMINAL_METADATA_STATE`: `applyTerminalMetadataStreamEvent` scans to the listing plus the last announcement and an `announcedOpens` count, only an announced upsert moves the count, and a snapshot announces nothing. Every reader of the metadata atom, both mobile clients' `readLiveTerminalSessions` and `use*TerminalSession` hooks included (apps/mobile-nitro since 2026-12-06), takes `.terminals` (announced-terminal-drawer)."
     },
     {
       "id": "sidebar-hidden-thread",
       "paths": [
+        "apps/mobile/src/features/threads/threadListV2.test.ts",
         "apps/web/src/components/Sidebar.logic.ts",
         "apps/web/src/components/Sidebar.logic.test.ts",
-        "apps/web/src/components/CommandPalette.browser.test.tsx"
+        "apps/web/src/components/CommandPalette.browser.test.tsx",
+        "packages/client-runtime/src/state/threadList.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply the `source` arm of `isSidebarHiddenThread` (upstream renamed it from `isSidebarSubagentThread` on 2026-11-02): with a `source`, only a side chat or an `isProviderNativeSubagentThread` child is hidden, so a Moatless child task (`creationSource: \"mcp\"`) is listed beside its parent. Keep it exported: upstream made it module-private (merge of 2026-11-16), but the fork's `showsClosed` filter in Sidebar.tsx and Sidebar.logic.test.ts import it. Row resolution for an open thread moved to client-runtime's `resolveListedAncestorThreadRef` (merge of 2026-11-17). Sidebar.tsx passes it the unfiltered `threadShells` and `(thread) => !isSidebarHiddenThread(thread)` as its `isListed` argument, so an open Moatless child task selects its own row (fork #304); see `thread-shell-subtasks`. The `sidebar-thread-family` inventory entry owns the behavior. In CommandPalette.browser.test.tsx the fork wraps upstream's subagent fixture in `withProviderSource`, so it stays hidden under that arm; take upstream's tests and keep the wrapper on any fixture that expects a hidden subagent."
+      "note": "Take upstream, then re-apply the `source` arm of `isSidebarHiddenThread` (upstream renamed it from `isSidebarSubagentThread` on 2026-11-02): with a `source`, only a side chat or an `isProviderNativeSubagentThread` child is hidden, so a Moatless child task (`creationSource: \"mcp\"`) is listed beside its parent. Keep it exported: upstream made it module-private (merge of 2026-11-16), but the fork's `showsClosed` filter in Sidebar.tsx and Sidebar.logic.test.ts import it. Upstream moved the list filter to client-runtime's `filterVisibleThreadListThreads` and `partitionThreadList` (state/threadList.ts, merge of 2026-12-06): the fork's rule lives there as `isHiddenUnderParent`, keyed on `source.creationSource`, so every caller (the sidebar, `routeReveal`, project sorting, mobile) lists a Moatless child task; Sidebar.tsx passes `partitionThreadList` its own `visibleThreads` for the `showsClosed` and `hidesSubtasks` filters, and the same file's `isSettled` keeps a pinned thread out of Settled (see `gaps.md`, \"Settlement rules Moatless owns\"). Row resolution for an open thread moved to client-runtime's `resolveListedAncestorThreadRef` (merge of 2026-11-17). Sidebar.tsx passes it the unfiltered `threadShells` and `(thread) => !isSidebarHiddenThread(thread)` as its `isListed` argument, so an open Moatless child task selects its own row (fork #304); see `thread-shell-subtasks`. The `sidebar-thread-family` inventory entry owns the behavior. In CommandPalette.browser.test.tsx the fork wraps upstream's subagent fixture in `withProviderSource`, so it stays hidden under that arm; take upstream's tests and keep the wrapper on any fixture that expects a hidden subagent. Sidebar.logic.ts's fallback-after-delete filter keeps the fork's `!isSidebarHiddenThread(thread) && !delegatedUnderParent.has(threadEntityKey(…))` where upstream calls `isShownUnderParent`, so it needs the `threadEntityKey` import from `@t3tools/client-runtime/state/entities`. Because the rule now reaches mobile, upstream's mobile `threadListV2.test.ts` subagent case builds its child with `creationSource: \"provider\"`; a `web` subagent is listed under the fork rule."
     },
     {
       "id": "chat-view-dispatch-ack",
@@ -715,7 +729,7 @@
         "apps/web/src/components/ChatView.logic.test.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep `hasServerAcknowledgedLocalDispatch` acknowledging on a changed latest user message while the phase is `connecting`, whatever `runtime.status` says: a starting Moatless sandbox reports connecting for minutes. Upstream's narrower queued-only rule (2026-11-02) is a subset; its test table's `preparing` and `starting` rows expect `true` here."
+      "note": "Take upstream, then keep `hasServerAcknowledgedLocalDispatch` acknowledging on a changed latest user message while the phase is `connecting`, whatever `runtime.status` says: a starting Moatless sandbox reports connecting for minutes. Upstream's narrower queued-only rule (2026-11-02) is a subset; its test table's `preparing` and `starting` rows expect `true` here, and the fork keeps its two `connecting` cases. Upstream's #49319 (2026-12-06 merge) dropped the table's `starting` row and the preparing-run case; the fork's `starting` row stays."
     },
     {
       "id": "upstream-preview",
@@ -741,7 +755,7 @@
         "apps/web/src/components/chat/useRightPanelActions.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply the fork's right-panel deltas: the 'sandbox' RightPanelKind and its store action, the Sandbox entry in the surface launcher and the tab-bar '+' menu, the sandboxControl indicator riding that entry, and the per-surface gating described in the Sandbox lifecycle controls and Sandbox right-panel surface inventory entries. Upstream restructures the launcher — it went from cards to compact rows in #11111 — so the delta is what must survive, not a hunk to replay: put the indicator back on whatever element opens the Sandbox surface, additively, without threading a prop or re-indenting upstream's JSX. rightPanelStore.test.ts holds the fork's own cases for the sandbox kind alongside upstream's; both sides add to it, so append rather than choosing a side. Upstream moved the panel body out of ChatView into chat/RightPanelSurfaceContent.tsx on 2026-10, so the `sandbox` case (SandboxPanel, rendered only with a thread ref) and the file surface's `onRetargetFile` pass-through now live there; ChatView passes `files.onRetargetFile`. Neither file has a `configuredPreviewUrls` prop in the fork, because the fork deleted getConfiguredPreviewUrls with the local-server discovery."
+      "note": "Take upstream, then re-apply the fork's right-panel deltas: the 'sandbox' RightPanelKind and its store action, the Sandbox entry in the surface launcher and the tab-bar '+' menu, the sandboxControl indicator riding that entry, and the per-surface gating described in the Sandbox lifecycle controls and Sandbox right-panel surface inventory entries. Upstream restructures the launcher — it went from cards to compact rows in #11111 — so the delta is what must survive, not a hunk to replay: put the indicator back on whatever element opens the Sandbox surface, additively, without threading a prop or re-indenting upstream's JSX. rightPanelStore.test.ts holds the fork's own cases for the sandbox kind alongside upstream's; both sides add to it, so append rather than choosing a side. Upstream moved the panel body out of ChatView into chat/RightPanelSurfaceContent.tsx on 2026-10, so the `sandbox` case (SandboxPanel, rendered only with a thread ref) and the file surface's `onRetargetFile` pass-through now live there; ChatView passes `files.onRetargetFile`. Neither file has upstream's `previewScripts` prop (which replaced `configuredPreviewUrls` in 2026-12) nor its `getConfiguredPreviewUrls`/`ProjectScript` imports in RightPanelSurfaceContent, because the fork deleted local-server discovery; the file props carry upstream's `onAttachFile` beside the fork's `onRetargetFile`. rightPanelStore.test.ts keeps the fork's three `retargetFile` cases; upstream deleted the two reconcile cases beside them in #49319."
     },
     {
       "id": "client-runtime-rpc-client",
@@ -821,7 +835,8 @@
       "paths": [
         "packages/contracts/src/orchestrationV2.ts",
         "apps/web/src/components/chat/MessagesTimeline.tsx",
-        "apps/web/src/components/chat/TimelineUserMessageRow.tsx"
+        "apps/web/src/components/chat/TimelineUserMessageRow.tsx",
+        "packages/shared/src/orchestrationV2PendingBackgroundWork.ts"
       ],
       "verdict": "converged",
       "delta": "Message Origin Delta",
@@ -935,6 +950,12 @@
       "note": "Upstream owns this file and works in it steadily. Two fork deltas to re-state on top: the browser frame keyed on the page's own bytes (frameRevision, from browserPreviewFrameRevision) instead of on the workspace mutation id, following the path the read resolved to (onRetargetFile) so a mention into a subdirectory repository lands on the file actually shown, and the WorkspaceBinaryFile branch (fork/WorkspaceBinaryFile.tsx) that answers a `binary_file` read failure, surfaced as `binaryPath` by projectFilesQueryState.ts, with a download. Upstream's FilePreviewPanel.browser.test.tsx (#22339) renders the panel directly, so it carries the two required fork fields: `binaryPath: null` in its `useProjectFileQuery` mock (absent, the binary branch replaces the Markdown preview) and an `onRetargetFile` prop. In `WorkspaceBrowserPreview`, feed `frameRevision` with upstream's refresh suffix (`withRefreshRevision(frameRevision, refreshRevision)`), else upstream's `fileRevision ?? assetRevision`, into upstream's HTML frame and grant-renewal logic; pass both `refreshRevision` and `frameRevision`. Without the suffix, upstream's manual refresh (#44975) never reloads a Moatless HTML page, which `FilePreviewPanel.browser.test.tsx`'s refresh cases catch. `frameRevision` is null for PDFs, so their revision handling stays upstream's. `AttachmentFilePreview.browser.test.tsx` exercises grant renewal with both the upstream server revision and Moatless's client-computed revision. projectFilesQueryState.ts carries only the `binaryPath` field; take upstream and keep it."
     },
     {
+      "id": "file-content-revision-export",
+      "paths": ["apps/web/src/components/files/fileContentRevision.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then re-export `fileContentRevision` (upstream keeps it module-private behind the cache-key helpers) with its `// Fork:` comment, because `fork/browserPreviewRevision.ts` keys the browser frame on the bare hash (file-preview-panel). Upstream switched the hash to SHA-256 in 2026-12; the fork takes whatever hash upstream uses. Drop the entry if upstream exports it."
+    },
+    {
       "id": "fork-only-workflows",
       "paths": [
         ".github/workflows/build-moatless-t3-image.yml",
@@ -971,11 +992,10 @@
         "apps/web/src/components/settings/SettingsPanels.tsx",
         "apps/web/src/components/settings/SettingsSidebarNav.tsx",
         "apps/web/src/components/settings/LabsSettingsPanel.tsx",
-        "apps/web/src/components/settings/WorktreesSettings.tsx",
-        "apps/web/src/components/settings/SettingsSidebarNav.composition.browser.test.tsx"
+        "apps/web/src/components/settings/WorktreesSettings.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-state the FEATURES gates it wrote around. These are upstream's own files and it restructures them constantly, so the gates are written to survive that: each wraps a whole row or nav item additively and never re-indents the block beside it. SettingsSidebarNav carries only a settingsPathEnabled conjunct on upstream's nav filter and the same filter on the search results. Its composition test's Tab walk filters the expected sections through `settingsPathEnabled` too, since a hidden section has no nav item to reach. When upstream replaces a gated control outright, the gate moves onto the replacement: the 2026-09-14 merge swapped enableLegacyTokenStreaming for the responseStreamingMode select and FEATURES.assistantStreaming moved with it; the 2026-10-27 merge took upstream's settings-by-concern split (#25651), which moved the Beta page's guest links row into LabsSettingsPanel, the submodules and start-from-origin rows into WorktreesSettings, and the device hub onto its own /settings/devices page, gated by path in FEATURE_BY_SETTINGS_PATH so IntegrationsSettings is upstream's again. SettingsSidebarNav filters each of upstream's SETTINGS_NAV_GROUPS per render and drops a group left empty. A gate silently dropped here un-hides a surface the backend cannot serve, and nothing else catches that."
+      "note": "Take upstream, then re-state the FEATURES gates it wrote around. These are upstream's own files and it restructures them constantly, so the gates are written to survive that: each wraps a whole row or nav item additively and never re-indents the block beside it. SettingsSidebarNav carries only a settingsPathEnabled conjunct on upstream's nav filter and the same filter on the search results. Upstream deleted the composition test's Tab walk in #49319 (2026-12), so that test is upstream's again; a returning Tab walk must filter its expected sections through `settingsPathEnabled`, since a hidden section has no nav item to reach. LabsSettingsPanel's server rows, including upstream's `McpGatewayRow` (2026-12), sit inside one `FEATURES.serverBehaviorSettings` fragment, and each has its search id under `serverBehaviorSettings` in FEATURE_BY_SETTINGS_SEARCH_ID; upstream's /settings/tools page needs no fork gate, since `useHasMcpGatewayEnvironment` hides it while that row is unreachable. When upstream replaces a gated control outright, the gate moves onto the replacement: the 2026-09-14 merge swapped enableLegacyTokenStreaming for the responseStreamingMode select and FEATURES.assistantStreaming moved with it; the 2026-10-27 merge took upstream's settings-by-concern split (#25651), which moved the Beta page's guest links row into LabsSettingsPanel, the submodules and start-from-origin rows into WorktreesSettings, and the device hub onto its own /settings/devices page, gated by path in FEATURE_BY_SETTINGS_PATH so IntegrationsSettings is upstream's again. SettingsSidebarNav filters each of upstream's SETTINGS_NAV_GROUPS per render and drops a group left empty. A gate silently dropped here un-hides a surface the backend cannot serve, and nothing else catches that."
     },
     {
       "id": "settings-search-filters",
@@ -985,7 +1005,7 @@
         "apps/web/src/components/settings/useAvailableSettingsSearchItems.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep the fork's `*Only` availability filters — forgejoEnabledOnly, providerConfigurationOnly and assistantStreamingOnly, each an optional boolean on SettingsSearchItem read in filterAvailableSettingsSearchItems — plus the Moatless feature-flag read that feeds forgejoEnabled. This file is the second half of every gate in settings-surface-gates: gating a row in SettingsPanels does not reach the command palette, so a result for a hidden row still lands on the page at a hash for a control that is not rendered. When a merge gates a settings row, check whether upstream also gave it a searchable entry here."
+      "note": "Take upstream, then keep the fork's `*Only` availability filters — forgejoEnabledOnly, providerConfigurationOnly and assistantStreamingOnly, each an optional boolean on SettingsSearchItem read in filterAvailableSettingsSearchItems — plus the Moatless feature-flag read that feeds forgejoEnabled. This file is the second half of every gate in settings-surface-gates: gating a row in SettingsPanels does not reach the command palette, so a result for a hidden row still lands on the page at a hash for a control that is not rendered. When a merge gates a settings row, check whether upstream also gave it a searchable entry here. Upstream un-exported `SETTINGS_SEARCH_ITEMS` in 2026-12; the fork re-exports it, because `fork/features.test.ts` checks that every `FEATURE_BY_SETTINGS_SEARCH_ID` key names a search item."
     },
     {
       "id": "sidebar-brand",
@@ -1030,7 +1050,6 @@
       "id": "project-scripts-control",
       "paths": [
         "apps/web/src/components/ProjectScriptsControl.tsx",
-        "apps/web/src/components/ProjectScriptsControl.browser.test.tsx",
         "apps/web/src/components/chat/ThreadDetailsPanel.tsx"
       ],
       "verdict": "converged",
@@ -1104,10 +1123,11 @@
       "id": "moatless-task-link-upstream-files",
       "paths": [
         "apps/web/src/components/ThreadContextChip.tsx",
-        "apps/web/src/components/chat/MarkdownThreadLink.tsx"
+        "apps/web/src/components/chat/MarkdownThreadLink.tsx",
+        "apps/web/src/components/chat/MarkdownThreadLink.browser.test.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply the side-panel open the `moatless-task-links` inventory entry owns: ThreadContextChip's optional `panelRef` prop and the `openThreadBesideOnClick` call heading its Link onClick, and MarkdownThreadLink's `opensBeside` prop passing `panelRef` through. Both are additive props; upstream's own click path stays the fallback."
+      "note": "Take upstream, then re-apply the side-panel open the `moatless-task-links` inventory entry owns: ThreadContextChip's optional `panelRef` prop and the `openThreadBesideOnClick` call heading its Link onClick, and MarkdownThreadLink's `opensBeside` prop passing `panelRef` through. Both are additive props; upstream's own click path stays the fallback. MarkdownThreadLink.browser.test.tsx carries one fork case at the end, `opens a Moatless task link in this thread's side panel`; append it after upstream's cases."
     },
     {
       "id": "preview-navigate-client-runtime",
@@ -1175,12 +1195,9 @@
     },
     {
       "id": "worktree-setup-card-labels",
-      "paths": [
-        "apps/web/src/components/chat/WorktreeSetupCard.tsx",
-        "apps/web/src/components/chat/WorktreeSetupCard.browser.test.tsx"
-      ],
+      "paths": ["apps/web/src/components/chat/WorktreeSetupCard.tsx"],
       "verdict": "converged",
-      "note": "Take upstream, then keep the fork's labels: the card's region is `Sandbox start` and its header and stage labels come from `sandboxSetupHeaderLabel`/`sandboxSetupStageLabel` (fork/sandboxSetup.ts). Upstream's browser test (2026-11-15) asserts upstream's `Worktree setup` region and stage labels, so the fork's copy reads the fork's labels instead; keep any new upstream case and translate its labels the same way."
+      "note": "Take upstream, then keep the fork's labels: the card's region is `Sandbox start` and its header and stage labels come from `sandboxSetupHeaderLabel`/`sandboxSetupStageLabel` (fork/sandboxSetup.ts). Upstream deleted the card's browser test in #49319 (2026-12); if one returns, it asserts upstream's `Worktree setup` labels and the fork's copy must read the fork's labels instead."
     },
     {
       "id": "merge-back-gate",
@@ -1202,10 +1219,12 @@
         "apps/web/src/threadRoutes.ts",
         "apps/web/src/threadRoutes.test.ts",
         "packages/contracts/src/orchestrationProject.ts",
-        "packages/contracts/src/environment.test.ts"
+        "packages/contracts/src/environment.test.ts",
+        "README.md",
+        "apps/web/src/projectScripts.test.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep the fork's additive `// Fork:` (or `<!-- Fork: -->`) hunks: the fork-method rows in RpcInstrumentation's method-to-span map, the fork contract re-exports in contracts/index.ts, `PreviewNavigateInput` in preview.ts, the `useAdoptedThread`/`useThreadAwaitingFirstAnswer` hooks in ThreadRouteView, the Moatless doc links in docs/README.md, `<WebBrowserHost />` beside upstream's ElectronBrowserHost in AppRoot, the `FEATURES.checkpointFileRestore` gate on \"Revert files too\" in ChatOverlayHosts, the `FEATURES.serverUpdateBanner` conjunct in useSystemComposerBanners, `serverThreadAwaitingFirstAnswer` and the dropped `archivedAt` check in threadRoutes (with its tests), `scriptsEditable` on the project schema in orchestrationProject, and the fork's capability-skew decode cases at the end of environment.test.ts. The behavior lives in the inventory entries preview-navigate-fork-method, hosted-env-contract, sandbox-panel-surface, unlisted-thread-adoption, thread-follow, fork-browser-files, checkpoint-file-restore-gate, server-update-banner-gate and project-script-editing-capability; this entry exists so resolution-check compares these files against both parents."
+      "note": "Take upstream, then keep the fork's additive `// Fork:` (or `<!-- Fork: -->`) hunks: the fork-method rows in RpcInstrumentation's method-to-span map, the fork contract re-exports in contracts/index.ts, `PreviewNavigateInput` in preview.ts, the `useAdoptedThread`/`useThreadAwaitingFirstAnswer` hooks in ThreadRouteView, the Moatless doc links in docs/README.md, `<WebBrowserHost />` beside upstream's ElectronBrowserHost in AppRoot, the `FEATURES.checkpointFileRestore` gate on \"Revert files too\" in ChatOverlayHosts, the `FEATURES.serverUpdateBanner` conjunct in useSystemComposerBanners, `serverThreadAwaitingFirstAnswer` and the dropped `archivedAt` check in threadRoutes (with its tests), `scriptsEditable` on the project schema in orchestrationProject, the fork's capability-skew decode cases at the end of environment.test.ts, the fork banner at the top of README.md, and the port tests and `portFromPreviewUrl` import in projectScripts.test.ts. The behavior lives in the inventory entries preview-navigate-fork-method, hosted-env-contract, sandbox-panel-surface, unlisted-thread-adoption, thread-follow, fork-browser-files, checkpoint-file-restore-gate, server-update-banner-gate, project-script-editing-capability and project-script-port-field; this entry exists so resolution-check compares these files against both parents."
     },
     {
       "id": "upstream-tests-fork-assumptions",
@@ -1213,11 +1232,10 @@
         "apps/web/src/components/ThreadTerminalDrawer.browser.test.tsx",
         "apps/web/src/components/chat/McpAppFrame.browser.test.tsx",
         "apps/web/src/components/chat/ThreadDetailsPanel.browser.test.tsx",
-        "apps/web/src/components/ChatView.browser.test.tsx",
         "apps/web/src/components/ChatView.previewAttach.browser.test.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep the `// Fork:` lines that make upstream's tests match fork behavior (2026-11-26 merge). In ThreadTerminalDrawer's test, the terminal metadata atom is faked as `TerminalMetadataState` (terminal-metadata-state), not the bare listing. In McpAppFrame's test, the update-the-server message is built from `APP_BASE_NAME` (moatless-branding), not \"T3 Code\". In ThreadDetailsPanel's test, `Panel` passes `activeProjectScriptsEditable={withScripts}`, because the fork offers t3.json actions only to an editable project (project-scripts-control). In ChatView's test, upstream's \"a new thread on a branch with changes\" case (#43920) expects \"Sandbox required\" rather than \"Loading changes...\", because a draft has no sandbox and the fork gates workspace surfaces on one (sandbox-state-surfaces; 2026-11-28 merge). In ChatView.previewAttach's test (#46418, 2026-12-02 merge), `useSandboxAvailability` is mocked as ready, because the fake environment serves no sandbox status and the browser surface would otherwise stay behind the sandbox gate. Without them these upstream cases fail alone, which the full suite cannot tell apart from machine noise."
+      "note": "Take upstream, then keep the `// Fork:` lines that make upstream's tests match fork behavior (2026-11-26 merge). In ThreadTerminalDrawer's test, the terminal metadata atom is faked as `TerminalMetadataState` (terminal-metadata-state), not the bare listing. In McpAppFrame's test, the update-the-server message is built from `APP_BASE_NAME` (moatless-branding), not \"T3 Code\". In ThreadDetailsPanel's test, `Panel` passes `activeProjectScriptsEditable={withScripts}`, because the fork offers t3.json actions only to an editable project (project-scripts-control). ChatView.browser.test.tsx left this entry on the 2026-12-06 merge: upstream deleted its only fork-adapted case (#49319), so it is upstream's verbatim. In ChatView.previewAttach's test (#46418, 2026-12-02 merge), `useSandboxAvailability` is mocked as ready, because the fake environment serves no sandbox status and the browser surface would otherwise stay behind the sandbox gate. Without them these upstream cases fail alone, which the full suite cannot tell apart from machine noise."
     },
     {
       "id": "image-compression-test-budgets",

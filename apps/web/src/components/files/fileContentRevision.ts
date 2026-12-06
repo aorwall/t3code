@@ -1,13 +1,11 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+
 // Fork: upstream keeps this private and reaches it through the cache-key
 // helpers below. The fork's browser-frame revision needs the bare hash, so the
 // export stays. See apps/web/src/fork/browserPreviewRevision.ts.
 export function fileContentRevision(contents: string): string {
-  let hash = 2_166_136_261;
-  for (let index = 0; index < contents.length; index += 1) {
-    hash ^= contents.charCodeAt(index);
-    hash = Math.imul(hash, 16_777_619);
-  }
-  return `${contents.length}:${(hash >>> 0).toString(36)}`;
+  return `${contents.length}:${bytesToHex(sha256(utf8ToBytes(contents)))}`;
 }
 
 export function projectFileCacheKey(cwd: string, relativePath: string, contents: string): string {

@@ -235,6 +235,7 @@ export const FEATURE_BY_SETTINGS_SEARCH_ID: Readonly<Record<string, FeatureName>
   "linked-environments": "serverBehaviorSettings",
   "simlock-hosts": "serverBehaviorSettings",
   "prompt-suggestions-beta": "serverBehaviorSettings",
+  "mcp-gateway-beta": "serverBehaviorSettings",
   "worktree-fast-checkout": "serverBehaviorSettings",
   "workflows-beta": "serverBehaviorSettings",
   "workflow-skipped-runs": "serverBehaviorSettings",

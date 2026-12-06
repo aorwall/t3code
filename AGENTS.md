@@ -45,7 +45,7 @@ The most common defect in this repo is a change that works on the path you teste
 
 - **Entry points.** A behavior reachable from the chat view is usually also reachable from Settings, the command palette, and a keybinding.
 - **Viewports.** The fork's one client is `apps/web`, and it is used from a desktop browser and from a phone browser. A pointer-only affordance is half a feature here.
-- **The other clients.** `apps/desktop` wraps web, `apps/mobile` is React Native, and shared logic lives in `packages/client-runtime` — so a change there is not web-only. They are not fork targets, but they have to keep compiling for the next merge, and CI does not typecheck them: run `vp run --filter <package> typecheck` yourself on any of them you change.
+- **The other clients.** `apps/desktop` wraps web, `apps/mobile` is React Native, `apps/mobile-nitro` is the Nitro UI mobile client, and shared logic lives in `packages/client-runtime` — so a change there is not web-only. They are not fork targets, but they have to keep compiling for the next merge, and CI does not typecheck them: run `vp run --filter <package> typecheck` yourself on any of them you change.
 - **Agents.** A capability a user triggers is a service method that MCP tools and scheduled tasks can reach too, not inline handler code.
 - **Contracts.** Anything crossing the wire is typed in `packages/contracts`, and the implementation on the other end is Moatless. A schema change that no Moatless RPC serves is a button that returns an error.
 - **Reverse states.** If you added a way in, add the way out and the way to see it. Snooze needs unsnooze, close needs reopen. A one-way door is a bug.
@@ -77,7 +77,7 @@ Architecture and its constraints: `docs/internals/01_architecture.md`. Glossary:
 That describes `apps/server`. It is also the vocabulary the wire is written in, so it is what Moatless implements on the other side of `/ws` — read it as the contract's model, not as the code running behind the fork's client.
 
 - `apps/server` — WebSocket, orchestration, providers, checkpointing. Effect-heavy: read [Effect services](docs/internals/02_effect-services.md) before adding server code, and `.repos/effect/LLMS.md` for the Effect library itself. Server features are services and transports stay thin: a `ws.ts` handler, HTTP route or MCP tool decodes input, calls one service method, and maps errors.
-- `apps/web` — React/Vite UI. `apps/desktop` wraps it, `apps/mobile` is React Native, `apps/marketing` is the site.
+- `apps/web` — React/Vite UI. `apps/desktop` wraps it, `apps/mobile` is React Native, `apps/mobile-nitro` is the Nitro UI mobile client, `apps/marketing` is the site.
 - `packages/contracts` — Effect/Schema contracts plus small derived helpers. No heavy runtime logic.
 - `packages/shared` — shared runtime utils, subpath exports, no barrel.
 - `packages/client-runtime` — client code shared by web and mobile.
@@ -118,6 +118,7 @@ Only for the bundled server. An empty database is a bad test. Seed your worktree
 - Use `vp run typecheck`; it caches per package. Each package runs `effect-tsgo tsrs --noEmit`, the Rust TypeScript 7 checker with Effect's diagnostics built in. There is no `typescript` package to run.
 - Run `node -e` snippets from `apps/server` or the owning package. `effect` does not resolve from the repo root.
 - Test behavior that can break, such as orchestration and event-sourcing, provider protocol translation, auth and permission guards, persistence and migrations, external-format parsing, race fixes, and the logic a bug fix changed. Leave out tests for what types already guarantee, trivial logic, copy text, smoke runs, mock-call mirrors, callback wiring, and props rendered to static markup.
+- Proof of a fix is not automatically a permanent test: commit a new test only when it clears the keep bar in [15_testing.md](docs/internals/15_testing.md). Zero new tests is a valid outcome.
 - Extend before you add. When an existing test or table covers the behavior, add a row or an assertion there. Write a new `it` only when no case fits.
 - Test at one layer: the lowest one that fails on `main`. Do not repeat the case in a wrapper test, at each call site, or in web and mobile copies of the same logic.
 - Write a browser test only for behavior that needs a real browser: layout and scrolling, focus and pointer input, real workers, or a component wired to its hooks. Logic a component calls gets a unit test beside it (`*.logic.test.ts`). A browser test file spends seconds in CI loading its module graph before its first test runs; a unit test takes milliseconds.
@@ -165,7 +166,7 @@ Only for the bundled server. An empty database is a bad test. Seed your worktree
 - Never make a PR unless the developer explicitly asks you to.
 - `origin` is not always GitHub. Check `git remote get-url origin` before your first forge command and use that forge's CLI.
 - Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
-- Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
+- Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof; `Tests kept: none` is normal when a fix does not clear the keep bar. End with the model and harness that did the work.
 - UI changes need before/after images; motion or timing needs a short video.
 - Upload PR evidence to GitHub. Never commit PR-only screenshots or assets such as `.github/pr-assets/`.
 - One concern per PR. If the description says "also", split it.

@@ -341,7 +341,23 @@ what a person loses, which is the part the derivation cannot tell you:
   `mcpServers` and `disabledSkills` settings it pairs with save to
   `server.updateSettings` and reach no Moatless provider session. Closes when
   Moatless dispatches a method; delete its union entry in
-  `packages/contracts/src/rpc.ts` then.
+  `packages/contracts/src/rpc.ts` then. The 2026-12-06 merge gave it a reader:
+  the Tools settings page, covered by the next item.
+- **The MCP gateway and the Tools settings page** — the 2026-12-06 merge added
+  six. `mcpGateway.servers`, `serverIcons`, `signIn.start`, `signIn.complete`
+  and `signOut` (#47943) let a person sign in to an MCP server once on
+  upstream's server (`apps/server/src/mcp/McpGateway.ts`, `McpClientOAuth.ts`)
+  and hand it to every agent; `tools.agentMcpServers` (#47948) imports servers
+  from an agent's own config into `/settings/tools`. Without them a person
+  cannot manage MCP servers or skills from the web client; a sandbox agent's
+  MCP servers come from Moatless secrets and configuration instead. What holds
+  it open: all six union entries, the `mcp-gateway-beta` id in
+  `FEATURE_BY_SETTINGS_SEARCH_ID`, the Labs `McpGatewayRow` inside the
+  `FEATURES.serverBehaviorSettings` fragment, and upstream's own
+  `useHasMcpGatewayEnvironment`, which hides `/settings/tools` while
+  `settings.mcpGatewayEnabled` is not `true` — Moatless never sends it.
+  Closes when Moatless dispatches the gateway family; delete the six union
+  entries and the settings-search id then.
 - **Rendered HTML following the app theme** — the 2026-12-02 merge added
   `subscribeHtmlPreviewTheme` (#45877), a stream that pushes the app's light or
   dark theme into an HTML file rendered from the thread, so its CSS variables
@@ -1314,7 +1330,9 @@ a snoozed thread whose PR merged stays snoozed until the person or the
 inactivity reaper settles it. Worth reproducing only together with a rule that
 ties a PR to the thread that opened it.
 
-One fork delta remains, in `Sidebar.tsx`'s partition: **a pinned thread never
+One fork delta remains, in client-runtime's `partitionThreadList`
+(`state/threadList.ts`, moved out of `Sidebar.tsx` by upstream in the 2026-12-06
+merge): **a pinned thread never
 classifies as settled** — the pin check runs before the `settledOverride` check,
 reversing upstream's order, so the pin is a sort order and not a settlement input.
 
@@ -1452,6 +1470,22 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The b1f4a74ce7 range (2026-12-06 merge): settlement, stop, schedules, git.**
+  An unsettle in the same turn cancels a pending self-settle (#49379), a settle
+  action queued at restart or while terminals close still runs (#48910,
+  #49061), and a thread on a reused branch with a new PR no longer
+  auto-settles (#49347); a PR watch reports a pass once per head (#49395).
+  Idle cleanup no longer kills background work after four hours (#49438), idle
+  resumable sessions are released after two minutes (#49083), Stop no longer
+  waits behind a held steer (#49180), and force stop finishes when the target
+  run settles (#49486). A restart no longer consumes a one-time scheduled task
+  that never sent (#49223), and an interrupted fixed-time task keeps its slot
+  (#49417). Git: passive status reads are isolated (#49270), background
+  fetches are bounded (#49648), branch switches are refused while a thread
+  works (#49294), a rejected commit keeps what was staged (#48959, #49028),
+  and earlier turn diffs no longer show later edits (#49246). Delegated tasks
+  are listed by the id `task_status` takes (#49240), and detached Claude agent
+  jobs are stopped when the CLI exits (#49350).
 - **The 28a4a03a51 range (2026-12-04 merge): forks, schedules, workflows.**
   A fork of a moved thread no longer inherits the move (#48498), and fork and
   merge-back wait for the latest checkpoint (#48049). Fixed-time scheduled
@@ -2858,16 +2892,15 @@ merge commit"; a repository setting that forbids squash would.
 ### knip reports the fork's unused exports, so the pre-commit hook fails
 
 `vp staged` runs `vp run knip:check` over the whole workspace for any staged
-TypeScript or manifest file, and its `--exports` pass finds 28 unused exports
-(27 until the 2026-11-19 merge),
+TypeScript or manifest file, and its `--exports` pass finds 27 unused exports
+(28 from the 2026-11-19 merge until the 2026-12-06 one),
 every one of them fork-owned or fork-reached: the `WsSandbox*Rpc`,
 `WsScripts*Rpc`, `WsThreads{GetShell,Browse}Rpc`, `WsSubtasksListRpc`,
 `WsArtifactsSetVisibilityRpc` and `WsProjectsGoToDefinitionRpc` consts in
 `packages/contracts/src/rpc.ts`, the `*_REFRESH_INTERVAL_MS` / `*_STALE_TIME_MS`
 consts in `packages/client-runtime/src/state/`, a few in `apps/web/src/fork/`,
 and `buildPairingUrl` / `renderTerminalQrCode` in `apps/server/src/startupAccess.ts`
-(left exported when the fork deleted `cli/pair.ts`), with `hostShellWord` in
-`apps/server/src/cli/invocation.ts` and `DEFAULT_TAILSCALE_SERVE_PORT` in
+(left exported when the fork deleted `cli/pair.ts`), with `DEFAULT_TAILSCALE_SERVE_PORT` in
 `packages/tailscale/src/tailscale.ts` orphaned by the same deletion.
 
 What it costs: every commit that stages TypeScript fails the hook, so commits
