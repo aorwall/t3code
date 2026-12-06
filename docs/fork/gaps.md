@@ -61,7 +61,7 @@ Upstream has a per-surface capability record on the wire —
 surface as upstream adds them.
 
 Moatless does populate it: the descriptor reports `connectionProbe`,
-`threadSettlement`, `threadSnooze`, `threadPullRequests` and
+`threadSettlement`, `threadSnooze`, `threadPullRequests`, `freshContext` and
 `repositoryIdentity: false`, so a client
 can tell it apart from a server that refuses settlement or snooze. What it does
 not report is most of the booleans added since that handshake was written —
@@ -74,10 +74,9 @@ not report is most of the booleans added since that handshake was written —
 `threadAutoSettlementScope` and `settledWorktreeCleanup` (upstream,
 2026-10-15) and `projectOrganization` and
 `oneTimeSchedules` (upstream, 2026-11-02: project pin and archive #26154,
-one-shot scheduled tasks #28104) and `freshContext`, `voiceTranscription`,
+one-shot scheduled tasks #28104) and `voiceTranscription`,
 `secretRequestReferences` and `scheduledTaskThreadModes` (upstream, 2026-11-06:
-`/clear` and fresh-session sends #30323, dictation on a chosen environment
-#30625, secret-provider answers to a secret request #31670, scheduled task
+dictation on a chosen environment #30625, secret-provider answers to a secret request #31670, scheduled task
 thread modes #30326) and `vcsBranchStatus`, `fastWorktreeCheckout` and
 `cloudVoiceTranscription` (upstream, 2026-11-09: sidebar branch labels without
 a full git status #32947, cached-checkout worktrees on macOS #32927, cloud
