@@ -43,13 +43,17 @@ export function boundConfiguredLocalServerUrls(
 function useDiscoveredPorts(
   environmentId: EnvironmentId | null,
   configuredUrls?: ReadonlyArray<string>,
+  // Fork: see `useDiscoveredPortsState`.
+  threadId?: ThreadId,
 ): ReadonlyArray<DiscoveredLocalServer> {
-  return useDiscoveredPortsState(environmentId, configuredUrls).servers;
+  return useDiscoveredPortsState(environmentId, configuredUrls, threadId).servers;
 }
 
 export function useDiscoveredPortsState(
   environmentId: EnvironmentId | null,
   configuredUrls?: ReadonlyArray<string>,
+  // Fork: a Moatless environment lists one thread's servers, and none without a thread.
+  threadId?: ThreadId,
 ): DiscoveredPortsState {
   const boundedConfiguredUrls = boundConfiguredLocalServerUrls(configuredUrls);
   const query = useEnvironmentQuery(
@@ -57,7 +61,10 @@ export function useDiscoveredPortsState(
       ? null
       : previewEnvironment.discoveredServers({
           environmentId,
-          input: boundedConfiguredUrls.length ? { configuredUrls: boundedConfiguredUrls } : {},
+          input: {
+            ...(boundedConfiguredUrls.length ? { configuredUrls: boundedConfiguredUrls } : {}),
+            ...(threadId ? { threadId } : {}),
+          },
         }),
   );
   return {
@@ -70,7 +77,8 @@ export function useThreadDiscoveredPorts(input: {
   readonly environmentId: EnvironmentId | null;
   readonly threadId: ThreadId | null;
 }): ReadonlyArray<DiscoveredLocalServer> {
-  const ports = useDiscoveredPorts(input.environmentId);
+  // Fork: scoped to the thread; see `useDiscoveredPortsState`.
+  const ports = useDiscoveredPorts(input.environmentId, undefined, input.threadId ?? undefined);
   return input.threadId
     ? ports.filter(
         (port) =>

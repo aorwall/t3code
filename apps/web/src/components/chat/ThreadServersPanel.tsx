@@ -154,7 +154,8 @@ function ThreadServersList(props: ThreadServersPanelProps) {
     setStoppingKey(serverKey(server));
     const result = await stopServer({
       environmentId: props.environmentId,
-      input: { pid: server.pid, port: server.port },
+      // Fork: Moatless finds the port's script by thread.
+      input: { pid: server.pid, port: server.port, threadId: props.threadId },
     });
     setStoppingKey(null);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {

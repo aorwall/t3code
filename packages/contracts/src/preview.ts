@@ -363,6 +363,8 @@ export type DiscoveredLocalServer = typeof DiscoveredLocalServer.Type;
 export const PreviewStopLocalServerInput = Schema.Struct({
   pid: PositiveInt,
   port: LocalServerPort,
+  // Fork (Moatless): the thread whose script serves `port`; ports repeat across sandboxes.
+  threadId: Schema.optional(ThreadId),
 });
 export type PreviewStopLocalServerInput = typeof PreviewStopLocalServerInput.Type;
 

@@ -4108,9 +4108,7 @@ export default function ChatView(props: ChatViewProps) {
                   citationHistory={citationHistory}
                   onCiteAssistantText={citeAssistantTextStable}
                   onReplyToResponse={replyToResponseStable}
-                  // Fork: `scripts.run` resolves a declared script id, and a
-                  // chat code block has none, so the backend answers ScriptNotFound.
-                  {...(activeProject && !supportsWorkspaceScripts && !runsOutsideHostCheckout
+                  {...(activeProject && !runsOutsideHostCheckout
                     ? { onRunShellCommand: parentPanel?.runShellCommand ?? runShellCommandStable }
                     : {})}
                   // Fork: keep the working row up while the run's sandbox starts.

@@ -20,6 +20,11 @@ import { PreviewTabId } from "./preview.ts";
 export const ScriptsRunInput = Schema.Struct({
   threadId: ThreadId,
   scriptId: TrimmedNonEmptyString,
+  /**
+   * Fork (Moatless): a command to type into a new terminal of its own instead of running
+   * `scriptId`, which then only labels the run. The chat code block's Run sends one.
+   */
+  command: Schema.optional(TrimmedNonEmptyString),
 });
 export type ScriptsRunInput = typeof ScriptsRunInput.Type;
 
