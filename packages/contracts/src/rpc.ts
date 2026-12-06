@@ -977,13 +977,7 @@ const ProviderSetupRpcError = Schema.Union([
 const WsProviderConsumeResetCreditRpc = Rpc.make(WS_METHODS.providerConsumeResetCredit, {
   payload: ProviderConsumeResetCreditInput,
   success: ProviderConsumeResetCreditResult,
-  // Fork: Moatless does not dispatch provider.consumeResetCredit. See gaps.md.
-  error: Schema.Union([
-    ProviderSetupError,
-    UsageLimitSourceError,
-    EnvironmentAuthorizationError,
-    UnsupportedMethodError,
-  ]),
+  error: Schema.Union([ProviderSetupError, UsageLimitSourceError, EnvironmentAuthorizationError]),
 });
 
 const WsProviderAuthStartRpc = Rpc.make(WS_METHODS.providerAuthStart, {

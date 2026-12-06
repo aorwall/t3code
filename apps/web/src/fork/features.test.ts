@@ -33,6 +33,7 @@ import {
   settingsPathEnabled,
   settingsSearchItemEnabled,
   signInPath,
+  unreachableSettingsPathRedirect,
 } from "./features";
 
 function descriptorWith(
@@ -96,6 +97,28 @@ const ROUTE_SOURCES: Readonly<Record<string, string>> = {
   "/settings/diagnostics": diagnosticsRouteSource,
   "/settings/scheduled-tasks": scheduledTasksRouteSource,
 };
+
+describe("an unreachable settings path", () => {
+  it("sends Source control to Version control on Moatless, where GitHub is connected", () => {
+    applyPrimaryEnvironmentDescriptor(
+      descriptorWith({
+        repositoryIdentity: false,
+        moatlessApi: true,
+        unsupportedSurfaces: ["projectManagement"],
+      }),
+    );
+
+    expect(settingsPathEnabled("/settings/source-control")).toBe(false);
+    expect(unreachableSettingsPathRedirect("/settings/source-control")).toBe(
+      "/settings/version-control",
+    );
+    expect(unreachableSettingsPathRedirect("/settings/connections")).toBe("/settings/general");
+  });
+
+  it("falls back to General on a server without the Moatless API", () => {
+    expect(unreachableSettingsPathRedirect("/settings/source-control")).toBe("/settings/general");
+  });
+});
 
 describe("the settings path map", () => {
   it("names only paths that have a route", () => {

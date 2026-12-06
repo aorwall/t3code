@@ -198,6 +198,19 @@ export const FEATURE_BY_SETTINGS_PATH: Readonly<Record<string, FeatureName>> = {
 /** Settings sections served by the Moatless REST API alone. */
 const MOATLESS_API_SETTINGS_PATHS: ReadonlySet<string> = new Set(["/settings/version-control"]);
 
+/**
+ * Where a settings path this server does not reach redirects. Upstream's GitHub sign-in prompts
+ * (the add-project and publish dialogs' Setup Required) open Source control; on Moatless a GitHub
+ * account is connected on Version control instead.
+ */
+export function unreachableSettingsPathRedirect(
+  pathname: string,
+): "/settings/version-control" | "/settings/general" {
+  return pathname === "/settings/source-control" && moatlessApi
+    ? "/settings/version-control"
+    : "/settings/general";
+}
+
 /** Whether a settings path is reachable against this server. Unlisted paths are. */
 export function settingsPathEnabled(pathname: string): boolean {
   if (MOATLESS_API_SETTINGS_PATHS.has(pathname)) return moatlessApi;

@@ -367,8 +367,15 @@ what a person loses, which is the part the derivation cannot tell you:
   sign-in the server finishes on its own, and `sourceControl.appAccess` reports
   which repositories the app can reach. Moatless holds GitHub credentials
   itself, so a refused sign-in leaves the person with the backend's own GitHub
-  access and nothing worse. Closes when Moatless dispatches the family; delete
-  the four union entries then.
+  access and nothing worse. Nothing calls the family: the sign-in renders only
+  for a provider whose discovery reports `appSignIn`, which Moatless's does not,
+  and the app-access checks run only once that sign-in is stored. Upstream's
+  other prompt to sign in, the add-project and publish dialogs' Setup Required,
+  opens Source control, which `FEATURES.projectManagement` gates; the settings
+  route sends it to Version control instead, where a GitHub account is
+  connected (`unreachableSettingsPathRedirect` in `apps/web/src/fork/features.ts`).
+  Closes when Moatless dispatches the family; delete the four union entries
+  then. The redirect goes with `FEATURES.projectManagement`.
 - **Branch commits, npm releases and stars** — the 2026-10-31 merge added
   three. `review.getBranchCommits` (#19941) fills the Diff pane's new Commits submenu,
   so on Moatless that submenu opens empty; working-tree and branch diffs are
@@ -567,16 +574,21 @@ what a person loses, which is the part the derivation cannot tell you:
   member because the family shares `PullRequestRpcError` with the refused
   ones; the `pull-requests-*-shared-union` exceptions in `inventory.json`
   declare that, and retire together when the rest is served.
-- **Usage writes** — `server.refreshUsageRates` (#9146-era usage-pricing work,
-  `apps/server/src/usage/usagePricing.ts`), which re-fetches provider price
-  tables on the machine the server runs on, and `provider.consumeResetCredit`,
-  new upstream in the 2026-09-07 merge, which redeems a provider's usage-limit
-  reset credit through that provider's CLI. Reading is served — the backend
-  dispatches `server.getUsageSummary`, so the `/usage` route and its charts
-  render — and both writes resolve to a refusal. `useResetCredit` in
-  `apps/web/src/components/usage/UsageLimits.tsx` catches it and shows "Could
-  not use the reset credit." Closes if Moatless ever drives a provider CLI on
-  the client's behalf, which is the same condition as _Provider setup_ below.
+- **Usage rate refresh** — `server.refreshUsageRates` (#9146-era usage-pricing
+  work, `apps/server/src/usage/usagePricing.ts`), which re-fetches provider price
+  tables on the machine the server runs on. Reading is served — the backend
+  dispatches `server.getUsageSummary`, honouring its `modelFilter`, so the
+  `/usage` route and its charts render — and the refresh resolves to a refusal.
+  Closes if Moatless ever prices usage from a fetched table rather than its
+  compiled-in rates.
+- **Reset credits on a provider's own account** — `provider.consumeResetCredit`
+  is served for an account on the deployment's CLIProxyAPI hub: Moatless reads a
+  Codex account's credits through the hub with each poll and redeems one there,
+  as upstream's `apps/server/src/usage/cliproxyApi.ts` does. A Claude account's
+  banked resets (#13118) are read only from a local Claude login upstream, which
+  no Moatless provider has, so no Claude row carries `resetCredits` and the
+  button never shows for one; an `instanceId` credit is refused with
+  `ProviderSetupError`. Closes if the hub ever reports Claude resets.
 - **Usage access consent** — upstream now asks before reading an agent's usage
   and sign-in (2026-11-29 merge): `usageAccess` on the provider instance
   config (`packages/contracts/src/providerInstance.ts`) and

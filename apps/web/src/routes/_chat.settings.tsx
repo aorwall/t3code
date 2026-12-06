@@ -9,7 +9,7 @@ import { useSettingsRestore } from "../components/settings/SettingsPanels";
 import { AppRouteModal, AppRouteModalClose } from "../components/AppRouteModal";
 import { SettingsBreadcrumb } from "../components/settings/SettingsBreadcrumb";
 import { SettingsSidebarNav } from "../components/settings/SettingsSidebarNav";
-import { settingsPathEnabled } from "../fork/features";
+import { settingsPathEnabled, unreachableSettingsPathRedirect } from "../fork/features";
 import {
   SettingsScopeProvider,
   useSettingsScope,
@@ -218,7 +218,8 @@ export const Route = createFileRoute("/_chat/settings")({
   search: { middlewares: [retainSettingsScope] },
   beforeLoad: async ({ location }) => {
     if (location.pathname === "/settings" || !settingsPathEnabled(location.pathname)) {
-      throw redirect({ to: "/settings/general", replace: true });
+      // Fork: a gated path can have a Moatless home, as Source control has Version control.
+      throw redirect({ to: unreachableSettingsPathRedirect(location.pathname), replace: true });
     }
     const moved = movedSettingsPath(location.pathname, location.hash);
     if (moved) throw redirect({ to: moved, search: true, hash: true, replace: true });
