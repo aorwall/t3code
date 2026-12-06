@@ -22822,5 +22822,7 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"]
+  "4ffc7bec32e0b867": ["Éléments de navigation : ", ["enabled"], " sur ", ["total"], " activés"],
+  "7f8696ec0b38b0db": "Exécuter dans le worktree du fil lorsque le fil est clos",
+  "0396d0a4da08cc4f": "Arrêter cette action lorsque le fil est clos"
 }

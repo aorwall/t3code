@@ -22779,5 +22779,7 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"]
+  "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
+  "7f8696ec0b38b0db": "Im Worktree des Threads ausführen, wenn der Thread erledigt wird",
+  "0396d0a4da08cc4f": "Diese Aktion beenden, wenn der Thread erledigt wird"
 }

@@ -305,18 +305,16 @@ what a person loses, which is the part the derivation cannot tell you:
   finishes and the union entry is the only stand-in. Closes when Moatless
   streams command output and advertises the capability; delete the union entry
   then.
-- **Linked environments, triage and dev-server stop** — the 2026-10-28 merge
-  added six. `peerLinks.list`, `link`, `unlink` and `answerRequest` back
+- **Linked environments and triage** — the 2026-10-28 merge added six;
+  five still hold. `peerLinks.list`, `link`, `unlink` and `answerRequest` back
   upstream's linked environments (a server links to another and its agents work
   there); the Labs page's `LinkedEnvironmentsRow` and its search item are held
   by `serverBehaviorSettings`, and the composer's environment chips have no
   links to name. `server.prepareTriage` drafts a triage thread for an issue
   from the command palette (`useStartTriage.ts`), offered only with
-  `capabilities.triage`, which Moatless omits. `preview.stopLocalServer` stops
-  a thread's discovered dev server from `ThreadServersPanel.tsx`, which renders
-  nothing without discovered ports. The 2026-11-21 merge added six more to the
-  family. `peerLinks.names`, `subscribeThread`, `threadHistoryPage` and
-  `threadItem` read a linked environment's threads from this client (#39406,
+  `capabilities.triage`, which Moatless omits. The 2026-11-21 merge added six
+  more to the family. `peerLinks.names`, `subscribeThread`, `threadHistoryPage`
+  and `threadItem` read a linked environment's threads from this client (#39406,
   #39981) into the read-only `LinkedThreadPage` / `LinkedThreadPane`, and
   `pairClient` / `pairLink` mint a pairing credential through a link (#39439,
   #40036). They ride the peer capabilities `linkThreadStream`,
@@ -723,8 +721,8 @@ what a person loses, which is the part the derivation cannot tell you:
   method and reports the capability; drop the union entry then.
 - **Desktop and host lifecycle** — `server.updateServer`,
   `updateServerWithProgress`, `commitDesktopUpdate`, `getBackgroundPolicy`,
-  `subscribeBackgroundPolicy`, `reportHostPowerState`, `cloud.installRelayClient`,
-  `subscribeDiscoveredLocalServers`. These are upstream's self-hosted desktop
+  `subscribeBackgroundPolicy`, `reportHostPowerState`, `cloud.installRelayClient`.
+  These are upstream's self-hosted desktop
   product and are **not** fork targets — they are listed for completeness, not as
   work. Holds open `FEATURES.serverUpdateBanner` (2026-08-11), which drops the
   composer's "Server update available" banner and its `npx t3` command: the
@@ -1027,25 +1025,13 @@ setup script can now be marked to finish before the agent's first turn starts
 written through `project.update` today and does nothing until the backend
 honours it — see _Runtime fixes upstream made to its own server_ below.
 
-The 2026-10-07 merge brought a second such field, and it was **not** carried:
-#16290 lets one project script run when a worktree thread settles, as
-`runOnSettle` on the script. Moatless's script mapping
-(`crates/t3code/src/projection/project.rs` in the backend) has no such field and
-nothing runs a script on settle, so `projectScriptEditor.tsx` renders no switch
-for it. The form keeps the value it was handed and writes it back unchanged,
-so a script that already carries the flag does not lose it on edit.
-The 2026-11-07 merge brought its pair, #31857's `stopOnSettle` ("Stop this
-action when the thread settles"), handled the same way: no switch, passed
-through unchanged by the form and `buildProjectScript`.
-
-- **Closed by:** the backend storing `runOnSettle` on a script and running the
-  marked one when a worktree thread settles; probe with
-  `git grep -n 'runOnSettle' apps/web/src/components/projectScriptEditor.tsx`;
-  likewise `stopOnSettle`, stopping the marked running script on settle.
-- **Then here:** restore upstream's "Run when a thread settles" and "Stop this
-  action when the thread settles" switches in
-  `projectScriptEditor.tsx`, where the `Fork:` comment after the setup switches
-  stands, and trim the comment.
+The 2026-10-07 merge brought a second such field, #16290's `runOnSettle`, and
+the 2026-11-07 merge its pair, #31857's `stopOnSettle`. Both are carried: the
+backend stores them on a Workspace script (`ScriptConfig`) and acts on a
+person's settle, so `projectScriptEditor.tsx` renders upstream's two switches.
+A settle stops the marked running scripts and, in a sandbox no other member
+shares, runs the `runOnSettle` one before the sandbox is released. The
+reaper's automatic settle runs nothing.
 
 - **Closed by:** the backend serving `project.update` for a project's scripts
   and reporting `scriptsEditable` per project.
@@ -1072,18 +1058,17 @@ thread's script, so the control offers no Edit on a task-scoped row.
   how `ProjectScriptsControl` receives its rows has to keep the merged list
   reaching it.
 
-Upstream's chat code-block **Run** button (#13060) runs an ad-hoc command
-through `runProjectScript` under the synthetic id `chat-code-block`. On an
-environment reporting `workspaceScripts`, that becomes `scripts.run` with an id
-no project or thread declares, and the backend answers `ScriptNotFound`. So
-`ChatView.tsx` passes `onRunShellCommand` only when `!supportsWorkspaceScripts`,
-and a Moatless user cannot run a command straight from a chat message.
+Two more fork fields ride on scripts. A chat code block's **Run** (#13060) sends
+`scripts.run` with `command`, which the backend types into a new terminal of its
+own (the `inline` option in `useChatTerminalActions.ts`). The Servers panel
+subscribes `subscribeDiscoveredLocalServers` with `threadId`, and the backend
+lists that thread's running scripts with a port; `preview.stopLocalServer`
+carries the same `threadId` and ends the script's session. A port no script
+declares is not listed.
 
-- **Closed by:** `scripts.run` accepting an inline command (or a sibling method
-  that runs one in the thread's terminal), probed with
-  `git grep -n 'onRunShellCommand' apps/web/src/components/ChatView.tsx`.
-- **Then here:** drop the `!supportsWorkspaceScripts` condition on
-  `onRunShellCommand` and route the call through that method.
+- **Watch on merge:** upstream's code-block Run and port discovery are
+  environment-wide; a merge that reshapes either has to keep `inline` and the
+  thread scope reaching the wire.
 
 ### A subtask is a Moatless concept, and only T3's own server refuses it
 

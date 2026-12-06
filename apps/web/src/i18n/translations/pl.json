@@ -24348,5 +24348,7 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]]
+  "4ffc7bec32e0b867": ["Elementy nawigacji: włączone ", ["enabled"], " z ", ["total"]],
+  "7f8696ec0b38b0db": "Uruchom w worktree wątku, gdy wątek zostanie dokończony",
+  "0396d0a4da08cc4f": "Zatrzymaj tę akcję, gdy wątek zostanie dokończony"
 }

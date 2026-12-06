@@ -302,8 +302,8 @@ function ProjectScriptEditorForm({
     request.initial.runOnWorktreeCreate,
   );
   const [waitForSetup, setWaitForSetup] = useState(request.initial.waitForSetup);
-  const [runOnSettle] = useState(request.initial.runOnSettle);
-  const [stopOnSettle] = useState(request.initial.stopOnSettle ?? false);
+  const [runOnSettle, setRunOnSettle] = useState(request.initial.runOnSettle);
+  const [stopOnSettle, setStopOnSettle] = useState(request.initial.stopOnSettle ?? false);
   const [keybinding, setKeybinding] = useState(request.initial.keybinding ?? "");
   const [port, setPort] = useState(
     request.initial.port === null ? "" : String(request.initial.port),
@@ -544,7 +544,6 @@ function ProjectScriptEditorForm({
               <Textarea
                 id="script-command"
                 data-script-command-input
-                // oxlint-disable-next-line t3code/no-untranslated-copy -- example shell command
                 placeholder="bun test"
                 value={command}
                 onChange={(event) => setCommand(event.target.value)}
@@ -590,9 +589,26 @@ function ProjectScriptEditorForm({
                 onCheckedChange={(checked) => setWaitForSetup(Boolean(checked))}
               />
             </label>
+            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
+              <span>
+                <T>Run in the thread's worktree when the thread settles</T>
+              </span>
+              <Switch
+                checked={runOnSettle}
+                onCheckedChange={(checked) => setRunOnSettle(Boolean(checked))}
+              />
+            </label>
+            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
+              <span>
+                <T>Stop this action when the thread settles</T>
+              </span>
+              <Switch
+                checked={stopOnSettle}
+                onCheckedChange={(checked) => setStopOnSettle(Boolean(checked))}
+              />
+            </label>
             {/* Fork: no "Open preview automatically" toggle - the Port field stands in for
-                upstream's Preview URL; `buildProjectScript` derives autoOpenPreview from the port.
-                No settle switches: Moatless runs no script on settle, so `runOnSettle` and `stopOnSettle` pass through. */}
+                upstream's Preview URL; `buildProjectScript` derives autoOpenPreview from the port. */}
             {validationError && <p className="text-sm text-destructive">{validationError}</p>}
           </fieldset>
         </form>

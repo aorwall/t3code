@@ -22564,5 +22564,7 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"]
+  "4ffc7bec32e0b867": ["Navigeringsposter: ", ["enabled"], " av ", ["total"], " på"],
+  "7f8696ec0b38b0db": "Kör i trådens worktree när tråden markeras som klar",
+  "0396d0a4da08cc4f": "Stoppa den här åtgärden när tråden markeras som klar"
 }

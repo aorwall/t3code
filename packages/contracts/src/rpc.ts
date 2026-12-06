@@ -2767,20 +2767,18 @@ const WsSubscribeHtmlPreviewThemeRpc = Rpc.make(WS_METHODS.subscribeHtmlPreviewT
 
 const WsPreviewStopLocalServerRpc = Rpc.make(WS_METHODS.previewStopLocalServer, {
   payload: PreviewStopLocalServerInput,
-  error: Schema.Union([
-    PreviewStopLocalServerError,
-    EnvironmentAuthorizationError,
-    UnsupportedMethodError,
-  ]),
+  error: Schema.Union([PreviewStopLocalServerError, EnvironmentAuthorizationError]),
 });
 
 const WsSubscribeDiscoveredLocalServersRpc = Rpc.make(WS_METHODS.subscribeDiscoveredLocalServers, {
   payload: Schema.Struct({
     configuredUrls: Schema.optional(ConfiguredLocalServerUrls),
+    // Fork (Moatless): the one thread to list. A hosted environment has no single machine to
+    // scan, so it lists a thread's running scripts with a port, and nothing without one.
+    threadId: Schema.optional(ThreadId),
   }),
   success: DiscoveredLocalServerList,
-  // Fork: Moatless does not dispatch subscribeDiscoveredLocalServers. See gaps.md.
-  error: Schema.Union([EnvironmentAuthorizationError, UnsupportedMethodError]),
+  error: EnvironmentAuthorizationError,
   stream: true,
 });
 

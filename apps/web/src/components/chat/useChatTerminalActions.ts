@@ -315,6 +315,8 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       preferNewTerminal?: boolean;
       rememberAsLastInvoked?: boolean;
       shellHistory?: "preserve" | "suppress";
+      // Fork: run `script.command` as typed, not a declared script; see `ScriptsRunInput.command`.
+      inline?: boolean;
     },
   ) => {
     if (!hasTerminalWriteAccess() || !activeThreadId || !activeProject || !activeThread) return;
@@ -406,7 +408,12 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
     // Host-driven path: the hosted environment already opened the PTY, hosts it in a named terminal and
     // publishes the port. Only register the returned terminal and open the preview; never open one here.
     if (supportsWorkspaceScripts) {
-      const runInput = { threadId: activeThreadId, scriptId: script.id };
+      const runInput = {
+        threadId: activeThreadId,
+        scriptId: script.id,
+        // Fork: see `inline` above.
+        ...(options?.inline ? { command: script.command } : {}),
+      };
       let runResult = await runScript({ environmentId, input: runInput });
 
       // Fork: the environment declares this one because it is answerable: the
@@ -532,7 +539,8 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
         icon: "play",
         runOnWorktreeCreate: false,
       },
-      { rememberAsLastInvoked: false, shellHistory: "preserve" },
+      // Fork: `inline`, so a hosted environment runs the command rather than look up the id.
+      { rememberAsLastInvoked: false, shellHistory: "preserve", inline: true },
     );
   };
   const runShellCommandStable = useStableCallback(runShellCommand);
