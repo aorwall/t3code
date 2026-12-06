@@ -183,7 +183,7 @@ re-state:
 
 A Moatless Task takes messages from Slack, a GitHub PR, Linear, Telegram and
 other Tasks, and upstream's thread has one source — the composer — so upstream
-has no field for where a message came from. Four upstream files carry the
+has no field for where a message came from. These upstream files carry the
 addition. Take upstream first, then re-state:
 
 - **`contracts/src/orchestration.ts`** — `OrchestrationMessageOrigin`
@@ -205,6 +205,12 @@ An adapter kind the client does not recognize falls back to a humanized name
 under a generic icon rather than being dropped, so the backend can name a new
 source before the client learns about it. Keep that fallback: it is what lets
 the two repositories deploy in either order.
+
+- **`shared/src/orchestrationV2PendingBackgroundWork.ts`** —
+  `PendingBackgroundWorkTurnItem.origin` is `unknown`, where upstream (#49240)
+  types it `string` for a subagent's `app_owned`/`provider_native`. The server
+  passes every projected turn item to it, the fork's message items included,
+  and with `string` their object `origin` fails `apps/server`'s typecheck.
 
 ### Thread Fork Delta
 
