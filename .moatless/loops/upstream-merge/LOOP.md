@@ -8,6 +8,8 @@ model: opus
 tags:
   - upstream-merge
 inactiveTtlDays: 1
+# The PR is the whole output; release the node rather than hold the pod.
+stopWhenDone: true
 skills:
   - fork-upstream-merge
 schedule:
