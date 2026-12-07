@@ -20,12 +20,14 @@ export type SubtaskRelation = typeof SubtaskRelation.Type;
 
 /**
  * A subtask's state, spelled in the agents panel's status vocabulary so subtask and
- * subagent rows read the same. `idle` is settled-but-resumable; `completed` means closed.
+ * subagent rows read the same. `waiting` is settled until the background commands it left
+ * running wake it; `idle` is settled-but-resumable; `completed` means closed.
  * A backend maps its lifecycle onto these and never sends its native status.
  */
 export const SubtaskStatus = Schema.Literals([
   "pending",
   "running",
+  "waiting",
   "idle",
   "completed",
   "failed",

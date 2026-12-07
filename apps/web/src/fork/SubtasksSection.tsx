@@ -23,6 +23,7 @@ const EMPTY_SUBTASKS_ATOM = Atom.make(AsyncResult.initial<never, never>(false)).
 const STATUS_VISUALS: Record<SubtaskStatus, { dotClass: string; label: string }> = {
   pending: { dotClass: "bg-info", label: "Starting" },
   running: { dotClass: "bg-info", label: "Working" },
+  waiting: { dotClass: "bg-info", label: "Waiting" },
   idle: { dotClass: "bg-muted-foreground/50", label: "Idle · resumable" },
   // Settled, like Stopped — see the note above on why this is not `bg-success`.
   completed: { dotClass: "bg-muted-foreground/60", label: "Closed" },
