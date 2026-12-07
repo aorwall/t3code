@@ -134,7 +134,7 @@ describe("threadRoutes", () => {
       },
     } as const;
     expect(resolveThreadRouteRenderState({ ...route, serverThreadAwaitingFirstAnswer: true })).toBe(
-      "loading",
+      "failed",
     );
     expect(
       resolveThreadRouteRenderState({ ...route, serverThreadAwaitingFirstAnswer: false }),
@@ -169,11 +169,10 @@ describe("threadRoutes", () => {
         ...route,
         unlistedThreadDetail: {
           ...EMPTY_ENVIRONMENT_THREAD_STATE,
-          status: "synchronizing",
           error: Option.some("Connection interrupted"),
         },
       }),
-    ).toBe("loading");
+    ).toBe("failed");
     expect(
       resolveThreadRouteRenderState({
         ...route,
