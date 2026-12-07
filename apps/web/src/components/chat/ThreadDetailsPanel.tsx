@@ -15,6 +15,8 @@ import { FEATURES } from "../../fork/features";
 import { SandboxDetailsRow } from "../sandbox/SandboxDetailsRow";
 // Fork: the task's published Artifacts, below the agents.
 import { ThreadArtifactsSection } from "../../fork/ThreadArtifactsSection";
+// Fork: a multi-repository task's linked pull requests, grouped by repository.
+import { ThreadRepositoryPullRequestRows } from "../../fork/ThreadRepositoryPullRequestRows";
 
 import type { ComposerThreadTarget, DraftId } from "../../composerDraftStore";
 import { useT3ProjectFileState } from "../../hooks/useT3ProjectFileScripts";
@@ -276,7 +278,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 {show.branch ? (
                   <BranchToolbar layout="panel" panelSection="branch" {...branchToolbarProps} />
                 ) : null}
-                {show.pullRequests ? (
+                {/* Fork: a task folder spans repositories, so its pull requests group by one. */}
+                {show.pullRequests && taskFolder !== null ? (
+                  <ThreadRepositoryPullRequestRows
+                    threadRef={activeThreadRef}
+                    composerTarget={props.composerDraftTarget}
+                  />
+                ) : show.pullRequests ? (
                   <ThreadDetailsThreadPrRows
                     threadRef={activeThreadRef}
                     project={project}
