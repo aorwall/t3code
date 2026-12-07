@@ -21,7 +21,7 @@ type DraftThreadRouteState = {
   promotedTo?: ScopedThreadRef | null;
 };
 
-export type ThreadRouteRenderState = "loading" | "ready" | "missing" | "unreachable";
+export type ThreadRouteRenderState = "loading" | "ready" | "missing" | "unreachable" | "failed";
 
 export function isThreadRouteSnapshotAuthoritative(
   status: EnvironmentShellStatus | null | undefined,
@@ -59,7 +59,8 @@ export function resolveThreadRouteRenderState(input: {
   const projection = Option.getOrNull(input.unlistedThreadDetail.data);
   if (projection === null) {
     // Fork: a subscription that failed with nothing loaded is the server's no.
-    return input.serverThreadAwaitingFirstAnswer === false ? "missing" : "loading";
+    if (input.serverThreadAwaitingFirstAnswer === false) return "missing";
+    return Option.isSome(input.unlistedThreadDetail.error) ? "failed" : "loading";
   }
   // Fork: no `archivedAt` check. A closed thread is absent from a Moatless
   // listing and still opens by URL; redirecting it would race the graft.

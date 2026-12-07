@@ -487,18 +487,18 @@
   ],
   "duplicateAddExceptions": [
     {
-      "id": "contracts-rpc-agent-tools-list-error",
-      "path": "packages/contracts/src/rpc.ts",
-      "line": "AgentToolsListError,",
-      "reason": "One copy is the import (upstream split the `./agentTools.ts` import across lines on 2026-12) and the other closes the `WsToolsListRpc` error union the fork widens with `UnsupportedMethodError`. Neither is a duplicate; deleting either breaks the file.",
-      "retiredWhen": "The import fits on one line again, or `WsToolsListRpc`'s error union fits on one line."
-    },
-    {
       "id": "thread-shell-test-archived-at",
       "path": "packages/client-runtime/src/state/threadShell.test.ts",
       "line": "archivedAt: null,",
       "reason": "Two thread fixtures: upstream's and the fork's `listed` helper in the `isListed` describe the fork re-added after upstream deleted `resolveListedAncestorThreadRef`'s tests (#49319). Both are wanted.",
       "retiredWhen": "The fork's `isListed` describe leaves this file or stops building its own thread fixture."
+    },
+    {
+      "id": "sidebar-scoped-project-keys-guard",
+      "path": "apps/web/src/components/Sidebar.tsx",
+      "line": "(scopedProjectKeys === null ||",
+      "reason": "Two different predicates: the fork's \"include closed\" thread filter in `partitionSidebarThreads` and upstream's draft check in `showEmptyState`. Each tests a different record's project; deleting either breaks its expression.",
+      "retiredWhen": "The fork's closed-thread filter stops testing `scopedProjectKeys` inline, or upstream's `showEmptyState` stops doing so."
     }
   ],
   "pathPolicy": [
@@ -1248,6 +1248,12 @@
       "paths": ["apps/web/src/components/CommandPalette.tsx"],
       "verdict": "converged",
       "note": "Take upstream, then re-apply one line: `actionItems` is filtered through `paletteActionEnabled` where it is handed to `buildRootGroups`. The filter is deliberately at the handoff rather than at each `push`, so every block that builds an action stays byte-identical to upstream and carries through a merge untouched — see FEATURE_BY_PALETTE_ACTION in apps/web/src/fork/features.ts, which is keyed by the action's `value` for the same reason. When a merge gates a surface that also has a palette action, the value goes in that map, not in a conditional here. Losing the filter offers Add project and Search project contents, both of which call methods the backend refuses."
+    },
+    {
+      "id": "command-palette-bus-gate",
+      "paths": ["apps/web/src/commandPaletteBus.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then re-apply the `FEATURES` import and the one early return in `openCommandPalette` that drops an `add-project` request while `FEATURES.projectManagement` is off. Every add-project entry point outside the palette's own action list (keybinding, sidebar, empty state) arrives here, so `command-palette-gates`' filter alone does not cover them."
     },
     {
       "id": "diff-panel-gates",

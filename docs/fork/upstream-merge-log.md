@@ -28,6 +28,55 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-07 — upstream d384a3040f
+
+- Upstream: `d384a3040f` from base `b1f4a74ce7` (`250` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `1219` files from `git diff HEAD^1 HEAD` against `1218` in the
+  upstream range; the extra one is `docs/fork/inventory.json`. Fork delta
+  `807` files.
+- Conflicts: 21. Translation catalogs (11): upstream's, regenerated with
+  `i18n:generate`; `i18n:check` passes and the one fork-only key kept its
+  text. Right panel: upstream's preview tabs (`keepFile`, #49834) beside the
+  fork's `retargetFile`, which now routes through `rightPanelHostRef` and keeps
+  a preview tab's mode. `threadRoutes.ts`: the fork's subscription-failed
+  `missing` runs before upstream's new `failed` state (#49924); the fork test's contradictory
+  `true` case now expects `failed`. `Sidebar.tsx`: upstream's single-set
+  `resolveSidebarReorderableThreadKeys` with the fork's `isBrowsing` guard.
+  `rpc.ts`: upstream's `ServerSettingsUpdateResult` with the fork's
+  `UnsupportedMethodError`. The rest were import or prop merges.
+  `commandPaletteBus.ts` was unlisted: new `command-palette-bus-gate` entry.
+- Clean-merge fixes: upstream's exhaustive shell-wire policies and
+  `OrchestrationV2ThreadShellPatch` gained the fork's shell fields as `keep`;
+  a new upstream settings-search test fixture gained `forgejoEnabled`.
+  `duplicate-adds`: a Sidebar false positive declared, and the stale
+  `rpc.ts` exception deleted (both copies are in the base now).
+- Lockfile: the auto-merged copy installed with no rewrite; `lockfile` green.
+- Sweep: 21 hits — Connect host requests (relay, `HostRequests`), host
+  enrollment, `alwaysOn`, vendor CLI auth for the Welcome page, mobile
+  network state, and a preview-session test. None in a fork-owned concern; no
+  new workflows.
+- Union buckets: no ADD, no DROP. Gaps:
+  [capabilities](./gaps.md#capabilities-are-reported-but-not-the-ones-the-newer-surfaces-need)
+  (`environmentName`, `wsAckWindow`, `alwaysOn`),
+  [wire compaction](./gaps.md#upstreams-wire-compaction-opt-ins-go-unanswered),
+  [read aloud](./gaps.md#read-alouds-server-voices-are-not-served) and
+  [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server).
+- Verification: `--fast` green (duplicate adds, tripwires, resolution
+  check, unsupported methods, lockfile, fmt, lint, typecheck, build). Tests ran
+  `--sequential`: 38 of 41 packages pass. `@t3tools/web`: 611 of 612 files;
+  `ChatView.browser.test.tsx` passed alone. `@t3tools/shared`: only
+  `AgentScope.test.ts` ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  `t3`: 538 of 548 files; the 3h deadline hit during its per-file retries.
+  Known gaps: `GitVcsDriver*` ([`insteadOf`](./gaps.md#the-sandboxs-global-insteadof-rewrites-the-remote-urls-the-git-tests-build)),
+  `CodexChatGptAuth` and `CodexManagedRuntime` ([`/tmp`](./gaps.md#the-sandboxs-tmp-has-no-sticky-bit-so-the-codex-token-broker-refuses-it)),
+  `ClaudeTextGeneration` ([managed MCP config](./gaps.md#the-sandboxs-managed-mcp-config-drops---strict-mcp-config-from-claude-text-generation)),
+  `ProjectionStore` and `Orchestrator.control-reads` ([Node 24](./gaps.md#ci-and-the-image-build-run-node-24-not-enginesnode)),
+  `ServerBrowser`. Two more also fail alone, and neither is in the fork delta:
+  `AntigravityRuntimeHealth` finds the sandbox's real `agy` 1.5.13 on `PATH`,
+  and `CheckpointRollbackService.taskFolder` times out capturing a git baseline
+  (5s).
+
 ## 2026-12-06 — upstream b1f4a74ce7
 
 - Upstream: `b1f4a74ce7` from base `28a4a03a51` (`545` commits). Branch point:

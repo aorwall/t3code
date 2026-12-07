@@ -93,7 +93,12 @@ HTML previews follow the app theme through `subscribeHtmlPreviewTheme`, #45877;
 absent, `useHtmlRenderTheme.ts` never subscribes) and `threadWorkspaceMoves`
 (upstream, 2026-12-03: "Move to project…" and the missing-workspace recovery
 call `threads.moveWorkspace`, #47234; absent, `canMoveThreadWorkspaceAtom` is
-false and neither the menu item nor `MissingWorkspaceWarning`'s actions show) — so
+false and neither the menu item nor `MissingWorkspaceWarning`'s actions show) and
+`environmentName`, `wsAckWindow` and `alwaysOn` (upstream, 2026-12-07: rename an
+environment from Settings, #49799; count-windowed WebSocket Acks, #48440;
+machines that are often offline are not waited on, #49772; absent, the rename
+field does not show, Acks stay per-frame, and the environment is treated as
+unmeasured) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
@@ -1410,6 +1415,46 @@ provider-native child's deferred work cannot fetch its history. Its
 `unsupported-methods.mjs` derives a DROP for that method and a native-child
 expansion succeeds; remove the union member then.
 
+### Upstream's wire-compaction opt-ins go unanswered
+
+Upstream's `[NBR]` series (2026-12-07 merge) made the clients ask for smaller
+payloads, every one of them opt-in: `compactShell` on shell snapshots and
+subscriptions (`orchestrationV2ShellWire.ts`, #48467), `sparseResult` with
+`settingsDefaultsDigest` on `server.updateSettings` (#48486),
+`acceptCompactTurnItems` and `acceptDedupedBodies` on thread subscriptions
+(#48506, #48472), `afterSequence`/`sessionGeneration` incremental terminal
+attach (#48490), `scoped` PR refresh events (#48507), `?ackWindow=` batched Acks
+(#48440), wire-only text deltas (#48441), and HTTP zstd with ETag/304 (#48474).
+Moatless ignores each flag and answers with the full payload, which every
+decoder accepts — `expandThreadShell` fills only absent keys, and
+`ServerSettingsUpdateResult` decodes a full `ServerSettings` unchanged.
+
+- **Costs:** nothing breaks. A Moatless client pays the full wire size upstream
+  cut by 60–90%, most on a cold open of a long thread and on the live shell.
+- **Held open here by:** nothing but the decoders' fallback. The fork's shell
+  fields (`visibility`, `ownerName`, `childCount`, `scriptsEditable`) are `keep`
+  in `THREAD_SHELL_WIRE_POLICY` and `PROJECT_SHELL_WIRE_POLICY`, so a backend
+  that starts compacting must never omit them.
+- **Closes when:** `crates/t3code` honours a flag. Check with
+  `git grep -n 'compactShell\|sparseResult\|acceptCompactTurnItems\|ackWindow' /opt/moatless/workspace/moatless/crates/t3code/src`.
+- **Then here:** nothing to delete; strike the flag from this entry.
+
+### Read aloud's server voices are not served
+
+Upstream's read aloud (#35910, 2026-12-07 merge) speaks replies with
+`system` (the browser's own `speechSynthesis`), `local` models, or `xai`,
+`openrouter` and `elevenlabs` voices. Every provider but `system` goes through
+`/api/voice/synthesis/*` and `/api/voice/cloud/openrouter/*`
+(`packages/contracts/src/environmentHttp.ts`), which Moatless does not route.
+The default is `off`.
+
+- **Costs:** `system` works. Settings still offer the local and cloud voices,
+  and their requests reach routes Moatless does not serve, so they cannot play.
+- **Held open here by:** nothing — no `FEATURES` flag gates the choices.
+- **Closes when:** the backend routes `/api/voice/synthesis`. Check with
+  `git grep -n 'voice/synthesis' /opt/moatless/workspace/moatless/crates`.
+- **Then here:** nothing to delete; strike this entry.
+
 ### Runtime fixes upstream made to its own server
 
 Upstream server fixes the fork cannot use, because Moatless owns the surface
@@ -1417,6 +1462,23 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The d384a3040f range (2026-12-07 merge): thread moves, search, workflows.**
+  Moving a thread keeps the index, refuses uncommitted tracked edits, checks
+  only small blobs for LFS pointers, and retries cleanly (#50135, #50112,
+  #49963, #49970, #49982). Content and message search find non-ASCII capitals,
+  phrases past the line preview and glob stars (#50329, #50293, #50252,
+  #50292, #50321). A workflow run cancelled mid-start never runs, one cut off
+  before it starts resumes after a restart, and linked turns are collected past
+  fifty newer turns (#50075, #49972, #49962). Remote follow-ups queue as
+  pending (#50237), PR watch results reach a running goal (#50303), refreshing
+  PRs rereads the host (#50052), PR triggers no longer miss work behind a quiet
+  repository (#49973), idle session release spares running dev servers
+  (#50037), Claude recovers a missing conversation after idling (#50227),
+  follow-ups during automatic compaction steer into the turn (#50129), live
+  question answers with an unknown id are refused (#50333), steering dismisses
+  pending secret requests (#49724), and cancelled ACP turns stop their tools
+  (#49863). The opt-in wire compaction from the same range is _Upstream's
+  wire-compaction opt-ins go unanswered_.
 - **The b1f4a74ce7 range (2026-12-06 merge): settlement, stop, schedules, git.**
   An unsettle in the same turn cancels a pending self-settle (#49379), a settle
   action queued at restart or while terminals close still runs (#48910,
