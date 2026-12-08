@@ -163,7 +163,6 @@ Only for the bundled server. An empty database is a bad test. Seed your worktree
 
 ## Pull requests
 
-- Never make a PR unless the developer explicitly asks you to.
 - `origin` is not always GitHub. Check `git remote get-url origin` before your first forge command and use that forge's CLI.
 - Conventional commit titles, plain language: `fix(web): new threads no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof; `Tests kept: none` is normal when a fix does not clear the keep bar. End with the model and harness that did the work.
