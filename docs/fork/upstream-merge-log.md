@@ -28,6 +28,45 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-08 — upstream d6af543d8f
+
+- Upstream: `d6af543d8f` from base `d384a3040f` (`178` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `581` files from `git diff HEAD^1 HEAD` against `580` in the
+  upstream range; the extra one is `docs/fork/inventory.json`. Fork delta
+  `811` files.
+- Conflicts: 15. Translation catalogs (11): upstream's, regenerated with
+  `i18n:generate`; `i18n:check` passes, nothing untranslated.
+  `agentContextBudget.json`: upstream's values with `mcpToolListJsonBytes`
+  63351 (upstream + 108). `RightPanelTabs.tsx`: the fork's `gate`/`sandboxGate`
+  spreads plus upstream's `onPreload` (#48565). `RightPanelSurfaceContent.tsx`:
+  upstream's lazy PR/issue panels with the fork's `sandbox` case; upstream's
+  `getConfiguredPreviewUrls` import dropped (local-server discovery is deleted).
+  `ThreadPreviewMiniPlayer.tsx`: upstream dropped `useThreadPreviewState`; the
+  fork keeps only `previewRuntimeCapability`.
+- Lockfile: the auto-merged copy was broken (`no entry for vite-plus@1.8.0`),
+  so re-derived from upstream's. registry.npmjs.org returned 503 for a while;
+  an install against another registry writes `tarball:` URLs into every
+  resolution, so the committed lockfile is from a default-registry install.
+- `duplicate-adds`: the `sidebar-scoped-project-keys-guard` exception retired
+  (both copies are in the base now).
+- Sweep: 1 hit, `ThreadPreviewMiniPlayerHost.tsx` (a lazy-load wrapper). Not
+  fork-owned; no new workflows.
+- Union buckets: no ADD, no DROP. `rpc.ts` is unchanged upstream. Gaps:
+  [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server)
+  extended (including gzip trace upload), and
+  [`agy`](./gaps.md#the-sandboxs-own-agy-answers-the-antigravity-runtime-health-test)
+  added.
+- Verification: the full parallel pass ran (82 min tests). Duplicate adds,
+  tripwires, resolution check, unsupported methods, lockfile, fmt, lint,
+  typecheck, build green. `@t3tools/client-runtime`, `provider-opencode` and
+  `web` failed in the full run and passed in isolation. `@t3tools/shared`:
+  only `AgentScope.test.ts` ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  `t3`: only the known sandbox failures, `GitVcsDriver*`,
+  `CodexChatGptAuth`, `CodexManagedRuntime`, `ClaudeTextGeneration`,
+  `ProjectionStore`, `Orchestrator.control-reads`, `ServerBrowser` (same links
+  as 2026-12-07), and `AntigravityRuntimeHealth` ([`agy`](./gaps.md#the-sandboxs-own-agy-answers-the-antigravity-runtime-health-test)).
+
 ## 2026-12-07 — upstream d384a3040f
 
 - Upstream: `d384a3040f` from base `b1f4a74ce7` (`250` commits). Branch point:
