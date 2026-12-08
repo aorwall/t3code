@@ -1504,6 +1504,18 @@
       "mustSurvive": "Against Moatless, the thread details panel lists the task's published Artifacts below the Lineage (agents) section, read from GET /api/v1/tasks/<thread id>/artifacts through moatless/query.ts and refetched when the thread's latest run changes status. A row opens the latest version (/api/v1/artifacts/<id> on the primary origin) in the right panel's browser, and a modifier click opens a new tab. Beside it a Globe or Lock icon shows the list's `visibility` on every viewport, and its menu sets it with `artifacts.setVisibility` over the socket, then refetches the list; the menu is disabled without the orchestration operate scope, and Moatless refuses a viewer who cannot change the task with an EnvironmentAuthorizationError the menu shows. The section renders nothing on a server without the Moatless API or for a thread with no Artifacts. The ThreadDetailsPanel.tsx delta is one import and one element after ThreadRelationshipsPanel."
     },
     {
+      "id": "thread-pull-requests-by-repository",
+      "name": "Linked pull requests grouped by repository in thread details",
+      "paths": [
+        "apps/web/src/fork/ThreadRepositoryPullRequestRows.tsx",
+        "apps/web/src/fork/threadPullRequestGroups.ts",
+        "apps/web/src/fork/threadPullRequestGroups.test.ts",
+        "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+        "apps/web/src/components/chat/ThreadDetailsPrRows.tsx"
+      ],
+      "mustSurvive": "A thread whose `workspace.taskFolder` is not null (a Moatless Workspace placing several repositories) lists its linked pull requests in thread details under a heading per `host/owner/repo`, rather than as upstream's single list; collapsed, each repository shows its most recent pull request and the shared Show more reveals the rest. The ThreadDetailsPanel.tsx delta is one import and a `show.pullRequests && taskFolder !== null` arm above upstream's `ThreadDetailsThreadPrRows`; the ThreadDetailsPrRows.tsx delta is the `export` on `ThreadDetailsPrLinkRow`."
+    },
+    {
       "id": "preview-navigate-fork-method",
       "name": "preview.navigate kept for framed previews",
       "paths": [

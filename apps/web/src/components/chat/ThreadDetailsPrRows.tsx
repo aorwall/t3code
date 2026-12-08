@@ -36,7 +36,8 @@ import {
 
 import { ThreadDetailsPrRow } from "./ThreadDetailsPrRow";
 
-function ThreadDetailsPrLinkRow({
+// Fork: exported for `ThreadRepositoryPullRequestRows`, which groups these rows by repository.
+export function ThreadDetailsPrLinkRow({
   environmentId,
   projectId,
   link,
