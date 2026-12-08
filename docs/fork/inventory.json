@@ -573,7 +573,7 @@
       "id": "agent-instructions",
       "paths": ["AGENTS.md"],
       "verdict": "decide",
-      "note": "CLAUDE.md is a symlink to it. Keep the fork's slimmed shape and its This fork section. Upstream owns and edits this file: read its version for new facts — surfaces, commands, paths, sharp edges — and re-state those in the fork's voice rather than taking upstream's prose."
+      "note": "CLAUDE.md is a symlink to it. Keep the fork's slimmed shape and its This fork section. Upstream owns and edits this file: read its version for new facts — surfaces, commands, paths, sharp edges — and re-state those in the fork's voice rather than taking upstream's prose. The fork drops upstream's \"Never make a PR unless the developer explicitly asks\" rule: agents here open PRs as part of their task."
     },
     {
       "id": "fork-docs",
