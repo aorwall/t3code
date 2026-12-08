@@ -1462,6 +1462,23 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The d6af543d8f range (2026-12-08 merge): idle, moves, search, providers.**
+  Claude `CronCreate` and `/loop` jobs keep an idle thread's process alive
+  (#50903), and idle Pi threads stay open to refresh the prompt cache
+  (#50837). A thread move keeps unstaged edits to force-added files (#50859),
+  merged-worktree cleanup runs approved teardown for nested layouts (#50792),
+  and a hook-rejected first commit leaves nothing staged (#50993). A stalled VCS
+  status subscriber no longer retains every missed change (#50772). Whole-word
+  regex search finds words past 100 partial hits (#51005, #50549), and CP949
+  files decode in the preview and diff (#50555, #50673). Follow-ups in a
+  fresh-session schedule's thread continue the latest run (#50749), a
+  subagent's finished background command is no longer listed as running
+  (#50390), and linked-thread writes use the link's access (#50907). Steering
+  Pi mid-thought keeps the answer it finished (#51019), and Codex keeps `/goal`
+  after a failed check (#50937). Upstream also gzips browser trace uploads when
+  `server.observability.browserTraceUpload` says the server decompresses
+  (#50503); Moatless omits the field, so the client keeps the uncompressed
+  legacy policy.
 - **The d384a3040f range (2026-12-07 merge): thread moves, search, workflows.**
   Moving a thread keeps the index, refuses uncommitted tracked edits, checks
   only small blobs for LFS pointers, and retries cleanly (#50135, #50112,
@@ -3030,6 +3047,19 @@ expects `agentScopeCommand` to raise the child's `oom_score_adj` to
 - **Package:** `@t3tools/shared`
 - **Open while:** `test "$(cat /proc/self/oom_score_adj)" -le 300`
 - **Then here:** nothing to delete. The fix is the sandbox's starting score.
+
+### The sandbox's own `agy` answers the Antigravity runtime-health test
+
+`apps/server/src/provider/Drivers/AntigravityRuntimeHealth.test.ts`'s
+"reports error for an incompatible PATH agy" case expects its fake `agy` 1.5.0
+and gets the sandbox image's `/usr/local/bin/agy` 1.5.13, which reports a
+healthy runtime. It failed alone on the 2026-12-07 and 2026-12-08 merges; the
+file and its driver are byte-identical to upstream.
+
+- **Package:** `t3`
+- **Open while:** `! command -v agy >/dev/null`
+- **Then here:** nothing to delete. The fix is the sandbox image, or an
+  upstream test that does not reach a real `agy`.
 
 ### ProcessRunner's busy-server helper test times out in this sandbox
 
