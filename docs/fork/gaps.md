@@ -1418,25 +1418,32 @@ expansion succeeds; remove the union member then.
 ### Upstream's wire-compaction opt-ins go unanswered
 
 Upstream's `[NBR]` series (2026-12-07 merge) made the clients ask for smaller
-payloads, every one of them opt-in: `compactShell` on shell snapshots and
-subscriptions (`orchestrationV2ShellWire.ts`, #48467), `sparseResult` with
-`settingsDefaultsDigest` on `server.updateSettings` (#48486),
-`acceptCompactTurnItems` and `acceptDedupedBodies` on thread subscriptions
-(#48506, #48472), `afterSequence`/`sessionGeneration` incremental terminal
-attach (#48490), `scoped` PR refresh events (#48507), `?ackWindow=` batched Acks
-(#48440), wire-only text deltas (#48441), and HTTP zstd with ETag/304 (#48474).
-Moatless ignores each flag and answers with the full payload, which every
-decoder accepts — `expandThreadShell` fills only absent keys, and
-`ServerSettingsUpdateResult` decodes a full `ServerSettings` unchanged.
+payloads, every one of them opt-in. Moatless answers `compactShell` and
+`compactIds` on shell reads (moatless#1901), zstd with ETag/304 (moatless#1902),
+and `acceptCompactTurnItems`, `acceptDedupedBodies` and `acceptCompactIds` on
+thread reads. It ignores `acceptShellDeltas` (`thread.patched`, #48467),
+`sparseResult` with `settingsDefaultsDigest` on `server.updateSettings`
+(#48486), `compactItemBodies` (#48506), `acceptPrunedOffWindowMessages`
+(#48472), `afterSequence`/`sessionGeneration` incremental terminal attach
+(#48490), `scoped` PR refresh events (#48507) and `?ackWindow=` batched Acks
+(#48440), and answers each with the full payload, which every decoder accepts.
 
-- **Costs:** nothing breaks. A Moatless client pays the full wire size upstream
-  cut by 60–90%, most on a cold open of a long thread and on the live shell.
+Wire-only text deltas (`acceptTextDeltas`, #48441) have nothing to carry:
+Moatless stores an agent's text whole, so every item it projects is
+`streaming: false`, and `applyTextDelta` applies only to a streaming one. What
+costs bytes on an open thread is the whole projection re-sent on every move;
+Moatless records that as "An open V2 thread is sent its whole projection on
+every move" in its `docs/deferred-changes.md`.
+
+- **Costs:** nothing breaks. A Moatless client pays the full wire size for each
+  ignored flag.
 - **Held open here by:** nothing but the decoders' fallback. The fork's shell
   fields (`visibility`, `ownerName`, `childCount`, `scriptsEditable`) are `keep`
-  in `THREAD_SHELL_WIRE_POLICY` and `PROJECT_SHELL_WIRE_POLICY`, so a backend
-  that starts compacting must never omit them.
+  in `THREAD_SHELL_WIRE_POLICY` and `PROJECT_SHELL_WIRE_POLICY`; Moatless's
+  `projection/shell_wire.rs` mirrors both policies, so a rule changed here must
+  change there too.
 - **Closes when:** `crates/t3code` honours a flag. Check with
-  `git grep -n 'compactShell\|sparseResult\|acceptCompactTurnItems\|ackWindow' /opt/moatless/workspace/moatless/crates/t3code/src`.
+  `git grep -n 'acceptShellDeltas\|sparseResult\|compactItemBodies\|ackWindow' /opt/moatless/workspace/moatless/crates/t3code/src`.
 - **Then here:** nothing to delete; strike the flag from this entry.
 
 ### Read aloud's server voices are not served
