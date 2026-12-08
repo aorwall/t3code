@@ -2,6 +2,7 @@ import { errorDisplayMessage } from "./errors/translatable.ts";
 import {
   SecretReference,
   secretRequestPageUrl,
+  type OrchestrationV2SecretLifetime,
   type OrchestrationV2TurnItem,
   type SecretProviderId,
   type SecretRequestAnswerInput,
@@ -20,18 +21,19 @@ export type SecretRequestItem = Extract<
 >;
 
 /** A `file` request lets the agent's commands read the value, so its card must not promise more. */
-// Fork: a Moatless request names its `storage`, and the agent can read every place it saves to
-// unless it is a network secret, which the agent holds only as a placeholder.
+// Fork: a Moatless request names its `storage`. A `user` or `global` secret reaches the agent's
+// environment; a `task` secret stays with this task and the agent only runs commands with it.
 export const secretRequestPrivacyNote = (
   item: Pick<SecretRequestItem, "delivery" | "fields" | "storage">,
   resolve: M = mFallback,
+  saveToUserSecrets = false,
 ) =>
   item.storage !== undefined
-    ? `Kept out of chat, saved to ${item.storage.scope === "global" ? "the deployment's" : "your"} secrets as ${item.storage.key}, ${
-        item.storage.hosts !== undefined && item.storage.hosts.length > 0
-          ? `sent only in requests to ${item.storage.hosts.join(", ")}. This agent gets a placeholder, not the value`
-          : "which this agent can read"
-      }`
+    ? item.storage.scope === "task" && !saveToUserSecrets
+      ? "Kept out of chat, for this task only. The agent never gets it in its environment; it uses it through moat secret run"
+      : `Kept out of chat, saved to ${item.storage.scope === "global" ? "the deployment's" : "your"} secrets as ${item.storage.key}, which this agent can read${
+          item.storage.scope === "task" ? " from its next turn" : ""
+        }`
     : item.delivery !== "file"
       ? resolve(msg("Stored securely, never shown to the agent"))
       : item.fields === undefined
@@ -41,6 +43,42 @@ export const secretRequestPrivacyNote = (
         : resolve(
             msg("Kept out of chat, in private files this agent's commands can read for 24 hours"),
           );
+
+// Fork: how long a task secret lives; the deletion rules are the backend's.
+export type SecretRequestLifetime = OrchestrationV2SecretLifetime;
+
+/** Task requests only: a `user` or `global` request, or one without `storage`, has no choice. */
+export const isTaskSecretRequest = (item: Pick<SecretRequestItem, "storage">) =>
+  item.storage?.scope === "task";
+
+export const secretRequestDefaultLifetime = (
+  item: Pick<SecretRequestItem, "storage">,
+): SecretRequestLifetime => item.storage?.lifetime ?? "turn";
+
+export const secretRequestLifetimeOptions = (
+  resolve: M = mFallback,
+): ReadonlyArray<{
+  readonly value: SecretRequestLifetime;
+  readonly label: string;
+  readonly description: string;
+}> => [
+  {
+    value: "turn",
+    label: resolve(msg("This turn")),
+    description: resolve(msg("Deleted when the turn that first uses it ends")),
+  },
+  {
+    value: "once",
+    label: resolve(msg("Once")),
+    description: resolve(msg("Deleted on its first use")),
+  },
+  {
+    value: "task",
+    label: resolve(msg("This task")),
+    description: resolve(msg("Deleted when this task settles or closes")),
+  },
+];
+
 const SECRET_REQUEST_DEFAULT_PLACEHOLDER = msg("Paste the secret");
 
 export interface SecretRequestInput {
@@ -258,7 +296,13 @@ export const secretRequestValue = (values: Readonly<Record<string, string>>, key
 
 export type SecretRequestReply =
   /** Keyed by `SecretRequestInput.key`. */
-  | { readonly type: "save"; readonly values: Readonly<Record<string, string>> }
+  | {
+      readonly type: "save";
+      readonly values: Readonly<Record<string, string>>;
+      // Fork: task requests. `lifetime` is ignored when `saveToUserSecrets` is set.
+      readonly lifetime?: SecretRequestLifetime;
+      readonly saveToUserSecrets?: boolean;
+    }
   /** Single-value cards only: the server reads it through `source`. */
   | { readonly type: "reference"; readonly source: SecretRequestSource; readonly reference: string }
   | { readonly type: "decline" };
@@ -283,11 +327,18 @@ export function secretRequestAnswerInput(
   if (entries.some(([, value]) => value.length === 0)) return null;
   if (item.fields === undefined) {
     const secret = entries[0]?.[1] ?? "";
-    // Fork: sends back the hosts the privacy note showed.
-    const hosts = item.storage?.hosts;
-    return hosts !== undefined && hosts.length > 0
-      ? { ...base, answer: { type: "save", secret, hosts } }
-      : { ...base, answer: { type: "save", secret } };
+    // Fork: a task request answers with its lifetime, or saves to the answerer's own secrets.
+    if (!isTaskSecretRequest(item)) return { ...base, answer: { type: "save", secret } };
+    return answer.saveToUserSecrets === true
+      ? { ...base, answer: { type: "save", secret, saveToUserSecrets: true } }
+      : {
+          ...base,
+          answer: {
+            type: "save",
+            secret,
+            lifetime: answer.lifetime ?? secretRequestDefaultLifetime(item),
+          },
+        };
   }
 
   return { ...base, answer: { type: "save", values: Object.fromEntries(entries) } };

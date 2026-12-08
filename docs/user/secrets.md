@@ -25,3 +25,7 @@ When an agent calls `request_secret`, T3 Code displays a private card in the thr
 
 - Enter a value (or pick a 1Password reference if configured and permitted) and click **Save securely**, or **Decline**.
 - Values never appear in conversation history. For T3 tools, the secret is passed directly without exposing it to the agent; for shell commands, the card tells you that the value is written to a private temporary file readable by the agent's commands for ~24 hours.
+
+<!-- Fork: task secret requests on Moatless. -->
+
+- On Moatless, a request for a task secret also asks how long to keep it: **This turn** (the default), **Once**, or **This task**. The agent never gets the value in its environment; it runs commands with it. Tick **Save to my secrets** to keep it in your own secrets instead, which the agent gets from its next turn; the lifetime then does not apply.

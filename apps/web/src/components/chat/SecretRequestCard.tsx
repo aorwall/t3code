@@ -1,6 +1,11 @@
 import { pipe } from "effect/Function";
 import {
+  // Fork: task secret requests choose a lifetime, or save to the answerer's own secrets.
+  isTaskSecretRequest,
   secretRequestAnswerInput,
+  secretRequestDefaultLifetime,
+  secretRequestLifetimeOptions,
+  type SecretRequestLifetime,
   secretRequestDisplay,
   secretRequestFailureMessage,
   secretRequestInputs,
@@ -43,6 +48,9 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+// Fork: the task secret controls.
+import { Checkbox } from "../ui/checkbox";
+import { Radio, RadioGroup } from "../ui/radio-group";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SecretSourceSelect } from "../settings/SecretSourceInput";
@@ -115,11 +123,18 @@ function PendingSecretRequestForm(props: {
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Fork: a task request keeps the value for this task, or saves it to the answerer's secrets.
+  const [lifetime, setLifetime] = useState<SecretRequestLifetime>(
+    secretRequestDefaultLifetime(item),
+  );
+  const [saveToUserSecrets, setSaveToUserSecrets] = useState(false);
   // Enter and click can both submit before a render.
   const inFlight = useRef(false);
   const inputs = secretRequestInputs(item, messages);
   const inputId = (index: number) => `${formId}-${index}`;
   const describedBy = error !== null ? `${privacyId} ${errorId}` : privacyId;
+  // Fork: a reference answer has no lifetime, so the controls go with the typed value.
+  const taskChoices = isTaskSecretRequest(item) && !multiple && source === null;
   const canSave =
     source === null
       ? secretRequestAnswerInput(item, { type: "save", values }) !== null
@@ -156,7 +171,8 @@ function PendingSecretRequestForm(props: {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (source === null) {
-      void send({ type: "save", values });
+      // Fork: the task choices travel with a typed save.
+      void send({ type: "save", values, lifetime, saveToUserSecrets });
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
@@ -274,6 +290,16 @@ function PendingSecretRequestForm(props: {
           {saveButton}
         </div>
       )}
+      {/* Fork: lifetime and "Save to my secrets" of a task request. */}
+      {taskChoices ? (
+        <TaskSecretChoices
+          lifetime={lifetime}
+          saveToUserSecrets={saveToUserSecrets}
+          disabled={submitting}
+          onLifetimeChange={setLifetime}
+          onSaveToUserSecretsChange={setSaveToUserSecrets}
+        />
+      ) : null}
       {error !== null ? (
         <p id={errorId} role="alert" className="text-xs text-destructive">
           {error}
@@ -285,7 +311,8 @@ function PendingSecretRequestForm(props: {
           className="flex min-w-0 grow basis-52 items-center gap-1.5 text-xs text-muted-foreground"
         >
           <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden />
-          {secretRequestPrivacyNote(item, messages)}
+          {/* Fork: the note follows the "Save to my secrets" choice. */}
+          {secretRequestPrivacyNote(item, messages, taskChoices && saveToUserSecrets)}
         </p>
         <div className="ms-auto flex shrink-0 items-center gap-2">
           <Button
@@ -301,6 +328,64 @@ function PendingSecretRequestForm(props: {
         </div>
       </div>
     </form>
+  );
+}
+
+/** Fork-only: shown for `storage.scope: "task"`. The lifetime does not apply once saved to the user's secrets. */
+function TaskSecretChoices(props: {
+  readonly lifetime: SecretRequestLifetime;
+  readonly saveToUserSecrets: boolean;
+  readonly disabled: boolean;
+  readonly onLifetimeChange: (lifetime: SecretRequestLifetime) => void;
+  readonly onSaveToUserSecretsChange: (save: boolean) => void;
+}) {
+  const messages = useMessages();
+  const labelId = useId();
+  const lifetimeDisabled = props.disabled || props.saveToUserSecrets;
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <p id={labelId} className="text-xs font-medium text-muted-foreground">
+          <T>Keep it for</T>
+        </p>
+        <RadioGroup
+          aria-labelledby={labelId}
+          value={props.lifetime}
+          disabled={lifetimeDisabled}
+          onValueChange={(value) => props.onLifetimeChange(value as SecretRequestLifetime)}
+        >
+          {secretRequestLifetimeOptions(messages).map((option) => (
+            // Whole row is the target, at least 44px tall on a phone.
+            <label
+              key={option.value}
+              className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg px-1 py-2 has-disabled:cursor-not-allowed has-disabled:opacity-64 sm:min-h-0 sm:py-1"
+            >
+              <Radio value={option.value} className="mt-0.5" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm text-foreground">{option.label}</span>
+                <span className="text-xs text-muted-foreground">{option.description}</span>
+              </span>
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
+      <label className="flex min-h-11 cursor-pointer items-start gap-2.5 px-1 py-2 has-disabled:cursor-not-allowed has-disabled:opacity-64 sm:min-h-0 sm:py-1">
+        <Checkbox
+          className="mt-0.5"
+          checked={props.saveToUserSecrets}
+          disabled={props.disabled}
+          onCheckedChange={props.onSaveToUserSecretsChange}
+        />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-sm text-foreground">
+            <T>Save to my secrets</T>
+          </span>
+          <span className="text-xs text-muted-foreground">
+            <T>Keeps it in your own secrets instead. The agent gets it from its next turn.</T>
+          </span>
+        </span>
+      </label>
+    </div>
   );
 }
 
