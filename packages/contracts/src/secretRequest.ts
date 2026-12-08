@@ -1,6 +1,8 @@
 import * as Schema from "effect/Schema";
 
 import { ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
+// Fork: the `lifetime` choice of a task secret request.
+import { OrchestrationV2SecretLifetime } from "./orchestrationV2.ts";
 import { SecretReference } from "./secretReference.ts";
 
 /** The http(s) page a secret card may open, or null for anything else. */
@@ -22,9 +24,10 @@ export const SecretRequestAnswerInput = Schema.Struct({
     Schema.Struct({
       type: Schema.Literal("save"),
       secret: TrimmedNonEmptyString,
-      // Fork: the `storage.hosts` the card showed. Moatless binds only these, and refuses
-      // a save without them when the request named hosts.
-      hosts: Schema.optionalKey(Schema.Array(TrimmedNonEmptyString)),
+      // Fork: a `task` request. `saveToUserSecrets` keeps the value in the answerer's own
+      // secrets instead; `lifetime` then does not apply and is not sent.
+      saveToUserSecrets: Schema.optionalKey(Schema.Boolean),
+      lifetime: Schema.optionalKey(OrchestrationV2SecretLifetime),
     }),
     /** A request with `fields`: one value per field name. */
     Schema.Struct({

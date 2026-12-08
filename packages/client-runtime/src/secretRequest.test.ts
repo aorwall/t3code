@@ -49,24 +49,31 @@ describe("secretRequestAnswerInput", () => {
     );
   });
 
-  // Fork: a Moatless network secret binds only the hosts its card showed.
-  it("sends back the hosts a Moatless request showed", () => {
-    const storage = { key: "LINEAR_API_KEY", scope: "user", kind: "env" } as const;
-    expect(
-      secretRequestAnswerInput(
-        { ...single, storage: { ...storage, hosts: ["api.linear.app"] } } as never,
-        {
-          type: "save",
-          values: { "": "k" },
-        },
-      ),
-    ).toEqual({ ...ids, answer: { type: "save", secret: "k", hosts: ["api.linear.app"] } });
-    expect(
-      secretRequestAnswerInput({ ...single, storage: { ...storage, hosts: [] } } as never, {
-        type: "save",
-        values: { "": "k" },
-      }),
-    ).toEqual({ ...ids, answer: { type: "save", secret: "k" } });
+  // Fork: a Moatless task request answers with a lifetime or saves to the user's secrets.
+  it("answers a task request with its lifetime, or saves to the user's secrets", () => {
+    const task = { ...single, storage: { key: "K", scope: "task", kind: "env" } } as const;
+    const values = { "": "k" };
+    const save = (item: object, extra: object = {}) =>
+      secretRequestAnswerInput(item as never, { type: "save", values, ...extra });
+    expect(save(task)).toEqual({ ...ids, answer: { type: "save", secret: "k", lifetime: "turn" } });
+    expect(save({ ...task, storage: { ...task.storage, lifetime: "task" } }, {})).toEqual({
+      ...ids,
+      answer: { type: "save", secret: "k", lifetime: "task" },
+    });
+    expect(save(task, { lifetime: "once" })).toEqual({
+      ...ids,
+      answer: { type: "save", secret: "k", lifetime: "once" },
+    });
+    expect(save(task, { lifetime: "once", saveToUserSecrets: true })).toEqual({
+      ...ids,
+      answer: { type: "save", secret: "k", saveToUserSecrets: true },
+    });
+    // No lifetime or checkbox for the other scopes, nor without `storage`.
+    const user = { ...single, storage: { key: "K", scope: "user", kind: "env" } };
+    expect(save(user, { lifetime: "once", saveToUserSecrets: true })).toEqual({
+      ...ids,
+      answer: { type: "save", secret: "k" },
+    });
   });
 
   it("answers a fields request only once every field has a value, keyed by name", () => {
@@ -105,12 +112,11 @@ describe("secretRequestPrivacyNote", () => {
     expect(
       secretRequestPrivacyNote({ storage: { key: "STRIPE_KEY", scope: "global", kind: "env" } }),
     ).toContain("the deployment's secrets");
-    expect(
-      secretRequestPrivacyNote({
-        storage: { key: "LINEAR_API_KEY", scope: "user", kind: "env", hosts: ["api.linear.app"] },
-      }),
-    ).toBe(
-      "Kept out of chat, saved to your secrets as LINEAR_API_KEY, sent only in requests to api.linear.app. This agent gets a placeholder, not the value",
+    const task = { storage: { key: "K", scope: "task", kind: "env" } } as const;
+    expect(secretRequestPrivacyNote(task)).toContain("moat secret run");
+    expect(secretRequestPrivacyNote(task)).not.toContain("can read");
+    expect(secretRequestPrivacyNote(task, undefined, true)).toBe(
+      "Kept out of chat, saved to your secrets as K, which this agent can read from its next turn",
     );
   });
 });

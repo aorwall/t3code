@@ -2001,15 +2001,18 @@ export const OrchestrationV2SecretRequestField = Schema.Struct({
 });
 export type OrchestrationV2SecretRequestField = typeof OrchestrationV2SecretRequestField.Type;
 
-// Fork: where Moatless saves the answer. An `env` or `runtime_file` secret is
-// readable by the agent, so the card's privacy note reads this, not `delivery`.
-// With `hosts` it is a network secret: the agent holds a placeholder that the
-// zone gateway swaps for the value only in a request header to those hosts.
+// Fork: where Moatless keeps the answer. A `user` or `global` secret reaches the
+// agent's environment, so the card's privacy note reads this, not `delivery`. A `task`
+// secret stays with this task and the agent uses it through `moat secret run`; its
+// `lifetime` is the card's default choice.
+export const OrchestrationV2SecretLifetime = Schema.Literals(["once", "turn", "task"]);
+export type OrchestrationV2SecretLifetime = typeof OrchestrationV2SecretLifetime.Type;
+
 export const OrchestrationV2SecretRequestStorage = Schema.Struct({
   key: TrimmedNonEmptyString,
-  scope: Schema.Literals(["user", "global"]),
+  scope: Schema.Literals(["user", "global", "task"]),
   kind: Schema.Literals(["env", "runtime_file"]),
-  hosts: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
+  lifetime: Schema.optional(OrchestrationV2SecretLifetime),
 });
 export type OrchestrationV2SecretRequestStorage = typeof OrchestrationV2SecretRequestStorage.Type;
 
