@@ -28,6 +28,48 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-09 — upstream 5c30b614e7
+
+- Upstream: `5c30b614e7` from base `d6af543d8f` (`294` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `785` files from `git diff HEAD^1 HEAD` against `783` in the
+  upstream range; the two extra are `apps/web/src/fork/features.ts` and
+  `docs/fork/inventory.json`. Fork delta `824` files.
+- Conflicts: 15. Translation catalogs (11): upstream's, regenerated with
+  `i18n:generate`, the fork's ten keys given back their `main` translations;
+  `apps/mobile`'s catalogs were stale on `main` (#340's six secret-lifetime
+  strings), regenerated and filled from web's. `i18n:check` passes.
+  `agentContextBudget.json`: upstream's values with `mcpToolListJsonBytes`
+  64097 (upstream + 108; the test passes). `LabsSettingsPanel.tsx`: upstream's
+  `ThreadGroupsRow` (server setting `threadGroupsEnabled`) inside the
+  `FEATURES.serverBehaviorSettings` fragment with `thread-groups` mapped in
+  `features.ts`; `ThreadPopoutWindowsRow` (Electron-only client setting) left
+  outside. `SidebarThreadRow.tsx`: upstream's model-name cluster after the
+  fork's `forkFamilyItems`. `threadShell.test.ts`: both import sets.
+- Auto-merged: `orchestrationV2ShellWire.ts` was unlisted; both sides' `keep`
+  entries survived, now `shell-wire-policy-fork-fields`. `duplicate-adds`
+  flagged `!isPinned &&` in `threadList.ts`, two different conditions, now the
+  `thread-list-pinned-conjuncts` exception; `thread-shell-test-archived-at`
+  retired (stale).
+- Sweep: 5 hits — `ThreadPopoutHost.tsx` (Electron pop-out windows) and four
+  `infra/relay` test files. All false positives. No new workflows.
+- Union buckets: no ADD, no DROP. Gaps:
+  [capabilities](./gaps.md#capabilities-are-reported-but-not-the-ones-the-newer-surfaces-need)
+  (`threadGroups`, `sessionKeyPairing`, `runScopedThreadWait`) and
+  [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server)
+  extended.
+- Verification: the full parallel pass ran (110 min tests). Duplicate adds,
+  tripwires, resolution check, unsupported methods, lockfile, fmt, lint,
+  typecheck, build green. `@t3tools/desktop` failed in the full run and passed
+  in isolation; `@t3tools/web` failed only `KeybindingsSettings.browser.test.tsx`,
+  which passed as a single file. `@t3tools/shared`: only `AgentScope.test.ts`
+  ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  `t3`: the known sandbox failures (`GitVcsDriver*`, `CodexChatGptAuth`,
+  `CodexManagedRuntime`, `ClaudeTextGeneration`, `ProjectionStore`,
+  `Orchestrator.control-reads`, `ServerBrowser`, `AntigravityRuntimeHealth`);
+  `AcpAdapterV2.test.ts` passed alone; `PeerLinks.test.ts` fails two
+  name-lookup tests alone ([DNS](./gaps.md#the-sandboxs-dns-resolves-every-name-so-the-peer-name-lookup-tests-fail)).
+
 ## 2026-12-08 — upstream d6af543d8f
 
 - Upstream: `d6af543d8f` from base `d384a3040f` (`178` commits). Branch point:

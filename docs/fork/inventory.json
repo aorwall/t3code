@@ -487,11 +487,11 @@
   ],
   "duplicateAddExceptions": [
     {
-      "id": "thread-shell-test-archived-at",
-      "path": "packages/client-runtime/src/state/threadShell.test.ts",
-      "line": "archivedAt: null,",
-      "reason": "Two thread fixtures: upstream's and the fork's `listed` helper in the `isListed` describe the fork re-added after upstream deleted `resolveListedAncestorThreadRef`'s tests (#49319). Both are wanted.",
-      "retiredWhen": "The fork's `isListed` describe leaves this file or stops building its own thread fixture."
+      "id": "thread-list-pinned-conjuncts",
+      "path": "packages/client-runtime/src/state/threadList.ts",
+      "line": "!isPinned &&",
+      "reason": "Two different conditions in `partitionThreadList`: the fork's pin-outranks-settlement conjunct on `isSettled`, and upstream's `working` expression, which upstream split across lines when it added `!thread.group` (2026-12). Neither is a copy of the other.",
+      "retiredWhen": "Settlement moves to Moatless and the fork's `!isPinned` conjunct on `isSettled` is deleted."
     }
   ],
   "pathPolicy": [
@@ -500,6 +500,12 @@
       "paths": ["apps/web/src/i18n/translations/*.json"],
       "verdict": "converged",
       "note": "Generated catalogs keyed by message hash. Take upstream, then keep exactly the keys the fork's source still uses: `pnpm i18n:check` is authoritative and must report the catalogs match the source. Never hand-merge a key; regenerate with apps/web's `i18n:generate` when the check fails."
+    },
+    {
+      "id": "shell-wire-policy-fork-fields",
+      "paths": ["packages/contracts/src/orchestrationV2ShellWire.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep the fork's `keep` entries for the shell fields Moatless sends: `visibility`, `ownerName` and `childCount` in `THREAD_SHELL_WIRE_POLICY`, `scriptsEditable` in `PROJECT_SHELL_WIRE_POLICY`. The `satisfies ShellWirePolicy` clause makes a dropped entry a type error, so typecheck catches a lost line; this entry is what tells the merge it is a fork delta rather than upstream's."
     },
     {
       "id": "primary-auth",

@@ -250,6 +250,7 @@ export const FEATURE_BY_SETTINGS_SEARCH_ID: Readonly<Record<string, FeatureName>
   "prompt-suggestions-beta": "serverBehaviorSettings",
   "mcp-gateway-beta": "serverBehaviorSettings",
   "worktree-fast-checkout": "serverBehaviorSettings",
+  "thread-groups": "serverBehaviorSettings",
   "workflows-beta": "serverBehaviorSettings",
   "workflow-skipped-runs": "serverBehaviorSettings",
   diagnostics: "diagnostics",

@@ -98,7 +98,12 @@ false and neither the menu item nor `MissingWorkspaceWarning`'s actions show) an
 environment from Settings, #49799; count-windowed WebSocket Acks, #48440;
 machines that are often offline are not waited on, #49772; absent, the rename
 field does not show, Acks stay per-frame, and the environment is treated as
-unmeasured) — so
+unmeasured) and `threadGroups`, `sessionKeyPairing` and `runScopedThreadWait`
+(upstream, 2026-12-09: experimental thread groups across projects and machines,
+#51000, which also needs the server setting `threadGroupsEnabled`; pairing codes
+bound to a DPoP session key over T3 Connect, #51174; `t3_thread_wait` naming the
+waited run's own answer, #50798; absent, no group UI shows, pairing falls back
+to a bearer, and waits keep the older result rule) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
@@ -1469,6 +1474,22 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The 5c30b614e7 range (2026-12-09 merge): runs, cleanup, attachments.**
+  External MCP clients can force-stop a stuck run (#50935), a background wait
+  that needs the user shows Input rather than Working (#51045), and workflow
+  `runs()` pages past 500 (#51185); a workflow without a payload no longer
+  unregisters every workflow (#51573). Deleting a long thread no longer reads
+  its whole history (#51612), and provider event-log flushes no longer block
+  protocol reads (#51606). Worktree cleanup removes branches landed by rebase or
+  cherry-pick (#51445) and detached review worktrees once their PR merges
+  (#51541); deleting a thread keeps a worktree another thread uses (#50790); a
+  stalled thread move no longer holds up other moves (#50652). Remote
+  follow-ups report the answer of their own turn (#50787, #50798, #50973), and a
+  removed queued follow-up reports cancelled (#50791). Rolling back a Claude
+  thread forgets auto-memory notes from removed turns (#51298), every provider
+  gets T3's browser guidance (#31540), and an ACP agent names the HTTP MCP
+  servers it skipped (#47724). Scheduled tasks for a thread that moved machine
+  turn off instead of failing forever (#50959).
 - **The d6af543d8f range (2026-12-08 merge): idle, moves, search, providers.**
   Claude `CronCreate` and `/loop` jobs keep an idle thread's process alive
   (#50903), and idle Pi threads stay open to refresh the prompt cache
@@ -3067,6 +3088,20 @@ file and its driver are byte-identical to upstream.
 - **Open while:** `! command -v agy >/dev/null`
 - **Then here:** nothing to delete. The fix is the sandbox image, or an
   upstream test that does not reach a real `agy`.
+
+### The sandbox's DNS resolves every name, so the peer name-lookup tests fail
+
+`apps/server/src/peer/PeerLinks.test.ts`'s "reaches a peer saved under a host
+name while other peers' names do not resolve" and "reaches a peer by host name
+while unseen slow names are held and more names queue" (upstream #51284) need
+an unknown host to fail to resolve. Here every name, `.invalid` included,
+resolves to the egress gateway, so both time out. Both failed alone on the
+2026-12-09 merge; the fork has no delta under `apps/server/src/peer`.
+
+- **Package:** `t3`
+- **Open while:** `! getent hosts nonexistent-host.invalid >/dev/null`
+- **Then here:** nothing to delete. The fix is the sandbox's resolver, or an
+  upstream test that stubs name resolution.
 
 ### ProcessRunner's busy-server helper test times out in this sandbox
 
