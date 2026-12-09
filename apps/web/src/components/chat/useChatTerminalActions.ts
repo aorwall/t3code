@@ -319,7 +319,10 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
       inline?: boolean;
     },
   ) => {
-    if (!hasTerminalWriteAccess() || !activeThreadId || !activeProject || !activeThread) return;
+    // Fork: a hosted environment runs a declared script itself, so that takes no terminal access;
+    // typing a command (`inline`) still does.
+    const canRunScript = hasTerminalWriteAccess() || (supportsWorkspaceScripts && !options?.inline);
+    if (!canRunScript || !activeThreadId || !activeProject || !activeThread) return;
     // Fork: a draft has no host thread for the script to run in. Create it
     // under the draft's own id and ask for the environment, because a thread
     // created with no first message gets one only when a turn is sent, and no

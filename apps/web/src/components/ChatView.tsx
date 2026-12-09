@@ -3369,7 +3369,9 @@ export default function ChatView(props: ChatViewProps) {
     },
     fallback: (command) => {
       const scriptId = projectScriptIdFromCommand(command);
-      if (!scriptId || !activeProject || !canOperateTerminal) return undefined;
+      // Fork: a hosted environment runs a declared script without terminal access; see `runProjectScript`.
+      if (!scriptId || !activeProject || !(canOperateTerminal || supportsWorkspaceScripts))
+        return undefined;
       // Fork: a keybinding reaches the thread's own scripts too.
       const script = activeThreadScripts.scripts.find((entry) => entry.id === scriptId);
       return script ? () => void runProjectScriptStable(script) : undefined;
@@ -4199,7 +4201,8 @@ export default function ChatView(props: ChatViewProps) {
                     ? { onAskAssistantTextInSideChat: askInSideChatStable }
                     : {})}
                   onReplyToResponse={replyToResponseStable}
-                  {...(activeProject && !runsOutsideHostCheckout
+                  // Fork: `canOperateTerminal` — running a typed command is driving a shell.
+                  {...(activeProject && !runsOutsideHostCheckout && canOperateTerminal
                     ? { onRunShellCommand: parentPanel?.runShellCommand ?? runShellCommandStable }
                     : {})}
                   // Fork: keep the working row up while the run's sandbox starts.

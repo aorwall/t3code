@@ -222,19 +222,19 @@ own scope through `sessionGrantsScope`. Moatless's `session_state`
 (`crates/t3code/src/rpc/config.rs`) still sends only `scopes` from its coarse
 `GRANTED_SCOPES`, with no `permissions` record. `sessionGrantsScope` then falls
 back to `legacyParents` (#10298), and that fallback implies every new scope, so
-nothing is gated off today. The cost is that Moatless cannot grant less: a
-read-only terminal session, a viewer who may not write source control, or a
-session that may not touch the filesystem cannot be expressed, and
-`terminal.observe` is never reached.
+nothing is gated off today. The exception is the terminal: Moatless lists
+`terminal:read` itself and never `terminal:operate`, so every viewer follows
+Script output read-only through `terminal.observe`. The cost is that Moatless
+cannot grant less elsewhere: a viewer who may not write source control, or a
+session that may not touch the filesystem, cannot be expressed.
 
 What holds it open: nothing on this side; the client reads whatever the
 session sends.
 
 - **Closed by:** the backend sending a `permissions` record with explicit
   granular scopes; probe the `session_state` handler for `permissions`.
-- **Then here:** drop `terminal.observe` from the unsupported methods if the
-  backend serves it by then, and re-run the web permission tests, which
-  assume the granular scopes are present.
+- **Then here:** re-run the web permission tests, which assume the granular
+  scopes are present.
 
 ### Outside agents cannot sign in to an MCP server here
 
@@ -689,11 +689,6 @@ what a person loses, which is the part the derivation cannot tell you:
   `preview.reportProfiles` (#16956): `BrowserProfileReporter` tells each
   environment which browser profiles the client holds, and sends it only to an
   environment reporting `serverBrowser`, so it is never sent here either.
-- **Passive terminal observation** — `terminal.observe` (#9791). The client
-  sends it only with `terminal:read` and without `terminal:operate`; Moatless
-  grants operate to every session, so it attaches instead. It becomes owed
-  when the backend grants a read-only terminal session — see _Moatless grants
-  the new permission scopes only through their legacy parents_.
 - **The device hub** — `device.configure`, `device.list`, `device.testHost`,
   `device.open`, `device.close`, `device.shutdown`, `device.detail`,
   `device.action` and the `subscribeDeviceState` push stream, all new upstream in
@@ -974,24 +969,18 @@ repository and fails on first contact with a deployment.
 - **Then here:** nothing to delete. Strike the entry once that check has been
   run against a deployment.
 
-### Moatless does not hold a terminal paste or resume a split escape sequence
+### Moatless does not resume a split escape sequence
 
-The 2026-11-26 merge gave `TerminalWriteInput` `bracketedPaste`/`plainWrite`
-phases, so a paste split into chunks is held against other writers, and gave
-attach input `supportsSnapshotSequenceState`, answered with
-`historySequenceState` and `pendingControlSequence` on the snapshot. Moatless
-reports `supportsConditionalWrites` and honours `expectedPid`, but writes each
-paste chunk as it arrives (an empty `abort` is answered without a write) and
-sends no sequence state, so a multi-chunk paste can interleave with another
-viewer's input and an escape sequence split across a rejoin replays as
-upstream's older servers did. Moatless records this in its
+The 2026-11-26 merge gave observe input `supportsSnapshotSequenceState`,
+answered with `historySequenceState` and `pendingControlSequence` on the
+snapshot. Moatless sends no sequence state, so an escape sequence split across
+a rejoin replays as upstream's older servers did. Moatless records this in its
 `docs/deferred-changes.md`.
 
 - **Closes when:** `git grep -n historySequenceState crates/t3code/src` in the
-  Moatless repository shows the snapshot reporting it, and the sandbox's
-  `TerminalManager::write` holds a paste's chunks together.
-- **Then here:** nothing to delete; the client sends the phases and reads the
-  sequence state already. Strike the entry.
+  Moatless repository shows the snapshot reporting it.
+- **Then here:** nothing to delete; the client reads the sequence state
+  already. Strike the entry.
 
 ### A script runs on the backend, and only the backend can edit one
 
