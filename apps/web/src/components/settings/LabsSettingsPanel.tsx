@@ -43,11 +43,12 @@ export function LabsSettingsPanel() {
       <SettingsSection id="beta" title={gt`Beta`}>
         <BoringSidebarRow />
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
+        {/* Fork: Moatless saves `threadGroupsEnabled`, so this row is outside the gate below. */}
+        <ThreadGroupsRow />
         {/* Fork: these rows are server settings Moatless refuses to save; see
             FEATURES.serverBehaviorSettings. */}
         {FEATURES.serverBehaviorSettings ? (
           <>
-            <ThreadGroupsRow />
             {/* Clerk is only mounted when this build has T3 Connect. */}
             {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
             <LinkedEnvironmentsRow />

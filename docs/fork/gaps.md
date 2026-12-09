@@ -98,12 +98,10 @@ false and neither the menu item nor `MissingWorkspaceWarning`'s actions show) an
 environment from Settings, #49799; count-windowed WebSocket Acks, #48440;
 machines that are often offline are not waited on, #49772; absent, the rename
 field does not show, Acks stay per-frame, and the environment is treated as
-unmeasured) and `threadGroups`, `sessionKeyPairing` and `runScopedThreadWait`
-(upstream, 2026-12-09: experimental thread groups across projects and machines,
-#51000, which also needs the server setting `threadGroupsEnabled`; pairing codes
-bound to a DPoP session key over T3 Connect, #51174; `t3_thread_wait` naming the
-waited run's own answer, #50798; absent, no group UI shows, pairing falls back
-to a bearer, and waits keep the older result rule) — so
+unmeasured) and `sessionKeyPairing` and `runScopedThreadWait`
+(upstream, 2026-12-09: pairing codes bound to a DPoP session key over T3
+Connect, #51174; `t3_thread_wait` naming the waited run's own answer, #50798;
+absent, pairing falls back to a bearer, and waits keep the older result rule) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
