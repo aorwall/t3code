@@ -75,10 +75,15 @@ const SURFACES = {
    */
   projectGrouping: true,
   /**
-   * The composer's Access picker and the General page's Permissions row. Every Moatless task
-   * runs in a throwaway sandbox, so a thread is always `full-access`: no tier to pick.
+   * The composer's Access picker. It offers the modes the provider lists in
+   * `supportedRuntimeModes`, so an agent that cannot ask for approval shows Full access alone.
    */
   accessMode: true,
+  /**
+   * The General page's Permissions row under New threads. The backend refuses a
+   * `server.updateSettings` patch naming `defaultRuntimeMode`, so every change would fail to save.
+   */
+  defaultAccessModeSetting: true,
   /**
    * The composer's Workspace picker and the branch selector behind it. Moatless has no worktree
    * (`worktreePath` is never set), so "New worktree" and "Previous worktree" name places the
@@ -227,7 +232,7 @@ export function settingsPathEnabled(pathname: string): boolean {
 export const FEATURE_BY_SETTINGS_SEARCH_ID: Readonly<Record<string, FeatureName>> = {
   "project-defaults": "defaultModelSetting",
   "default-model": "defaultModelSetting",
-  "default-permissions": "accessMode",
+  "default-permissions": "defaultAccessModeSetting",
   "new-threads": "worktreeSelection",
   "worktree-submodules": "worktreeSelection",
   "start-from-origin": "worktreeSelection",

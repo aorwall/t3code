@@ -358,7 +358,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
   if (
     hideModelRow &&
     hideWorktreeRows &&
-    (category === "project" || (category === "general" && !FEATURES.accessMode))
+    (category === "project" || (category === "general" && !FEATURES.defaultAccessModeSetting))
   ) {
     return null;
   }
@@ -380,8 +380,8 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
           {/* Fork: see hideModelRow. */}
           {hideModelRow ? null : modelRow}
           {hideModelRow ? null : fallbackRow}
-          {/* Fork: every Moatless task runs with full access; see FEATURES.accessMode. */}
-          {FEATURES.accessMode ? (
+          {/* Fork: see FEATURES.defaultAccessModeSetting. */}
+          {FEATURES.defaultAccessModeSetting ? (
             <SettingsRow
               serverScoped
               settingKeys={["defaultRuntimeMode"]}
