@@ -32,3 +32,12 @@ export function useMoatlessSession(): MoatlessSession {
     error,
   };
 }
+
+/**
+ * The viewer's display name, spelt as Moatless spells a thread's `ownerName` (name, else login);
+ * null until the session answers and on a server without the Moatless API.
+ */
+export function useMoatlessViewerName(): string | null {
+  const user = useMoatlessQuery(sessionQuery).data?.user;
+  return user ? user.name?.trim() || user.login : null;
+}

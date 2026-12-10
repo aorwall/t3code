@@ -102,6 +102,9 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+// Fork: a Moatless row names the owner where upstream names the environment.
+import { moatlessApiAvailable } from "~/fork/features";
+import { useMoatlessViewerName } from "~/moatless/session";
 import {
   hasUnseenCompletion,
   resolveThreadListRowStatus,
@@ -858,6 +861,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const threadKey = scopedThreadKey(threadRef);
+  // Fork: names the viewer's own threads where upstream names the environment; see `ownerName`.
+  const viewerName = useMoatlessViewerName();
   const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const canTriageThread = !useEnvironmentScopeDenied(
     thread.environmentId,
@@ -1527,9 +1532,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       providerEntryByInstanceId={props.providerEntryByInstanceId}
     />
   );
-  // Fork: the owner, built here for the compiler cache like the items above. Moatless sends
-  // `ownerName` only for someone else's thread, and the row shows it in the environment's place.
-  const ownerName = thread.source.ownerName ?? null;
+  // Fork: the owner, built here for the compiler cache like the items above, shown in the
+  // environment's place. Moatless sends `ownerName` only for someone else's thread, so the
+  // viewer's own falls back to the viewer's name, except under a group, which names others only.
+  const ownerName = thread.source.ownerName ?? (variant === "outline" ? null : viewerName);
   const ownerIcon = <UserIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />;
   const compactOwner =
     ownerName === null ? null : (
@@ -1651,8 +1657,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           </span>
         ) : null;
       case "environment":
-        // Fork: the owner replaces the environment; see `ownerName`.
-        if (ownerName !== null) {
+        // Fork: the owner replaces the environment, which Moatless never shows; see `ownerName`.
+        if (moatlessApiAvailable()) {
+          if (ownerName === null) return null;
           return token.form === "compact" ? (
             compactOwner
           ) : (
