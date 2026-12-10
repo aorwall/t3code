@@ -1503,6 +1503,17 @@
       "mustSurvive": "Against Moatless, the thread details panel lists the task's published Artifacts below the Lineage (agents) section, read from GET /api/v1/tasks/<thread id>/artifacts through moatless/query.ts and refetched when the thread's latest run changes status. A row opens the latest version (/api/v1/artifacts/<id> on the primary origin) in the right panel's browser, and a modifier click opens a new tab. Beside it a Globe or Lock icon shows the list's `visibility` on every viewport, and its menu sets it with `artifacts.setVisibility` over the socket, then refetches the list; the menu is disabled without the orchestration operate scope, and Moatless refuses a viewer who cannot change the task with an EnvironmentAuthorizationError the menu shows. The section renders nothing on a server without the Moatless API or for a thread with no Artifacts. The ThreadDetailsPanel.tsx delta is one import and one element after ThreadRelationshipsPanel."
     },
     {
+      "id": "thread-group-rows-show-project",
+      "name": "Grouped sidebar rows show the project where upstream shows the environment",
+      "paths": [
+        "apps/web/src/fork/moatlessGroupDifferences.ts",
+        "apps/web/src/fork/moatlessGroupDifferences.test.ts",
+        "apps/web/src/components/sidebar/SidebarThreadGroup.tsx",
+        "apps/web/src/components/sidebar/SidebarThreadRow.tsx"
+      ],
+      "mustSurvive": "Against Moatless, a row under a thread group shows its project name where upstream shows its environment, before the model, and takes a second line when two of project, model and pull request differ in the group; a T3 server keeps upstream's layout. The SidebarThreadGroup.tsx delta is one import and `moatlessGroupDifferences(...)` around upstream's `groupDifferences` call; the SidebarThreadRow.tsx delta is the `variant === \"outline\"` exception for `projectName` in `withoutFolderItems`."
+    },
+    {
       "id": "thread-pull-requests-by-repository",
       "name": "Linked pull requests grouped by repository in thread details",
       "paths": [
