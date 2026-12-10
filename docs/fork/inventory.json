@@ -1504,14 +1504,14 @@
     },
     {
       "id": "thread-group-rows-show-project",
-      "name": "Grouped sidebar rows show the project where upstream shows the environment",
+      "name": "Grouped sidebar rows always show the project and model",
       "paths": [
         "apps/web/src/fork/moatlessGroupDifferences.ts",
         "apps/web/src/fork/moatlessGroupDifferences.test.ts",
         "apps/web/src/components/sidebar/SidebarThreadGroup.tsx",
         "apps/web/src/components/sidebar/SidebarThreadRow.tsx"
       ],
-      "mustSurvive": "Against Moatless, a row under a thread group shows its project name where upstream shows its environment, before the model, and takes a second line when two of project, model and pull request differ in the group; a T3 server keeps upstream's layout. The SidebarThreadGroup.tsx delta is one import and `moatlessGroupDifferences(...)` around upstream's `groupDifferences` call; the SidebarThreadRow.tsx delta is the `variant === \"outline\"` exception for `projectName` in `withoutFolderItems`."
+      "mustSurvive": "Against Moatless, a row under a thread group always shows its project name where upstream shows its environment, then its model, on a second line, whether or not they differ in the group, and a row whose model is Moatless's placeholder `unknown` shows the provider icon without a model name; a T3 server keeps upstream's layout. The SidebarThreadGroup.tsx delta is one import and `moatlessGroupDifferences(...)` around upstream's `groupDifferences` call; the SidebarThreadRow.tsx delta is the `variant === \"outline\"` exception for `projectName` in `withoutFolderItems` and the `unknown` check on the `agents` token's model name."
     },
     {
       "id": "thread-pull-requests-by-repository",
