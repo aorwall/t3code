@@ -905,6 +905,15 @@ what a person loses, which is the part the derivation cannot tell you:
   absent `threadWorkspaceMoves` capability, so no gate was added. Closes when
   Moatless can rebind a task to another project and reports the capability;
   delete the union entry then.
+- **The interactive terminal** — Moatless #1977 (2026-12-09) removed the
+  `terminal.open`, `attach`, `write`, `resize`, `clear` and `close` handlers.
+  It keeps them in its `DECLARED` table under `terminal:operate`, which it
+  never grants, and serves `terminal.observe` instead. A person follows a
+  Script's output read-only and cannot type into a sandbox shell; see the
+  permission-scopes entry above for how the client learns that. The 2026-12-10
+  merge gave the six methods union entries and dropped `terminal.observe`'s.
+  Closes when Moatless dispatches an interactive terminal again; delete the six
+  union entries then.
 
 - **Check:** run `unsupported-methods.mjs` rather than reading this list. Where
   the two sides come from is _Deriving the unsupported set_ in the inventory.
@@ -1255,6 +1264,14 @@ too.
   (no `FEATURES` gate), so there is no placeholder, only an empty panel that
   fills once the fields arrive.
 
+The 2026-12-10 merge added upstream's Subagents right-panel surface (#49751,
+`ThreadSubagentsPanel.tsx`). `ChatView.tsx` offers it only while the thread has
+projected subagents, pending subagent tasks, a `runningSubagentCount` on its
+shell, or descendant subagent shells. It was not checked which of these
+Moatless sends. If it sends none, the tab never appears; nothing is broken.
+No gate was added. Whether the tab appears on a Moatless thread that ran a
+subagent is the check, and there is nothing to delete when it does.
+
 ### Settlement rules Moatless owns
 
 As of the 2026-09-02 merge, settlement is fully server-side: upstream removed the
@@ -1461,6 +1478,21 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The e709e40122 range (2026-12-10 merge): runs, worktrees, delivery.**
+  Scheduled tasks compact while the prompt cache is warm when the next run
+  would miss it (#51064). An agent learns that a turn T3 stopped on a server
+  error was not stopped by the user (#52267); a move that fails no longer reads
+  as accepted (#52241); `t3_thread_send` no longer steers into a thread blocked
+  on a question (#52085); a delegated result the provider queued but never read
+  is re-delivered (#51994), and queued wake notifications follow delivery order
+  (#52020). Cancelling an older queued remote follow-up stops only that run
+  (#52180). Archiving or deleting a shared thread resolves its waiting guest
+  requests (#52028). Deleting a thread keeps a worktree a linked project folder
+  still uses (#52116), worktree deletion no longer stalls file I/O (#52154),
+  worktree checkout no longer hangs on large diffs (#51904), recurring tasks no
+  longer run out of worktree branch names (#51889), and the orphan worktree scan
+  uses an index (#40239). Turn-fold candidate lookup stops scanning full thread
+  history (#52035), and a slow update download reconnects (#52014).
 - **The 5c30b614e7 range (2026-12-09 merge): runs, cleanup, attachments.**
   External MCP clients can force-stop a stuck run (#50935), a background wait
   that needs the user shows Input rather than Working (#51045), and workflow

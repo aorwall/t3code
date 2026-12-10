@@ -1191,8 +1191,16 @@ const WsThreadHandoffStartRpc = Rpc.make(WS_METHODS.threadHandoffStart, {
 });
 
 const WsThreadHandoffCancelRpc = Rpc.make(WS_METHODS.threadHandoffCancel, {
-  /** With `turnItemId` it declines that request; without, it cancels a move waiting on its turn. */
-  payload: Schema.Struct({ threadId: ThreadId, turnItemId: Schema.optional(TurnItemId) }),
+  /**
+   * With `turnItemId` it declines that request; without, it cancels a move waiting on its turn
+   * or clears a failed one. `handoffId` limits it to that move, so a stale dismiss can't end a
+   * newer one.
+   */
+  payload: Schema.Struct({
+    threadId: ThreadId,
+    turnItemId: Schema.optional(TurnItemId),
+    handoffId: Schema.optional(TrimmedNonEmptyString),
+  }),
   success: Schema.Struct({}),
   error: Schema.Union([ThreadHandoffError, EnvironmentAuthorizationError, UnsupportedMethodError]),
 });
@@ -2490,42 +2498,47 @@ const WsReviewGetDiffFileContentsRpc = Rpc.make(WS_METHODS.reviewGetDiffFileCont
 const WsTerminalOpenRpc = Rpc.make(WS_METHODS.terminalOpen, {
   payload: TerminalOpenInput,
   success: TerminalSessionSnapshot,
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
+  // Fork: Moatless declares the interactive terminal and answers none of it. See gaps.md.
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
 });
 
 const WsTerminalAttachRpc = Rpc.make(WS_METHODS.terminalAttach, {
   payload: TerminalAttachInput,
   success: TerminalAttachStreamEvent,
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
+  // Fork: Moatless declares the interactive terminal and answers none of it. See gaps.md.
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
   stream: true,
 });
 
 const WsTerminalObserveRpc = Rpc.make(WS_METHODS.terminalObserve, {
   payload: TerminalObserveInput,
   success: TerminalAttachStreamEvent,
-  // Fork: Moatless does not dispatch terminal.observe. See gaps.md.
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
   stream: true,
 });
 
 const WsTerminalWriteRpc = Rpc.make(WS_METHODS.terminalWrite, {
   payload: TerminalWriteInput,
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
+  // Fork: Moatless declares the interactive terminal and answers none of it. See gaps.md.
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
 });
 
 const WsTerminalResizeRpc = Rpc.make(WS_METHODS.terminalResize, {
   payload: TerminalResizeInput,
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
+  // Fork: Moatless declares the interactive terminal and answers none of it. See gaps.md.
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
 });
 
 const WsTerminalClearRpc = Rpc.make(WS_METHODS.terminalClear, {
   payload: TerminalClearInput,
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
+  // Fork: Moatless declares the interactive terminal and answers none of it. See gaps.md.
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
 });
 
 const WsTerminalCloseRpc = Rpc.make(WS_METHODS.terminalClose, {
   payload: TerminalCloseInput,
-  error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
+  // Fork: Moatless declares the interactive terminal and answers none of it. See gaps.md.
+  error: Schema.Union([TerminalError, EnvironmentAuthorizationError, UnsupportedMethodError]),
 });
 
 const WsPreviewOpenRpc = Rpc.make(WS_METHODS.previewOpen, {

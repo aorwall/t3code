@@ -28,6 +28,57 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-10 — upstream e709e40122
+
+- Upstream: `e709e40122` from base `5c30b614e7` (`219` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `734` files from `git diff HEAD^1 HEAD` against `733` in the
+  upstream range; the extra one is `docs/fork/inventory.json`. Fork delta
+  `830` files.
+- Conflicts: 33. Translation catalogs (22): upstream's, regenerated with
+  `i18n:generate`, formatted, fork keys given back their `main` translations
+  by hash. "Owner" (#346) had none in any locale and was translated here.
+  `i18n:check` passes. The mobile catalogs joined `web-translations`.
+  `agentContextBudget.json`: upstream's values with `mcpToolListJsonBytes`
+  64026 (upstream + 108). `__root.tsx`: `/login` beside upstream's new
+  `isShellLessPage`. Right-panel files (`rightPanelStore`, `RightPanelTabs`,
+  `RightPanelSurfaceContent`, `useRightPanelActions`, `ChatView`): the fork's
+  `sandbox` surface beside upstream's new `subagents` one, which stays ungated
+  by the sandbox, like Linked items. `SettingsPanels.tsx`: upstream's subagents
+  clause plus the fork's browser clause. `ChatView.tsx` attachments: the fork's
+  capability gates kept, with upstream's `environmentFileAttachmentBytes`
+  (#51627) inside them. `Sidebar.tsx` / `DraftHeroHeadline.tsx`: upstream moved
+  both project pickers to string keys (#51877, new
+  `SidebarProjectScopeMenu.tsx`). The `projectManagement` gate is now on the
+  Add project key, and `sidebar-fork-chrome` / `draft-hero-headline` were
+  re-pointed. `SidebarThreadGroup.tsx`: upstream's `collapseKey` with the
+  fork's `moatlessGroupDifferences`.
+- Auto-merged: `SecretRequestCard.tsx` and `SidebarThreadGroup.tsx` were
+  unlisted and kept their fork deltas. They are now
+  `secret-request-card-task-lifetime` and `sidebar-thread-group-differences`.
+  `duplicate-adds` was clean.
+- Sweep: 2 hits, `infra/relay/src/databaseHealth{,.test}.ts`. Both false
+  positives. No new workflows.
+- Union buckets: ADD the six interactive `terminal.*` methods and DROP
+  `terminal.observe`. The cause is moatless #1977, not this upstream range.
+  [Methods the backend does not dispatch](./gaps.md#methods-the-backend-does-not-dispatch)
+  was extended. [Agents surface](./gaps.md#subagents-do-not-carry-the-identity-the-agents-surface-folds-on)
+  and [runtime fixes](./gaps.md#runtime-fixes-upstream-made-to-its-own-server)
+  were also extended.
+- Verification: the full parallel pass ran (59 min tests). Duplicate adds,
+  tripwires, resolution check, unsupported methods (after the terminal union
+  change), lockfile, fmt, lint, typecheck and build were green.
+  `@t3tools/web`'s `Sidebar.browser.test.tsx` failed alone. Upstream's new
+  Snoozed-collapse test stubs an `environment` with no `capabilities`, and
+  `fork/browsedThreadShells.ts` now chains `capabilities?.`. It passed 30/30
+  after the fix. `KeybindingsSettings.browser.test.tsx` failed only in the full
+  run. `@t3tools/shared`: only `AgentScope.test.ts`
+  ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  `t3`: the same sandbox failures as 2026-12-09 (`GitVcsDriver*`,
+  `CodexChatGptAuth`, `CodexManagedRuntime`, `ClaudeTextGeneration`,
+  `ProjectionStore`, `Orchestrator.control-reads`, `ServerBrowser`, `PeerLinks`,
+  `AntigravityRuntimeHealth`).
+
 ## 2026-12-09 — upstream 5c30b614e7
 
 - Upstream: `5c30b614e7` from base `d6af543d8f` (`294` commits). Branch point:
