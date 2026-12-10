@@ -1527,14 +1527,25 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       providerEntryByInstanceId={props.providerEntryByInstanceId}
     />
   );
-  // Fork: owner name and thread family, built here for the compiler cache like the items above.
+  // Fork: the owner, built here for the compiler cache like the items above. Moatless sends
+  // `ownerName` only for someone else's thread, and the row shows it in the environment's place.
+  const ownerName = thread.source.ownerName ?? null;
+  const ownerIcon = <UserIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />;
+  const compactOwner =
+    ownerName === null ? null : (
+      <SharedTooltipTrigger
+        render={
+          <span role="img" aria-label={ownerName} className="inline-flex shrink-0 items-center" />
+        }
+        side="top"
+        label={ownerName}
+      >
+        {ownerIcon}
+      </SharedTooltipTrigger>
+    );
+  // Fork: thread family, built here for the compiler cache like the items above.
   const forkFamilyItems = (
     <>
-      {thread.source.ownerName ? (
-        <span className="max-w-24 shrink truncate text-muted-foreground/60">
-          {thread.source.ownerName}
-        </span>
-      ) : null}
       <SidebarParentLink
         environmentId={thread.environmentId}
         parentThreadId={thread.lineage.parentThreadId}
@@ -1640,6 +1651,22 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           </span>
         ) : null;
       case "environment":
+        // Fork: the owner replaces the environment; see `ownerName`.
+        if (ownerName !== null) {
+          return token.form === "compact" ? (
+            compactOwner
+          ) : (
+            <span
+              className={cn(
+                "flex items-center gap-1.5 text-secondary-label text-xs",
+                sidebarRowItemFlexClassName(token, titleStretches),
+              )}
+            >
+              {ownerIcon}
+              <span className="min-w-0 truncate">{ownerName}</span>
+            </span>
+          );
+        }
         if (props.environmentLabel === null) return null;
         return token.form === "compact" ? (
           compactEnvironment
@@ -1680,9 +1707,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "agents":
         return (
           <>
-            {/* Fork: a Moatless sidebar carries work other people started, so
-                a row that is not yours says whose it is, and a child task links
-                to its parent. Interactive, so outside the aria-hidden cluster. */}
+            {/* Fork: a child task links to its parent. Interactive, so outside
+                the aria-hidden cluster. */}
             {forkFamilyItems}
             <span
               aria-hidden

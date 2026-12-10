@@ -48,21 +48,30 @@ describe("moatlessGroupDifferences", () => {
     expect(multiline).toBe(true);
     expect(environment).toBe(false);
     expect(ids(layout.top)).toEqual(["projectIcon", "title"]);
-    expect(ids(layout.bottom)).toEqual(["projectName", "agents"]);
+    expect(ids(layout.bottom)).toEqual(["projectName", "environment", "agents"]);
   });
 
   it("keeps one differing trait on the title line", () => {
     useServer(true);
     const { layout, multiline } = moatlessGroupDifferences(upstream({ project: true }));
     expect(multiline).toBe(false);
-    expect(ids(layout.top)).toEqual(["projectIcon", "title", "projectName"]);
+    expect(ids(layout.top)).toEqual(["projectIcon", "title", "projectName", "environment"]);
     expect(layout.bottom).toEqual([]);
   });
 
   it("ignores an environment difference, which one deployment never has", () => {
     useServer(true);
-    const { layout } = moatlessGroupDifferences(upstream({ environment: true, model: true }));
-    expect(ids(layout.top)).toEqual(["title", "agents"]);
+    const { layout, multiline } = moatlessGroupDifferences(
+      upstream({ environment: true, model: true }),
+    );
+    expect(multiline).toBe(false);
+    expect(ids(layout.top)).toEqual(["title", "environment", "agents"]);
+  });
+
+  it("places the owner even when no trait differs", () => {
+    useServer(true);
+    const { layout } = moatlessGroupDifferences(upstream({}));
+    expect(ids(layout.top)).toEqual(["title", "environment"]);
   });
 
   it("returns one shared object per combination", () => {

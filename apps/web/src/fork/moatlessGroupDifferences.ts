@@ -1,6 +1,7 @@
 /**
  * Fork-only. A thread group's row traits against Moatless, where every thread shares one
- * environment: the project takes the environment's place on the detail line, before the model.
+ * environment: the project and the thread's owner take the environment's place on the detail
+ * line, before the model.
  */
 import type { GroupDifferences } from "@t3tools/client-runtime/state/thread-groups";
 import { resolveSidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
@@ -17,7 +18,12 @@ const MOATLESS_DIFFERENCES: readonly GroupDifferences[] = Array.from({ length: 8
     "title",
     ...(pullRequest ? ["pullRequest"] : []),
   ];
-  const detail = [...(project ? ["projectName"] : []), ...(model ? ["agents"] : [])];
+  // `environment` shows the owner of someone else's thread, and nothing for the viewer's own.
+  const detail = [
+    ...(project ? ["projectName"] : []),
+    "environment:wide",
+    ...(model ? ["agents"] : []),
+  ];
   return {
     environment: false,
     model: model!,

@@ -22,7 +22,11 @@ import {
   SquareDashedIcon,
   TerminalIcon,
   TypeIcon,
+  // Fork: the Owner item's icon; see `ItemFace`.
+  UserIcon,
 } from "lucide-react";
+// Fork: against Moatless the environment item shows the thread's owner.
+import { moatlessApiAvailable } from "~/fork/features";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -113,8 +117,12 @@ function saveLayout(layout: SidebarRowLayout) {
 
 function useItemLabel() {
   const m = useMessages();
+  // Fork: the row shows the owner in the environment's place against Moatless.
+  const gt = useGT();
   return (id: SidebarRowItemId) =>
-    m(SIDEBAR_ROW_ITEMS.find((item) => item.id === id)?.label ?? SIDEBAR_ROW_ITEMS[0].label);
+    id === "environment" && moatlessApiAvailable()
+      ? gt`Owner`
+      : m(SIDEBAR_ROW_ITEMS.find((item) => item.id === id)?.label ?? SIDEBAR_ROW_ITEMS[0].label);
 }
 
 export function SidebarRowLayoutRow() {
@@ -861,7 +869,11 @@ function ItemFace(props: { token: SidebarRowToken }) {
   const label = useItemLabel();
   const formLabel = useFormLabel();
   if (props.token.id === "spacer") return null;
-  const Icon = ITEM_ICONS[props.token.id];
+  // Fork: see `useItemLabel`.
+  const Icon =
+    props.token.id === "environment" && moatlessApiAvailable()
+      ? UserIcon
+      : ITEM_ICONS[props.token.id];
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
