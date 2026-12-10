@@ -923,7 +923,7 @@
       ],
       "verdict": "converged",
       "delta": "Thread Owner Name Delta",
-      "note": "Take upstream, then apply Thread Owner Name Delta. Both paths carry the Thread Visibility and Thread Follow Deltas as well; all must survive. The field is on OrchestrationThreadShell only, beside `visibility`, and the row hunk is `forkFamilyItems` in `SidebarThreadRow`, rendered by the `agents` case of `itemNode` just before upstream's aria-hidden provider cluster (upstream made the row a user-arranged token layout on 2026-11-30, so the items follow the provider glyph to whichever line it sits on), plus the owner line of the tooltip."
+      "note": "Take upstream, then apply Thread Owner Name Delta. Both paths carry the Thread Visibility and Thread Follow Deltas as well; all must survive. The field is on OrchestrationThreadShell only, beside `visibility`, and the row hunks are `ownerName`/`compactOwner` in `SidebarThreadRow` and the branch at the top of the `environment` case of `itemNode` that renders them in the environment's place, plus the owner line of the tooltip."
     },
     {
       "id": "mobile-touch-upstream-files",
@@ -1810,9 +1810,11 @@
       "paths": [
         "packages/contracts/src/orchestrationV2.ts",
         "apps/web/src/components/Sidebar.tsx",
-        "apps/web/src/components/sidebar/SidebarThreadRow.tsx"
+        "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
+        "apps/web/src/components/settings/SidebarRowLayoutRow.tsx",
+        "apps/web/src/fork/moatlessGroupDifferences.ts"
       ],
-      "mustSurvive": "A Moatless sidebar lists work other people started — a public Task, a Task an admin can read, a Task followed by opening its link — so a row that is not yours says whose it is. `ownerName` on `OrchestrationThreadShell` carries the display name, and the card row shows it on the meta line directly left of the environment and provider glyphs, truncated, with the whole name on the owner line of the row tooltip. The server decides when to send it: the client is never told which user it is signed in as, so Moatless emits the name only when the Task's owner — the access rule's own `COALESCE(owner_user_id, created_by)` — is not the viewer, and null otherwise. Absence and null both mean \"yours, or a server that does not send it\", so no capability gates this: a row with no name renders exactly as it did before. The slim settled and snoozed rows are deliberately left without it; they carry no provider glyph either, and their point is a quiet tail."
+      "mustSurvive": "A Moatless sidebar lists work other people started — a public Task, a Task an admin can read, a Task followed by opening its link — so a row that is not yours says whose it is. `ownerName` on `OrchestrationThreadShell` carries the display name, and the card row shows it in the place of the `environment` layout item, with a user icon, in that item's wide or compact form and on whichever line the viewer put it, with the whole name on the owner line of the row tooltip. Against Moatless the row-layout editor in Settings names that item Owner, with a user icon. A row under a thread group shows it too: `moatlessGroupDifferences` places `environment:wide` on the grouped row's detail line, between the project and the model, where it renders nothing for the viewer's own thread. The server decides when to send it: the client is never told which user it is signed in as, so Moatless emits the name only when the Task's owner — the access rule's own `COALESCE(owner_user_id, created_by)` — is not the viewer, and null otherwise. Absence and null both mean \"yours, or a server that does not send it\", so no capability gates this: a row with no name renders exactly as it did before. The slim settled and snoozed rows are deliberately left without it; they carry no provider glyph either, and their point is a quiet tail."
     },
     {
       "id": "host-run-scripts",
@@ -2009,7 +2011,7 @@
         "apps/web/src/fork/ThreadParentLine.test.ts",
         "apps/web/src/components/sidebar/SidebarThreadRow.tsx"
       ],
-      "mustSurvive": "Moatless child tasks are threads of their own, so the sidebar and thread navigation list a subagent thread unless isProviderNativeSubagentThread says it is the provider's: isSidebarSubagentThread and the navigationThreadShellsAtom filter both read it. A card row whose thread has lineage.parentThreadId shows SidebarParentLink, and one whose shell carries a non-zero childCount (fork-only optional field on OrchestrationV2ThreadShell) shows SidebarChildTasksBadge, which lists subtasks.list in a popover. Both mount after the owner name in SidebarThreadRow's `forkFamilyItems`, which the `agents` row item renders before the provider glyph; the slim row has neither. SidebarThreadTooltip shows ThreadParentLine after the owner name: \"Fork of {parent title}\" or \"Subtask of {parent title}\", or the bare noun while the parent has no shell.",
+      "mustSurvive": "Moatless child tasks are threads of their own, so the sidebar and thread navigation list a subagent thread unless isProviderNativeSubagentThread says it is the provider's: isSidebarSubagentThread and the navigationThreadShellsAtom filter both read it. A card row whose thread has lineage.parentThreadId shows SidebarParentLink, and one whose shell carries a non-zero childCount (fork-only optional field on OrchestrationV2ThreadShell) shows SidebarChildTasksBadge, which lists subtasks.list in a popover. Both mount in SidebarThreadRow's `forkFamilyItems`, which the `agents` row item renders before the provider glyph; the slim row has neither. SidebarThreadTooltip shows ThreadParentLine after the owner name: \"Fork of {parent title}\" or \"Subtask of {parent title}\", or the bare noun while the parent has no shell.",
       "guard": {
         "symbol": "SidebarChildTasksBadge",
         "files": ["apps/web/src/components/sidebar/SidebarThreadRow.tsx"]
