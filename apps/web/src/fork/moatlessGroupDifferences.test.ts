@@ -40,44 +40,34 @@ describe("moatlessGroupDifferences", () => {
     expect(moatlessGroupDifferences(differences)).toBe(differences);
   });
 
-  it("puts the project before the model on the detail line", () => {
+  it("always shows the project and model on a second line", () => {
     useServer(true);
-    const { layout, multiline, environment } = moatlessGroupDifferences(
-      upstream({ project: true, model: true }),
-    );
-    expect(multiline).toBe(true);
-    expect(environment).toBe(false);
-    expect(ids(layout.top)).toEqual(["projectIcon", "title"]);
+    for (const traits of [{}, { project: true }, { model: true }, { environment: true }]) {
+      const { layout, multiline, environment, project, model } = moatlessGroupDifferences(
+        upstream(traits),
+      );
+      expect({ multiline, environment, project, model }).toEqual({
+        multiline: true,
+        environment: false,
+        project: true,
+        model: true,
+      });
+      expect(ids(layout.top)).toEqual(["projectIcon", "title"]);
+      expect(ids(layout.bottom)).toEqual(["projectName", "environment", "agents"]);
+    }
+  });
+
+  it("adds a differing pull request to the title line", () => {
+    useServer(true);
+    const { layout } = moatlessGroupDifferences(upstream({ pullRequest: true }));
+    expect(ids(layout.top)).toEqual(["projectIcon", "title", "pullRequest"]);
     expect(ids(layout.bottom)).toEqual(["projectName", "environment", "agents"]);
-  });
-
-  it("keeps one differing trait on the title line", () => {
-    useServer(true);
-    const { layout, multiline } = moatlessGroupDifferences(upstream({ project: true }));
-    expect(multiline).toBe(false);
-    expect(ids(layout.top)).toEqual(["projectIcon", "title", "projectName", "environment"]);
-    expect(layout.bottom).toEqual([]);
-  });
-
-  it("ignores an environment difference, which one deployment never has", () => {
-    useServer(true);
-    const { layout, multiline } = moatlessGroupDifferences(
-      upstream({ environment: true, model: true }),
-    );
-    expect(multiline).toBe(false);
-    expect(ids(layout.top)).toEqual(["title", "environment", "agents"]);
-  });
-
-  it("places the owner even when no trait differs", () => {
-    useServer(true);
-    const { layout } = moatlessGroupDifferences(upstream({}));
-    expect(ids(layout.top)).toEqual(["title", "environment"]);
   });
 
   it("returns one shared object per combination", () => {
     useServer(true);
     expect(moatlessGroupDifferences(upstream({ model: true }))).toBe(
-      moatlessGroupDifferences(upstream({ model: true, environment: true })),
+      moatlessGroupDifferences(upstream({ project: true, environment: true })),
     );
   });
 });

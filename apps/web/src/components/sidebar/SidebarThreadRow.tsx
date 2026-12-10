@@ -1725,7 +1725,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               )}
             >
               {providerIcon}
-              {props.showsModelName ? (
+              {/* Fork: Moatless sends the model "unknown" until a new thread's agent
+                  first replies; show only the provider icon until then. */}
+              {props.showsModelName &&
+              !(moatlessApiAvailable() && thread.modelSelection.model === "unknown") ? (
                 <span className="truncate text-secondary-label text-xs">{modelLabel}</span>
               ) : null}
             </span>
