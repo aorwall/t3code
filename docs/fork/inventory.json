@@ -497,9 +497,24 @@
   "pathPolicy": [
     {
       "id": "web-translations",
-      "paths": ["apps/web/src/i18n/translations/*.json"],
+      "paths": [
+        "apps/web/src/i18n/translations/*.json",
+        "apps/mobile/src/i18n/translations/*.json"
+      ],
       "verdict": "converged",
-      "note": "Generated catalogs keyed by message hash. Take upstream, then keep exactly the keys the fork's source still uses: `pnpm i18n:check` is authoritative and must report the catalogs match the source. Never hand-merge a key; regenerate with apps/web's `i18n:generate` when the check fails."
+      "note": "Generated catalogs keyed by message hash. Take upstream, then keep exactly the keys the fork's source still uses: `pnpm i18n:check` is authoritative and must report the catalogs match the source. Never hand-merge a key; regenerate with the app's `i18n:generate` when the check fails, run `vp fmt` over the catalogs (the generator writes unformatted arrays), and give each fork key back its `main` translation by hash (apps/mobile's fork keys share hashes with apps/web's, so web's `main` catalog fills them)."
+    },
+    {
+      "id": "secret-request-card-task-lifetime",
+      "paths": ["apps/web/src/components/chat/SecretRequestCard.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep the fork's task-secret controls (a792f8677aa): for an `isTaskSecretRequest` item the pending form offers the `secretRequestLifetimeOptions` radio group, seeded from `secretRequestDefaultLifetime`, and a save-to-my-secrets checkbox, and both ride the answer input. Every addition is marked `// Fork:`; upstream's request form, source select and error handling stay upstream's."
+    },
+    {
+      "id": "sidebar-thread-group-differences",
+      "paths": ["apps/web/src/components/sidebar/SidebarThreadGroup.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep `differences` wrapped in `moatlessGroupDifferences(groupDifferences(...))` (apps/web/src/fork/moatlessGroupDifferences.ts, 193f8495ec2): a grouped row on Moatless shows the project where upstream shows the environment. The rest of the outline, including upstream's `collapseKey(section, groupId)`, stays upstream's."
     },
     {
       "id": "shell-wire-policy-fork-fields",
@@ -1026,15 +1041,18 @@
     },
     {
       "id": "sidebar-fork-chrome",
-      "paths": ["apps/web/src/components/sidebar/SidebarThreadHeader.tsx"],
+      "paths": [
+        "apps/web/src/components/sidebar/SidebarThreadHeader.tsx",
+        "apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx"
+      ],
       "verdict": "converged",
-      "note": "Take upstream, then keep the fork-only SidebarThreadFilter beside `projectScope` in the header. Since 2026-11-24 upstream has no Add project button here (#33057): it is the `ADD_PROJECT_SCOPE_ITEM_VALUE` row of the project-scope picker in Sidebar.tsx, and the FEATURES.projectManagement gate is a conditional spread on that entry in `projectScopeItems`. Re-apply it there; the render and select branches for the row stay upstream's, since an absent item never reaches them."
+      "note": "Take upstream, then keep the fork-only SidebarThreadFilter beside `projectScope` in the header. Since 2026-11-24 upstream has no Add project button here (#33057): it is the `ADD_PROJECT_SCOPE_ITEM_VALUE` row of the project-scope picker. Since 2026-12-10 (#51877) that picker is SidebarProjectScopeMenu.tsx, keyed by string `baseKeys`, and the FEATURES.projectManagement gate is a conditional spread on the `ADD_PROJECT_SCOPE_ITEM_VALUE` element of `baseKeys`. Re-apply it there; the render and select branches for the row stay upstream's, since an absent key never reaches them."
     },
     {
       "id": "root-route",
       "paths": ["apps/web/src/routes/__root.tsx"],
       "verdict": "converged",
-      "note": "Take upstream, then keep `/login` in the chrome-less pathname list beside upstream's /pair and /connect, and the `resolveInitialPrimaryEnvironmentDescriptor()` await in `beforeLoad` ahead of the auth gate: every fork surface gate and the auth branch read that descriptor synchronously, so it must resolve before anything renders. The fork's login route is its own full-page surface and must not render inside the app shell. Upstream's routing-recovery work — a notFoundComponent, and router.invalidate() in place of reset() so startup retries once the server is back — is additive and welcome; take all of it."
+      "note": "Take upstream, then keep `/login` beside upstream's `isShellLessPage(pathname)` check (the shell-less early return; since 2026-12-10 upstream's list lives in sidebar/mainAppLocation.ts, which stays upstream's), and the `resolveInitialPrimaryEnvironmentDescriptor()` await in `beforeLoad` ahead of the auth gate: every fork surface gate and the auth branch read that descriptor synchronously, so it must resolve before anything renders. The fork's login route is its own full-page surface and must not render inside the app shell. Upstream's routing-recovery work — a notFoundComponent, and router.invalidate() in place of reset() so startup retries once the server is back — is additive and welcome; take all of it."
     },
     {
       "id": "branch-toolbar-gates",
@@ -1095,7 +1113,7 @@
       "id": "draft-hero-headline",
       "paths": ["apps/web/src/components/chat/DraftHeroHeadline.tsx"],
       "verdict": "converged",
-      "note": "Take upstream, then gate the picker's `ADD_PROJECT_VALUE` entry on `FEATURES.projectManagement` where `pickerItems` is built: a conditional spread in place of the one array element. Upstream turned the picker into a Combobox whose Add project row is a list item rather than a separate menu item, so the gate sits at the item filter and the render path stays upstream's. See the `navigation-gates` inventory entry."
+      "note": "Take upstream, then gate the picker's `ADD_PROJECT_VALUE` key on `FEATURES.projectManagement` where the open-state `baseKeys` is built: a conditional spread in place of the one array element. Since 2026-12-10 (#51877) the picker is keyed by strings rather than `pickerItems` objects; the render and select branches for the row stay upstream's, since an absent key never reaches them. See the `navigation-gates` inventory entry."
     },
     {
       "id": "pull-request-list-empty-state",
@@ -1177,7 +1195,7 @@
       "id": "agent-context-budget",
       "paths": ["apps/server/src/provider/agentContextBudget.json"],
       "verdict": "converged",
-      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29, 2026-12-02, 2026-12-03 and 2026-12-08). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
+      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29, 2026-12-02, 2026-12-03, 2026-12-08 and 2026-12-10). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
     },
     {
       "id": "fork-additive-web-files",
