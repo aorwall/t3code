@@ -36,6 +36,8 @@ import {
   UngroupIcon,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
+// Fork: on Moatless a grouped row shows its project where upstream shows its environment.
+import { moatlessGroupDifferences } from "~/fork/moatlessGroupDifferences";
 import {
   animateSidebarLayoutChanges,
   resolveSidebarFolderDot,
@@ -106,7 +108,8 @@ function sidebarOutlines(
           section === "settled" && (settledGroups.get(groupId)?.length ?? 0) > members.length,
         active: activeKey !== null && keys.includes(activeKey),
         collapsed: collapsed.has(groupId),
-        differences: groupDifferences(members, projectKey),
+        // Fork: recast for Moatless; see `moatlessGroupDifferences`.
+        differences: moatlessGroupDifferences(groupDifferences(members, projectKey)),
         sharedWakeAt:
           section === "snoozed" && members.every((t) => t.snoozedUntil === members[0]!.snoozedUntil)
             ? (members[0]!.snoozedUntil ?? null)

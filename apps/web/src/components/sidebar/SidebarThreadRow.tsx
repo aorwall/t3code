@@ -1750,7 +1750,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       // Folder rows show the time in their own slot.
       (token) =>
         token.id !== "projectIcon" &&
-        token.id !== "projectName" &&
+        // Fork: a grouped row keeps the project name `moatlessGroupDifferences` places.
+        (token.id !== "projectName" || variant === "outline") &&
         token.id !== "title" &&
         token.id !== "time",
     );
