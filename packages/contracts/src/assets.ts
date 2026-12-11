@@ -11,7 +11,7 @@ import { ProjectFaviconPath } from "./project.ts";
 import { ToolActivityNativeAppReference } from "./providerRuntime.ts";
 import { EnvironmentThemeId } from "./server.ts";
 
-const ASSET_PATH_MAX_LENGTH = 1024;
+const ASSET_PATH_MAX_LENGTH = 4096;
 
 /**
  * The wire tag of a source control host's credentialed media. It names GitHub because GitHub had
@@ -95,8 +95,9 @@ export const AssetImageDimensions = Schema.Struct({
 export type AssetImageDimensions = typeof AssetImageDimensions.Type;
 
 export const AssetCreateUrlResult = Schema.Struct({
+  // The signed token carries the workspace root and path, base64-encoded.
   relativeUrl: TrimmedNonEmptyString.check(
-    Schema.isMaxLength(4096),
+    Schema.isMaxLength(16_384),
     // Fork: Moatless serves a workspace file at its nested path, so relative links in a previewed
     // page resolve, and marks a download with `?download=1` (`crates/t3code/src/assets.rs`).
     // A message attachment is minted at its upload, an Artifact attachment at its version.

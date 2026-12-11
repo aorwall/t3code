@@ -52,6 +52,7 @@ import { useClientSettings } from "../../hooks/useSettings";
 import { useProject, useServerConfigs } from "../../state/entities";
 import { filesystemEnvironment } from "../../state/filesystem";
 import { useEnvironmentQuery } from "../../state/query";
+import { ThreadDetailsThreadIssueRows } from "./ThreadDetailsIssueRows";
 import { ThreadDetailsThreadPrRows } from "./ThreadDetailsPrRows";
 import { cn } from "../../lib/utils";
 import { SlidersHorizontalIcon } from "lucide-react";
@@ -211,7 +212,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
           branch: offersGit && folderIsRepo && visible.branch,
-          // Without a branch selector, linked pull requests still need somewhere to show.
+          // Without a branch selector, linked pull requests and issues still need somewhere to show.
           pullRequests: !(offersGit && folderIsRepo) && visible.branch,
           // A plain folder that tracks repositories is not asked to become one itself.
           git:
@@ -280,16 +281,22 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 ) : null}
                 {/* Fork: a task folder spans repositories, so its pull requests group by one. */}
                 {show.pullRequests && taskFolder !== null ? (
-                  <ThreadRepositoryPullRequestRows
-                    threadRef={activeThreadRef}
-                    composerTarget={props.composerDraftTarget}
-                  />
+                  <>
+                    <ThreadRepositoryPullRequestRows
+                      threadRef={activeThreadRef}
+                      composerTarget={props.composerDraftTarget}
+                    />
+                    <ThreadDetailsThreadIssueRows threadRef={activeThreadRef} />
+                  </>
                 ) : show.pullRequests ? (
-                  <ThreadDetailsThreadPrRows
-                    threadRef={activeThreadRef}
-                    project={project}
-                    composerTarget={props.composerDraftTarget}
-                  />
+                  <>
+                    <ThreadDetailsThreadPrRows
+                      threadRef={activeThreadRef}
+                      project={project}
+                      composerTarget={props.composerDraftTarget}
+                    />
+                    <ThreadDetailsThreadIssueRows threadRef={activeThreadRef} />
+                  </>
                 ) : null}
               </>
             ) : null,

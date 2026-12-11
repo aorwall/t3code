@@ -316,9 +316,10 @@ what a person loses, which is the part the derivation cannot tell you:
 - **Linked environments and triage** — the 2026-10-28 merge added six;
   five still hold. `peerLinks.list`, `link`, `unlink` and `answerRequest` back
   upstream's linked environments (a server links to another and its agents work
-  there); the Labs page's `LinkedEnvironmentsRow` and its search item are held
-  by `serverBehaviorSettings`, and the composer's environment chips have no
-  links to name. `server.prepareTriage` drafts a triage thread for an issue
+  there); upstream took the Labs toggle out (#52140, 2026-12-11), so its
+  `linked-environments` search item now points at the Connections page that
+  `FEATURES.connections` hides, still mapped to `serverBehaviorSettings`, and
+  the composer's environment chips have no links to name. `server.prepareTriage` drafts a triage thread for an issue
   from the command palette (`useStartTriage.ts`), offered only with
   `capabilities.triage`, which Moatless omits. The 2026-11-21 merge added six
   more to the family. `peerLinks.names`, `subscribeThread`, `threadHistoryPage`
@@ -3094,6 +3095,21 @@ expects `agentScopeCommand` to raise the child's `oom_score_adj` to
 - **Package:** `@t3tools/shared`
 - **Open while:** `test "$(cat /proc/self/oom_score_adj)" -le 300`
 - **Then here:** nothing to delete. The fix is the sandbox's starting score.
+
+### The sandbox's Node predates `Uint8Array.fromBase64`
+
+`apps/server/src/preview/ServerBrowserPage.test.ts`'s "glides the agent cursor
+to its target and rings the click on arrival" (upstream #52993, 2026-12-11
+merge) runs `recordingEncoderScript` in a Node VM, and the script decodes each
+frame with `Uint8Array.fromBase64`. The repository pins Node `26.14.0`; the
+sandbox runs `v24.23.0`, which lacks it, so the case throws `TypeError`. In
+production the script runs in the preview's browser, which has it. The file is
+byte-identical to upstream.
+
+- **Package:** `t3`
+- **Open while:** `node -e 'process.exit(typeof Uint8Array.fromBase64 === "function" ? 1 : 0)'`
+- **Check:** the case passes under the pinned Node.
+- **Then here:** nothing to delete. The fix is the sandbox image's Node.
 
 ### The sandbox's own `agy` answers the Antigravity runtime-health test
 
