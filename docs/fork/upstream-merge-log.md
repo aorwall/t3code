@@ -28,6 +28,42 @@ bullet here that no one will read again.
 
 ## Log
 
+## 2026-12-11 — upstream 4636f3e471
+
+- Upstream: `4636f3e471` from base `e709e40122` (`394` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `862` files from `git diff HEAD^1 HEAD` against `860` in the
+  upstream range; the extra two are `apps/web/src/fork/features.ts` (search id
+  rename below) and `docs/fork/inventory.json`. Fork delta `830` files.
+- Conflicts: 28. Translation catalogs (22): upstream's, regenerated with
+  `i18n:generate`, formatted, the 11 web / 6 mobile fork keys given back their
+  `main` translations by hash; `i18n:check` passes.
+  `agentContextBudget.json`: upstream's values with `mcpToolListJsonBytes`
+  64141 (upstream + 108). `assets.ts`: upstream's `isMaxLength(16_384)` on the
+  fork's wider pattern. `DiffPanel.tsx`: upstream's `options` argument inside
+  the fork's `openInEditor` gate. `ThreadDetailsPanel.tsx`: upstream's
+  `ThreadDetailsThreadIssueRows` (#52595) in both arms, the task-folder one
+  included (`thread-pull-requests-by-repository`). Labs / `SettingsPanels.tsx`:
+  upstream removed the linked environments toggle (#52140) and moved
+  `PromptSuggestionsRow` to Text generation (#53066), where it takes its own
+  `serverBehaviorSettings` gate; `FEATURE_BY_SETTINGS_SEARCH_ID` follows the
+  id rename `prompt-suggestions-beta` → `prompt-suggestions`.
+- Auto-merged: `duplicate-adds` flagged one shared assertion line in
+  `rightPanelStore.test.ts` between two distinct tests, declared as
+  `right-panel-store-diff-only-assertion`. `pnpm-lock.yaml` re-derived from
+  upstream's copy; identical to git's auto-merge.
+- Sweep: 1 hit, `packages/provider-acp-registry/src/server/subagentSessions.ts`.
+  False positive: upstream's ACP provider runtime, no fork-owned concern.
+- Verification: `verify.mjs --sequential` (the parallel pass was lost to a
+  sandbox stop; 52 min tests). Every check but `test` green; the
+  unsupported-method derivation has no ADD or DROP. `AgentContextBudget`
+  passes at 64141. `@t3tools/shared`: only `AgentScope.test.ts`
+  ([OOM score](./gaps.md#the-sandbox-already-runs-at-an-oom-score-above-the-one-agents-raise-to)).
+  `t3`: the 2026-12-10 sandbox set, plus upstream's new
+  `ServerBrowserPage.test.ts` cursor case
+  ([Node predates `fromBase64`](./gaps.md#the-sandboxs-node-predates-uint8arrayfrombase64)).
+  Every other package passed.
+
 ## 2026-12-10 — upstream e709e40122
 
 - Upstream: `e709e40122` from base `5c30b614e7` (`219` commits). Branch point:
