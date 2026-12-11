@@ -252,7 +252,6 @@ export const FEATURE_BY_SETTINGS_SEARCH_ID: Readonly<Record<string, FeatureName>
   "snooze-options": "serverBehaviorSettings",
   "linked-environments": "serverBehaviorSettings",
   "simlock-hosts": "serverBehaviorSettings",
-  "prompt-suggestions": "serverBehaviorSettings",
   "mcp-gateway-beta": "serverBehaviorSettings",
   "worktree-fast-checkout": "serverBehaviorSettings",
   "workflows-beta": "serverBehaviorSettings",

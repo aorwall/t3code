@@ -2388,8 +2388,7 @@ export function ThreadsSettingsPanel() {
               }
             />
           ) : null}
-          {/* Fork: a server setting Moatless refuses to save; see FEATURES.serverBehaviorSettings. */}
-          {FEATURES.serverBehaviorSettings ? <PromptSuggestionsRow /> : null}
+          <PromptSuggestionsRow />
           <AdvancedSettings
             targetIds={[setting("thread-title-instructions").id, setting("response-streaming").id]}
           >

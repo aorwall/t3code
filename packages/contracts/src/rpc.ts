@@ -3089,8 +3089,7 @@ const WsOrchestrationV2SubscribePromptSuggestionRpc = Rpc.make(
   {
     payload: OrchestrationV2RpcSchemas.subscribePromptSuggestion.input,
     success: OrchestrationV2RpcSchemas.subscribePromptSuggestion.output,
-    // Fork: Moatless does not dispatch prompt suggestions; see gaps.md.
-    error: Schema.Union([EnvironmentAuthorizationError, UnsupportedMethodError]),
+    error: EnvironmentAuthorizationError,
     stream: true,
   },
 );

@@ -811,18 +811,23 @@ what a person loses, which is the part the derivation cannot tell you:
   values in one card. #29803 extends MCP apps to Claude tool calls, and is covered by the
   MCP apps paragraph above. Closes per feature when the backend serves it; the
   flag mapping for `ghq-clone-layout` goes with `projectManagement`.
-- **Branch labels, prompt suggestions and database reclaim** —
-  four methods new upstream in the 2026-11-09 merge. `subscribeVcsBranch` and
+- **Branch labels and database reclaim** —
+  three methods new upstream in the 2026-11-09 merge. `subscribeVcsBranch` and
   `vcs.refreshBranch` (#32947) stream only a checkout's branch name for sidebar
   labels; the client calls them only when `capabilities.vcsBranchStatus` is
   true and otherwise falls back to `subscribeVcsStatus`, so Moatless keeps the
-  old path. `orchestration.subscribePromptSuggestion` (#28047) streams a
-  predicted next message; the Labs row that turns it on is a server setting and
-  sits under `FEATURES.serverBehaviorSettings`, and the subscription is not
-  opened while the setting is off. `server.reclaimDatabaseSpace` (#32941)
+  old path. `server.reclaimDatabaseSpace` (#32941)
   VACUUMs T3's SQLite database from the Storage page, which reads
   `getDatabaseStorage`, already refused. Closes per method when Moatless
   dispatches it; delete that union entry then.
+- **Prompt suggestions after a Codex turn** — Moatless serves
+  `orchestration.subscribePromptSuggestion` and saves `promptSuggestionsEnabled`,
+  but only a Claude turn (subprocess transport) produces a suggestion. The
+  Text generation row's copy promises Codex too, so a Codex user who turns it
+  on gets an empty composer after every turn. Nothing here holds it open: the
+  row is upstream's, ungated. Closes when the backend's deferred Codex
+  `thread/sample` row (`docs/deferred-changes.md`, _Prompt suggestions_) lands;
+  delete this entry then.
 - **Text generators** — `server.listTextGeneratorModels`, new upstream in the
   2026-11-10 merge (#33147). It lets a model API (OpenAI-compatible endpoint,
   OpenRouter, Ollama, LM Studio) write thread titles, commit messages and
