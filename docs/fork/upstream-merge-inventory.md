@@ -121,11 +121,26 @@ For `apps/web/vite.config.ts`, take upstream first, then re-apply exactly:
 
 ### Root Vite Lint Delta
 
-For the root `vite.config.ts`, take upstream first, then re-apply exactly one
-entry in `lint.overrides`: `files: ["packages/moatless-api/src/generated/**"]`
-with `rules: { "t3code/no-low-value-comments": "off" }`.
+For the root `vite.config.ts`, take upstream first, then re-apply exactly four
+entries in `lint.overrides`, each marked `// Fork:`:
 
-Why it exists: orval copies each schema's OpenAPI `description` into a doc
+- The fork's own copy turning off `t3code/no-untranslated-copy`, which
+  _The fork's own strings are English in every locale_ in `docs/fork/gaps.md`
+  owns.
+- `files: ["packages/moatless-api/src/generated/**"]` with
+  `rules: { "t3code/no-low-value-comments": "off" }`.
+- `files: ["packages/moatless-api/**"]` turning off `effecttsgo/global-fetch`
+  and `effecttsgo/extends-native-error`. Upstream moved the Effect diagnostics
+  from each tsconfig's `@effect/language-service` plugin into these lint rules
+  in #53461 (2026-12-11), so the package's tsconfig `diagnosticSeverity`
+  override no longer reaches the check that reports them.
+- The four fork-only test files that use `vi.mock`, turning off
+  `t3code/no-mock-soup-in-tests`. Upstream's own legacy suites are in
+  `oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`; the fork's are listed
+  here rather than in that upstream-owned file. See _`vi.mock` in fork-only
+  suites_ in `docs/fork/gaps.md`.
+
+Why the first exists: orval copies each schema's OpenAPI `description` into a doc
 comment, and many of the backend's descriptions restate the type name, which
 upstream's rule rejects. Editing the generated files does not hold, because the
 next `generate` restores them, and editing the backend's descriptions to suit
@@ -135,9 +150,10 @@ the generated code.
 ### Moatless Spec Check Delta
 
 For `.github/workflows/ci.yml`, take upstream first, then re-apply exactly one
-step in the `build` job ("Build and Typecheck"), after its final `Typecheck`
-step (upstream folded the separate `typecheck` job into `build`, which now runs
-the typecheck in the background and reports it last):
+step in the `lint` job, after its final `Check` step (`vpr check`). Upstream
+dropped the per-package `typecheck` tasks in #53461 (2026-12-11) and type-checks
+in that lint pass, so the `build` job this step used to follow no longer
+typechecks at all:
 
 - `Check the Moatless API description is current`, guarded by
   `if: vars.MOATLESS_API_URL != ''`, running

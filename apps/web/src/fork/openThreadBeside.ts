@@ -33,7 +33,9 @@ export function openThreadBesideOnClick(
     navigate: (ref) =>
       void navigate({
         to: "/$environmentId/$threadId",
-        params: buildThreadRouteParams(resolveThreadOpenRoute(ref, shell)),
+        params: buildThreadRouteParams(
+          resolveThreadOpenRoute(ref, shell, event.nativeEvent.view !== window),
+        ),
       }),
   });
   return true;
