@@ -7,7 +7,9 @@ import { useGT } from "gt-react";
 
 // Fork: `panelRef` opens through the same path as a subagent's Open chat.
 import { openThreadBesideOnClick } from "~/fork/openThreadBeside";
+import { useOwnerWindow } from "~/lib/ownerWindow";
 import { resolveThreadOpenRoute } from "~/lib/sideChatPane";
+import { textDirection } from "~/textDirection";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { useProject, useThreadShell } from "~/state/entities";
 import { orchestrationEnvironment } from "~/state/orchestration";
@@ -42,6 +44,7 @@ export function ThreadContextChip(props: {
   const project = useProject(projectId ? scopeProjectRef(environmentId, projectId) : null);
   const title = shell?.title?.trim() || metadata?.title.trim() || props.record.title;
   const navigate = useNavigate();
+  const view = useOwnerWindow();
   return (
     <Tooltip>
       <TooltipTrigger
@@ -72,7 +75,7 @@ export function ThreadContextChip(props: {
                   void navigate({
                     to: "/$environmentId/$threadId",
                     params: buildThreadRouteParams(
-                      resolveThreadOpenRoute({ environmentId, threadId }, shell),
+                      resolveThreadOpenRoute({ environmentId, threadId }, shell, view !== window),
                     ),
                   });
                 }}
@@ -88,7 +91,7 @@ export function ThreadContextChip(props: {
             ) : (
               <MessagesSquareIcon />
             )}
-            <ContextChipLabel>{title}</ContextChipLabel>
+            <ContextChipLabel dir={textDirection(title)}>{title}</ContextChipLabel>
           </ContextChip>
         }
       />

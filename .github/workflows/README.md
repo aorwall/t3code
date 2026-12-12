@@ -18,10 +18,10 @@ Everything except `build-moatless-t3-image.yml` and `typecheck.yml` must report
 
 ## The two that run
 
-| Workflow                      | Runner                                                                                                  | What it does                                                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `build-moatless-t3-image.yml` | `vars.DOCKER_BUILD_RUNNER`, else `ci-runners-large` on Soap Labs. `ubuntu-latest` on the aorwall clone. | Builds the AMD64 and ARM64 variants of `aorwall/moatless-t3` for the Moatless Helm chart.                                       |
-| `typecheck.yml`               | `vars.CI_RUNNER`, else `ci-runners-large`                                                               | `pnpm typecheck` over the whole workspace, then the `@t3tools/contracts` tests, on every pull request and every push to `main`. |
+| Workflow                      | Runner                                                                                                  | What it does                                                                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build-moatless-t3-image.yml` | `vars.DOCKER_BUILD_RUNNER`, else `ci-runners-large` on Soap Labs. `ubuntu-latest` on the aorwall clone. | Builds the AMD64 and ARM64 variants of `aorwall/moatless-t3` for the Moatless Helm chart.                                                                               |
+| `typecheck.yml`               | `vars.CI_RUNNER`, else `ci-runners-large`                                                               | The `@t3tools/contracts` tests, then `effect-tsgo tsrs --noEmit` over `apps/web` and each workspace package it imports, on every pull request and every push to `main`. |
 
 Both are fork-only — upstream has no equivalent of either, so there is nothing
 for a merge to conflict with.
@@ -154,7 +154,7 @@ has added four in five months. The check in
 [the merge inventory](../../docs/fork/upstream-merge-inventory.md) catches it.
 
 Until upstream's CI is restored, the rest of verification is local and manual:
-`pnpm test && pnpm lint && pnpm fmt:check`. The two workflows above do not stand
+`pnpm test && pnpm check`. The two workflows above do not stand
 in for it. Between them they prove that the workspace typechecks, that
 `apps/web` builds, and that the nginx config parses — **no test runs anywhere
 but a developer's machine**, and neither lint nor formatting is enforced on

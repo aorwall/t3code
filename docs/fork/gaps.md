@@ -422,7 +422,10 @@ what a person loses, which is the part the derivation cannot tell you:
   `projectSettingsOverrides` record (#11176, a per-project patch over seventeen
   scopable keys). Both read fine and neither can be saved, which is the same
   refusal one level deeper rather than a new gap — see _Capabilities are
-  reported_ for the capability half. The 2026-09-17 merge added upstream #12175,
+  reported_ for the capability half. The 2026-12-12 merge added
+  `backgroundCompactionEnabled` (#52992), the Labs page's Background compaction
+  row; it sits inside the `FEATURES.serverBehaviorSettings` gate with
+  `background-compaction-beta` in `FEATURE_BY_SETTINGS_SEARCH_ID`. The 2026-09-17 merge added upstream #12175,
   which turns every keybinding command into a searchable row pointing at
   `/settings/keybindings`; `settingsPathEnabled` keeps the page out of the
   sidebar and `settings.tsx`'s `beforeLoad` redirects a typed URL, but the rows
@@ -579,7 +582,11 @@ what a person loses, which is the part the derivation cannot tell you:
   goes out as the viewer, and its settings UI mounts inside
   `ConnectionsSettings.tsx`, which `FEATURES.connections` hides. **Per-file
   viewed state** (upstream #7721) has no store on the backend, so the panel's
-  viewed marks fail. The served methods keep their `UnsupportedMethodError`
+  viewed marks fail. **Merge queue state** (upstream #53898, 2026-12-12 merge)
+  is optional `mergeQueue` on `PullRequestSummary` and `PullRequestDetail`;
+  Moatless sends none, so a queued pull request shows as plainly open.
+  `git grep -n mergeQueue /opt/moatless/workspace/moatless/crates/t3code` finding
+  the field is the check; nothing to delete here. The served methods keep their `UnsupportedMethodError`
   member because the family shares `PullRequestRpcError` with the refused
   ones; the `pull-requests-*-shared-union` exceptions in `inventory.json`
   declare that, and retire together when the rest is served.
@@ -2840,6 +2847,23 @@ every `gt` call as a tagged template (`` gt`Add project` ``,
 form still exists upstream. Fork copy inside upstream files that is already
 wrapped follows the new form; write any new fork `gt` that way.
 
+### `vi.mock` in fork-only suites
+
+Upstream's `t3code/no-mock-soup-in-tests` lint rule arrived in the 2026-12-12
+merge with an allowlist of upstream's own legacy suites
+(`oxlint-plugin-t3code/legacy-mock-soup-allowlist.json`). Four fork-only test
+files mock modules with `vi.mock`: `apps/web/src/AppRoot.test.tsx`,
+`apps/web/src/browser/WebBrowserHost.test.tsx`,
+`apps/web/src/components/preview/PreviewView.frame.browser.test.tsx` and
+`apps/web/src/fork/MoatlessArtifactChip.browser.test.tsx`. They still run and
+pass; what is missing is the shape upstream asks for — pure logic with no
+mocks, or a real-app scenario — so a mocked module can drift from the real one
+without the test noticing. Holding it open: the `// Fork: fork-only suites`
+override in the root `vite.config.ts`, which turns the rule off for those four
+paths. Shrink it a file at a time: rewrite the file without `vi.mock`, delete
+its path from the override, and `vp run check <path>` is the check. When the
+list is empty, delete the override and its bullet under Root Vite Lint Delta.
+
 ### Upstream's GitHub star prompt asks Moatless users to star T3 Code
 
 Upstream's `apps/web/src/components/GitHubStarPrompt.tsx` (#27832, #29922),
@@ -2897,7 +2921,7 @@ run, which is how the two Effect-rule suppressions this fork carried reached
 The disabling was deliberate — upstream's CI targets GitHub-hosted runners that
 do not start in this fork, and re-enabling `ci.yml` as-is would fail on the
 runner label alone. A fork-owned check job on `staging-runners-large` running
-`pnpm typecheck`, `pnpm lint` and `pnpm test` is the missing piece, and it needs
+`pnpm check` and `pnpm test` is the missing piece, and it needs
 the raised heap noted below.
 
 ### Three surfaces are decided out and still in the tree
@@ -3256,7 +3280,7 @@ matches the lockfile's (`ls /opt/playwright-browsers` lists the revision
 
 ### The full suite needs a raised heap
 
-`pnpm test` and `pnpm typecheck` OOM on an 8-core sandbox under `vp`'s default
+`pnpm test` and `pnpm check` OOM on an 8-core sandbox under `vp`'s default
 concurrency. Exit code 137 from a package is the OOM killer and not a failure —
 each one passes run on its own, and `nativeReviewDiffHighlighter` in
 `apps/mobile` fails only under that pressure.
@@ -3265,9 +3289,9 @@ each one passes run on its own, and `nativeReviewDiffHighlighter` in
 prerequisite for the CI job above.
 
 Lowering concurrency in the repo is the tempting fix and is not ours to make.
-Root `package.json` has no fork delta at all, and upstream already caps
-`typecheck` at `--concurrency-limit 2` while leaving `test` uncapped — so the
-asymmetry is a choice upstream made with the flag in hand, not an oversight.
+Root `package.json` has no fork delta at all, and upstream leaves `test` at
+`vp`'s default concurrency with the flag in hand, so it is a choice, not an
+oversight. (`pnpm check` peaked at 13 GiB of anonymous memory on 2026-12-12.)
 Capping `test` here would open a fresh delta on a hot upstream file to pay for
 one machine size. Raise it upstream, or keep it in the environment.
 

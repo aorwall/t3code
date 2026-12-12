@@ -487,18 +487,25 @@
   ],
   "duplicateAddExceptions": [
     {
-      "id": "thread-list-pinned-conjuncts",
-      "path": "packages/client-runtime/src/state/threadList.ts",
-      "line": "!isPinned &&",
-      "reason": "Two different conditions in `partitionThreadList`: the fork's pin-outranks-settlement conjunct on `isSettled`, and upstream's `working` expression, which upstream split across lines when it added `!thread.group` (2026-12). Neither is a copy of the other.",
-      "retiredWhen": "Settlement moves to Moatless and the fork's `!isPinned` conjunct on `isSettled` is deleted."
-    },
-    {
       "id": "right-panel-store-diff-only-assertion",
       "path": "apps/web/src/rightPanelStore.test.ts",
       "line": "surfaces: [{ id: \"diff\", kind: \"diff\" }],",
       "reason": "Two different tests end on the same expected surface list: the fork's persisted-state test that drops an unknown active surface kind, and upstream's `reconcileFileSurfaces` write-count test (2026-12). Neither is a copy of the other.",
       "retiredWhen": "Either test changes its expected surface list or is deleted."
+    },
+    {
+      "id": "messages-timeline-bare-null-branch",
+      "path": "apps/web/src/components/chat/MessagesTimeline.logic.ts",
+      "line": "? null",
+      "reason": "A bare ternary branch in two unrelated expressions: upstream's zen-mode `turnGroups` (2026-12) and the fork's `messageRunNumber` parse of a Moatless run id. Neither is a copy of the other.",
+      "retiredWhen": "Either expression stops ending a line on `? null`."
+    },
+    {
+      "id": "thread-shell-test-subagent-lineage",
+      "path": "packages/client-runtime/src/state/threadShell.test.ts",
+      "line": "relationshipToParent: \"subagent\",",
+      "reason": "Two different tests build a subagent thread's lineage: upstream's provider-native subagent test (2026-12) and a fork test further down. The objects differ and sit at different indentation.",
+      "retiredWhen": "Either test stops building a subagent lineage this way or is deleted."
     }
   ],
   "pathPolicy": [
@@ -519,9 +526,9 @@
     },
     {
       "id": "sidebar-thread-group-differences",
-      "paths": ["apps/web/src/components/sidebar/SidebarThreadGroup.tsx"],
+      "paths": ["apps/web/src/components/sidebar/SidebarThreadRow.tsx"],
       "verdict": "converged",
-      "note": "Take upstream, then keep `differences` wrapped in `moatlessGroupDifferences(groupDifferences(...))` (apps/web/src/fork/moatlessGroupDifferences.ts, 193f8495ec2): a grouped row on Moatless shows the project where upstream shows the environment. The rest of the outline, including upstream's `collapseKey(section, groupId)`, stays upstream's."
+      "note": "Take upstream, then keep the one conjunct in `withoutFolderItems` that lets an `outline` row keep its `projectName` token when `moatlessApiAvailable()`: on Moatless a thread group spans projects, so a grouped row names its project when the viewer's row layout does. Upstream's grouped rows follow the sidebar row layout since #51379 (2026-12-11), which retired the fork's `moatlessGroupDifferences` recast together with upstream's exported `groupDifferences`."
     },
     {
       "id": "shell-wire-policy-fork-fields",
@@ -997,7 +1004,7 @@
       "paths": [".github/workflows/ci.yml"],
       "verdict": "converged",
       "delta": "Moatless Spec Check Delta",
-      "note": "The one exception to the entry below. Take upstream, then re-apply the single `Check the Moatless API description is current` step after `vpr typecheck` in the Typecheck job. Nothing else in this file is fork-owned."
+      "note": "The one exception to the entry below. Take upstream, then re-apply the single `Check the Moatless API description is current` step after `vpr check` in the Lint job. Nothing else in this file is fork-owned."
     },
     {
       "id": "upstream-workflows",
@@ -1202,7 +1209,7 @@
       "id": "agent-context-budget",
       "paths": ["apps/server/src/provider/agentContextBudget.json"],
       "verdict": "converged",
-      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29, 2026-12-02, 2026-12-03, 2026-12-08 and 2026-12-10). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
+      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29, 2026-12-02, 2026-12-03, 2026-12-08, 2026-12-10 and 2026-12-12). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
     },
     {
       "id": "fork-additive-web-files",
@@ -1328,7 +1335,7 @@
         "apps/desktop/vite.config.ts"
       ],
       "verdict": "theirs",
-      "note": "The fork typechecks the way upstream does: `effect-tsgo tsrs --noEmit` from upstream's pinned `@effect/tsgo`, with no `typescript` package (#31028). It kept TypeScript 7 `tsc` plus `effect-tsgo patch` until the 2026-11-05 merge, when a maintainer chose upstream's checker so the toolchain stops costing a decision every merge (soaplabs/t3code#276). Take upstream's toolchain changes whole. The fork-only `packages/moatless-api` follows the same `typecheck` script, and `.github/workflows/typecheck.yml` runs `pnpm typecheck` with no `prepare` step."
+      "note": "The fork typechecks the way upstream does: `effect-tsgo tsrs --noEmit` from upstream's pinned `@effect/tsgo`, with no `typescript` package (#31028). It kept TypeScript 7 `tsc` plus `effect-tsgo patch` until the 2026-11-05 merge, when a maintainer chose upstream's checker so the toolchain stops costing a decision every merge (soaplabs/t3code#276). Take upstream's toolchain changes whole. Since #53461 (2026-12-11) upstream type-checks in `vpr check` and no package has a `typecheck` script, the fork-only `packages/moatless-api` included; `.github/workflows/typecheck.yml` runs `effect-tsgo tsrs --noEmit` in `apps/web` and each workspace package it imports, one at a time, because `vpr check` does not fit its 8 GiB runner."
     },
     {
       "id": "terminal-drawer-open-in-editor",
@@ -1350,7 +1357,7 @@
       "paths": ["vite.config.ts"],
       "verdict": "converged",
       "delta": "Root Vite Lint Delta",
-      "note": "Take upstream, then apply Root Vite Lint Delta: one lint override that turns `t3code/no-low-value-comments` off for packages/moatless-api/src/generated/**. Nothing else in the file is fork-owned."
+      "note": "Take upstream, then apply Root Vite Lint Delta: four `// Fork:` lint overrides — `t3code/no-untranslated-copy` off for the fork's own copy, `t3code/no-low-value-comments` off for packages/moatless-api/src/generated/**, `effecttsgo/global-fetch` and `effecttsgo/extends-native-error` off for packages/moatless-api/**, and `t3code/no-mock-soup-in-tests` off for four named fork-only test files. Nothing else in the file is fork-owned."
     },
     {
       "id": "primary-environment-index",

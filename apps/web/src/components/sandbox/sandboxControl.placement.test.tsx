@@ -12,6 +12,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { GTProvider, initializeGT } from "gt-react";
 
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "~/i18n/locales";
+import { OwnerWindowContext } from "~/lib/ownerWindow";
 import type { RightPanelSurface } from "~/rightPanelStore";
 import { RightPanelTabs } from "../RightPanelTabs";
 
@@ -27,6 +28,9 @@ const BODY_BOUNDARY = "data-right-panel-surface-content";
 // A surface that lives inside the workspace, so a stopped sandbox empties it.
 const DIFF_SURFACE: RightPanelSurface = { id: "diff", kind: "diff" };
 
+// This suite renders on the server, where `useOwnerWindow`'s `window` fallback does not exist.
+const SERVER_WINDOW = { document: { querySelector: () => null } } as unknown as Window;
+
 function render(options: {
   surfaceDisabled: boolean;
   surfaces?: readonly RightPanelSurface[];
@@ -35,53 +39,55 @@ function render(options: {
 }) {
   return renderToStaticMarkup(
     <GTProvider locale={DEFAULT_LOCALE} translations={{}}>
-      <RightPanelTabs
-        mode="inline"
-        keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
-        getShortcutContext={() => ({
-          terminalFocus: false,
-          terminalOpen: false,
-          previewFocus: false,
-          previewOpen: false,
-          isWeb: true,
-          isDesktop: false,
-        })}
-        environmentId={null}
-        surfaces={options.surfaces ?? []}
-        activeSurfaceId={options.activeSurfaceId ?? null}
-        pendingSurfaceIds={new Set()}
-        previewSessions={NO_SESSIONS}
-        desktopByTabId={{}}
-        terminalLabelsById={new Map()}
-        onActivate={() => undefined}
-        onCloseSurface={() => undefined}
-        onCloseOtherSurfaces={() => undefined}
-        onCloseSurfacesToRight={() => undefined}
-        onCloseAllSurfaces={() => undefined}
-        onCloseSelectedSurfaces={() => undefined}
-        onCopyFilePath={() => undefined}
-        onAddBrowser={() => undefined}
-        onAddBrowserInProfile={() => undefined}
-        onAddTerminal={() => undefined}
-        onAddPullRequest={() => undefined}
-        onAddPullRequests={() => undefined}
-        onAddDiff={() => undefined}
-        onAddFiles={() => undefined}
-        onAddDevice={() => undefined}
-        onAddSandbox={"onAddSandbox" in options ? options.onAddSandbox : () => undefined}
-        browserAvailable
-        terminalAvailable
-        diffAvailable
-        filesAvailable
-        pullRequestAvailable
-        pullRequestsAvailable
-        deviceAvailable
-        surfaceDisabled={options.surfaceDisabled}
-        surfaceDisabledReason="Start the sandbox to use right-panel surfaces."
-        sandboxControl={<span {...{ [CONTROL_MARKER]: "" }} />}
-      >
-        <div>content</div>
-      </RightPanelTabs>
+      <OwnerWindowContext value={SERVER_WINDOW}>
+        <RightPanelTabs
+          mode="inline"
+          keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+          getShortcutContext={() => ({
+            terminalFocus: false,
+            terminalOpen: false,
+            previewFocus: false,
+            previewOpen: false,
+            isWeb: true,
+            isDesktop: false,
+          })}
+          environmentId={null}
+          surfaces={options.surfaces ?? []}
+          activeSurfaceId={options.activeSurfaceId ?? null}
+          pendingSurfaceIds={new Set()}
+          previewSessions={NO_SESSIONS}
+          desktopByTabId={{}}
+          terminalLabelsById={new Map()}
+          onActivate={() => undefined}
+          onCloseSurface={() => undefined}
+          onCloseOtherSurfaces={() => undefined}
+          onCloseSurfacesToRight={() => undefined}
+          onCloseAllSurfaces={() => undefined}
+          onCloseSelectedSurfaces={() => undefined}
+          onCopyFilePath={() => undefined}
+          onAddBrowser={() => undefined}
+          onAddBrowserInProfile={() => undefined}
+          onAddTerminal={() => undefined}
+          onAddPullRequest={() => undefined}
+          onAddPullRequests={() => undefined}
+          onAddDiff={() => undefined}
+          onAddFiles={() => undefined}
+          onAddDevice={() => undefined}
+          onAddSandbox={"onAddSandbox" in options ? options.onAddSandbox : () => undefined}
+          browserAvailable
+          terminalAvailable
+          diffAvailable
+          filesAvailable
+          pullRequestAvailable
+          pullRequestsAvailable
+          deviceAvailable
+          surfaceDisabled={options.surfaceDisabled}
+          surfaceDisabledReason="Start the sandbox to use right-panel surfaces."
+          sandboxControl={<span {...{ [CONTROL_MARKER]: "" }} />}
+        >
+          <div>content</div>
+        </RightPanelTabs>
+      </OwnerWindowContext>
     </GTProvider>,
   );
 }

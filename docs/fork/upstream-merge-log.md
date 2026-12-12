@@ -5227,3 +5227,50 @@ bullet here that no one will read again.
   The `t3` files beside the fork's server delta were then run on their own:
   12 files, 366 tests, all pass. Commit bypassed the known knip pre-commit
   failure.
+
+## 2026-12-12 — upstream 3cc5aa270d
+
+- Upstream: `3cc5aa270d` from base `4636f3e471` (`380` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `1752` files from `git diff HEAD^1 HEAD` against `1744` in the
+  upstream range; the gap is `cli/pair.ts` and its test (`deletedUpstreamPaths`,
+  kept deleted) on one side, and on the other the fork-side follow-ups below
+  plus the retired `moatlessGroupDifferences` files. Fork delta `827` files.
+- Conflicts: 40. 22 i18n catalogs: upstream's, regenerated, fork keys restored
+  from `main` by hash; `i18n:check` green. `ci.yml`: upstream's, spec-check
+  step re-applied after `vpr check` in Lint (the Typecheck step is gone).
+  `AGENTS.md`: fork's, restating upstream's one new fact (types now in
+  `vp run check`). `agentContextBudget.json`: upstream's with
+  `mcpToolListJsonBytes` 64276 (upstream + 108). `cli/pair.*`: kept deleted.
+  `SecretRequestCard.tsx`: upstream's redesigned form with the task-secret
+  controls re-applied. `SidebarThreadGroup.tsx`: upstream's whole — #51379
+  made `groupDifferences` private and grouped rows follow the row layout, so
+  the `moatlessGroupDifferences` delta retired; the entry now covers the one
+  `projectName` conjunct left in `SidebarThreadRow.tsx`. `LabsSettingsPanel`:
+  new Background compaction row inside the `serverBehaviorSettings` gate.
+  `_chat.settings.tsx`: fork gate, then upstream's `redirectSettingsEntry`.
+  The rest (ChatMarkdown, ChatView, RightPanelTabs, Sidebar, ThreadContextChip,
+  ThreadPreviewMiniPlayer, ProviderSettingsPanel, ProjectActionsSettings):
+  both sides kept, fork gates on upstream's new shape. Lockfile auto-merged
+  with fork edges intact; `--frozen-lockfile` green.
+- Follow-through for #53461 (per-package `typecheck` dropped for `vpr check`):
+  `verify.mjs` runs `pnpm check` in place of `lint` + `typecheck`;
+  `typecheck.yml` runs `effect-tsgo tsrs --noEmit` per project over
+  `@t3tools/web...` (`vpr check` peaked at 10–13 GiB, the runner has 8);
+  `moatless-api` loses its `typecheck` script; two new fork lint overrides in
+  the root `vite.config.ts` (Root Vite Lint Delta), one of them a new
+  [gap](./gaps.md#vimock-in-fork-only-suites). `openThreadBeside.ts` passes
+  upstream's new `fromPopout` argument.
+- Duplicate adds: two false positives declared as exceptions; the
+  `thread-list-pinned-conjuncts` exception retired as stale.
+- Sweep: 4 hits (mobile relay restore, a server story spec, relay migrations).
+  All false positives. No new workflows.
+- Union buckets: no ADD, no DROP. Gaps extended: Background compaction under
+  editing server settings, merge-queue state under pull requests.
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build green. Tests: `@t3tools/web`'s
+  `sandboxControl.placement.test.tsx` broke on upstream's `useOwnerWindow` in a
+  server render, fixed and green alone. Remaining failures are registered
+  sandbox gaps: `@t3tools/shared` `AgentScope` (OOM score), and in `t3`
+  `GitVcsDriver*`, `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+  `AntigravityRuntimeHealth`, `ProjectionStore`, `Orchestrator.control-reads`.

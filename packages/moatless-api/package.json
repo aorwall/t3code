@@ -19,7 +19,6 @@
   "scripts": {
     "generate": "orval",
     "spec:check": "node scripts/checkSpecFreshness.mjs",
-    "typecheck": "effect-tsgo tsrs --noEmit",
     "test": "vp test run"
   },
   "devDependencies": {

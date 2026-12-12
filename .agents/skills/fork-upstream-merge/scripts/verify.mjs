@@ -64,8 +64,13 @@ const STEPS = [
     what: "the committed lockfile against every workspace manifest",
   },
   { name: "fmt:check", argv: ["pnpm", "fmt:check"], what: "formatting" },
-  { name: "lint", argv: ["pnpm", "lint"], what: "lint rules" },
-  { name: "typecheck", argv: ["pnpm", "typecheck"], what: "types across every workspace" },
+  {
+    // Upstream's one pass for lint rules, the Effect diagnostics and types; it replaced
+    // the per-package `typecheck` scripts and the root `lint` script.
+    name: "check",
+    argv: ["pnpm", "check"],
+    what: "lint rules, Effect diagnostics and types across every workspace",
+  },
   {
     // The only step running a real bundler; upstream's `t3code:third-party-licenses` plugin runs in
     // `generateBundle` and hard-fails on any bundled package with an unresolvable license, which
