@@ -525,6 +525,7 @@ function ProjectScriptEditorForm({
                 </Popover>
                 <Input
                   id="script-name"
+                  dir="auto"
                   ref={nameInputRef}
                   placeholder={gt({ context: "example action name" })`Test`}
                   value={name}

@@ -101,7 +101,10 @@ field does not show, Acks stay per-frame, and the environment is treated as
 unmeasured) and `sessionKeyPairing` and `runScopedThreadWait`
 (upstream, 2026-12-09: pairing codes bound to a DPoP session key over T3
 Connect, #51174; `t3_thread_wait` naming the waited run's own answer, #50798;
-absent, pairing falls back to a bearer, and waits keep the older result rule) — so
+absent, pairing falls back to a bearer, and waits keep the older result rule) and
+`agentMcpServerUpdates` (upstream, 2026-12-13: turning one agent MCP server off
+on `/settings/tools` writes `setAgentMcpServerOff` rather than the whole list,
+#54291; absent, `ToolsSettingsPanel.tsx` writes the whole list) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
@@ -361,7 +364,13 @@ what a person loses, which is the part the derivation cannot tell you:
   `useHasMcpGatewayEnvironment`, which hides `/settings/tools` while
   `settings.mcpGatewayEnabled` is not `true` — Moatless never sends it.
   Closes when Moatless dispatches the gateway family; delete the six union
-  entries and the settings-search id then.
+  entries and the settings-search id then. The 2026-12-13 merge moved MCP
+  startup failures from a chat notice to a Settings warning (#54291), fed by
+  each provider's `mcpStartupFailures` on the server config
+  (`mcpFailuresByEnvironmentAtom` in `apps/web/src/state/presentation.ts`), and
+  changed `mcpGateway.signOut`'s payload to `McpGatewaySignOutInput`
+  (`removingFrom`). Moatless sends no `mcpStartupFailures`, so a sandbox
+  agent's failed MCP server is reported nowhere in the client.
 - **Rendered HTML following the app theme** — the 2026-12-02 merge added
   `subscribeHtmlPreviewTheme` (#45877), a stream that pushes the app's light or
   dark theme into an HTML file rendered from the thread, so its CSS variables

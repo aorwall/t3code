@@ -492,20 +492,6 @@
       "line": "surfaces: [{ id: \"diff\", kind: \"diff\" }],",
       "reason": "Two different tests end on the same expected surface list: the fork's persisted-state test that drops an unknown active surface kind, and upstream's `reconcileFileSurfaces` write-count test (2026-12). Neither is a copy of the other.",
       "retiredWhen": "Either test changes its expected surface list or is deleted."
-    },
-    {
-      "id": "messages-timeline-bare-null-branch",
-      "path": "apps/web/src/components/chat/MessagesTimeline.logic.ts",
-      "line": "? null",
-      "reason": "A bare ternary branch in two unrelated expressions: upstream's zen-mode `turnGroups` (2026-12) and the fork's `messageRunNumber` parse of a Moatless run id. Neither is a copy of the other.",
-      "retiredWhen": "Either expression stops ending a line on `? null`."
-    },
-    {
-      "id": "thread-shell-test-subagent-lineage",
-      "path": "packages/client-runtime/src/state/threadShell.test.ts",
-      "line": "relationshipToParent: \"subagent\",",
-      "reason": "Two different tests build a subagent thread's lineage: upstream's provider-native subagent test (2026-12) and a fork test further down. The objects differ and sit at different indentation.",
-      "retiredWhen": "Either test stops building a subagent lineage this way or is deleted."
     }
   ],
   "pathPolicy": [
@@ -1537,13 +1523,8 @@
     {
       "id": "thread-group-rows-show-project",
       "name": "Grouped sidebar rows always show the project and model",
-      "paths": [
-        "apps/web/src/fork/moatlessGroupDifferences.ts",
-        "apps/web/src/fork/moatlessGroupDifferences.test.ts",
-        "apps/web/src/components/sidebar/SidebarThreadGroup.tsx",
-        "apps/web/src/components/sidebar/SidebarThreadRow.tsx"
-      ],
-      "mustSurvive": "Against Moatless, a row under a thread group always shows its project name where upstream shows its environment, then its model, on a second line, whether or not they differ in the group, and a row whose model is Moatless's placeholder `unknown` shows the provider icon without a model name; a T3 server keeps upstream's layout. The SidebarThreadGroup.tsx delta is one import and `moatlessGroupDifferences(...)` around upstream's `groupDifferences` call; the SidebarThreadRow.tsx delta is the `variant === \"outline\"` exception for `projectName` in `withoutFolderItems` and the `unknown` check on the `agents` token's model name."
+      "paths": ["apps/web/src/components/sidebar/SidebarThreadRow.tsx"],
+      "mustSurvive": "Against Moatless, a row under a thread group (`variant === \"outline\"`) keeps its `projectName` layout item where upstream (#51379, which made `groupDifferences` private and has grouped rows follow the row layout) drops it inside a folder; a T3 server keeps upstream's layout. The SidebarThreadRow.tsx delta is the `(variant === \"outline\" && moatlessApiAvailable())` conjunct on the `projectName` token filter."
     },
     {
       "id": "thread-pull-requests-by-repository",
@@ -1844,10 +1825,9 @@
         "apps/web/src/components/Sidebar.tsx",
         "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
         "apps/web/src/components/settings/SidebarRowLayoutRow.tsx",
-        "apps/web/src/fork/moatlessGroupDifferences.ts",
         "apps/web/src/moatless/session.ts"
       ],
-      "mustSurvive": "A Moatless sidebar lists work other people started — a public Task, a Task an admin can read, a Task followed by opening its link — so a row that is not yours says whose it is. `ownerName` on `OrchestrationThreadShell` carries the display name, and the card row shows it in the place of the `environment` layout item, with a user icon, in that item's wide or compact form and on whichever line the viewer put it, with the whole name on the owner line of the row tooltip. Against Moatless that item never shows the environment: a row of the viewer's own names the viewer, from `useMoatlessViewerName` (the `/api/v1/auth/me` session, name else login, as Moatless spells `ownerName`), and the row-layout editor in Settings names the item Owner, with a user icon. A row under a thread group (`variant === \"outline\"`) names only somebody else: `moatlessGroupDifferences` places `environment:wide` on its detail line, between the project and the model, and it renders nothing for the viewer's own thread. The server decides when to send it: the client is never told which user it is signed in as, so Moatless emits the name only when the Task's owner — the access rule's own `COALESCE(owner_user_id, created_by)` — is not the viewer, and null otherwise. Absence and null both mean \"yours, or a server that does not send it\", so no capability gates this: a row with no name renders exactly as it did before. The slim settled and snoozed rows are deliberately left without it; they carry no provider glyph either, and their point is a quiet tail."
+      "mustSurvive": "A Moatless sidebar lists work other people started — a public Task, a Task an admin can read, a Task followed by opening its link — so a row that is not yours says whose it is. `ownerName` on `OrchestrationThreadShell` carries the display name, and the card row shows it in the place of the `environment` layout item, with a user icon, in that item's wide or compact form and on whichever line the viewer put it, with the whole name on the owner line of the row tooltip. Against Moatless that item never shows the environment: a row of the viewer's own names the viewer, from `useMoatlessViewerName` (the `/api/v1/auth/me` session, name else login, as Moatless spells `ownerName`), and the row-layout editor in Settings names the item Owner, with a user icon. A row under a thread group (`variant === \"outline\"`) names only somebody else: `ownerName` falls back to the viewer's name only outside a group, so the item renders nothing for the viewer's own grouped thread. The server decides when to send it: the client is never told which user it is signed in as, so Moatless emits the name only when the Task's owner — the access rule's own `COALESCE(owner_user_id, created_by)` — is not the viewer, and null otherwise. Absence and null both mean \"yours, or a server that does not send it\", so no capability gates this: a row with no name renders exactly as it did before. The slim settled and snoozed rows are deliberately left without it; they carry no provider glyph either, and their point is a quiet tail."
     },
     {
       "id": "host-run-scripts",
