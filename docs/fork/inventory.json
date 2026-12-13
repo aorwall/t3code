@@ -492,20 +492,6 @@
       "line": "surfaces: [{ id: \"diff\", kind: \"diff\" }],",
       "reason": "Two different tests end on the same expected surface list: the fork's persisted-state test that drops an unknown active surface kind, and upstream's `reconcileFileSurfaces` write-count test (2026-12). Neither is a copy of the other.",
       "retiredWhen": "Either test changes its expected surface list or is deleted."
-    },
-    {
-      "id": "messages-timeline-bare-null-branch",
-      "path": "apps/web/src/components/chat/MessagesTimeline.logic.ts",
-      "line": "? null",
-      "reason": "A bare ternary branch in two unrelated expressions: upstream's zen-mode `turnGroups` (2026-12) and the fork's `messageRunNumber` parse of a Moatless run id. Neither is a copy of the other.",
-      "retiredWhen": "Either expression stops ending a line on `? null`."
-    },
-    {
-      "id": "thread-shell-test-subagent-lineage",
-      "path": "packages/client-runtime/src/state/threadShell.test.ts",
-      "line": "relationshipToParent: \"subagent\",",
-      "reason": "Two different tests build a subagent thread's lineage: upstream's provider-native subagent test (2026-12) and a fork test further down. The objects differ and sit at different indentation.",
-      "retiredWhen": "Either test stops building a subagent lineage this way or is deleted."
     }
   ],
   "pathPolicy": [
@@ -1537,9 +1523,7 @@
     {
       "id": "thread-group-rows-show-project",
       "name": "Grouped sidebar rows always show the project and model",
-      "paths": [
-        "apps/web/src/components/sidebar/SidebarThreadRow.tsx"
-      ],
+      "paths": ["apps/web/src/components/sidebar/SidebarThreadRow.tsx"],
       "mustSurvive": "Against Moatless, a row under a thread group (`variant === \"outline\"`) keeps its `projectName` layout item where upstream (#51379, which made `groupDifferences` private and has grouped rows follow the row layout) drops it inside a folder; a T3 server keeps upstream's layout. The SidebarThreadRow.tsx delta is the `(variant === \"outline\" && moatlessApiAvailable())` conjunct on the `projectName` token filter."
     },
     {

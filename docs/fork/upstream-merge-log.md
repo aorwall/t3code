@@ -5274,3 +5274,41 @@ bullet here that no one will read again.
   sandbox gaps: `@t3tools/shared` `AgentScope` (OOM score), and in `t3`
   `GitVcsDriver*`, `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
   `AntigravityRuntimeHealth`, `ProjectionStore`, `Orchestrator.control-reads`.
+
+## 2026-12-13 — upstream 8e055e0507
+
+- Upstream: `8e055e0507` from base `3cc5aa270d` (`296` commits). Branch point:
+  `main`; no open merge PR. Preflight: two stale entries,
+  `thread-group-rows-show-project` and `thread-owner-name`, still named the
+  `moatlessGroupDifferences` files the 2026-12-12 merge retired; re-pointed
+  (and their `mustSurvive` rewritten to the surviving deltas) before merging.
+- Landed: `829` files from `git diff HEAD^1 HEAD` against `828` in the
+  upstream range; the gap is `docs/fork/inventory.json` (the stale exception
+  removal below). Fork delta `827` files.
+- Conflicts: 32. 22 i18n catalogs: upstream's, regenerated, fork keys restored
+  from `main` by hash; `i18n:check` green. `orchestrationV2.ts`: upstream's
+  `turnItemSchema()` refactor (one schema for both timestamp forms) with
+  `origin` re-added on `user_message`. `threadShell.ts`: fork listing filter
+  kept, upstream's `liveDestinationCopies` conjunct added; its test runs the
+  fork's `childTask` through upstream's new `quietThreadShellsAtom` assertions.
+  `agentContextBudget.json`: upstream's with `mcpToolListJsonBytes` 64273
+  (upstream + 108). `ProjectScriptsControl`, `ArchivedThreadsPanel`,
+  `ProjectSettingsPanel`, `ProviderInstanceCard`, `TimelineWorkGroupRows`:
+  upstream's RTL `dir`/`textDirection` changes under the fork's gates, `task`
+  badge, archived-thread `Link` and `isStartingRun`. Lockfile: upstream's,
+  re-derived by `install.mjs`; fork edges present.
+- Duplicate adds: none. `messages-timeline-bare-null-branch` and
+  `thread-shell-test-subagent-lineage` exceptions retired as stale (both
+  collisions are now in the merge-base).
+- Sweep: 5 hits (mobile T3 Connect welcome screens, `ic_t3_cloud.xml`). All
+  false positives — mobile is not a fork surface. No new workflows.
+- Union buckets: no ADD, no DROP. Gaps extended: `agentMcpServerUpdates` under
+  reported capabilities; MCP startup failures and the `mcpGateway.signOut`
+  payload under the MCP gateway item.
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build green. Tests: `@t3tools/web`
+  `KeybindingsSettings.browser.test.tsx` failed the package retry and passed
+  alone. Remaining failures are registered sandbox gaps, the same set as
+  2026-12-12: `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`,
+  `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+  `AntigravityRuntimeHealth`, `ProjectionStore`, `Orchestrator.control-reads`.
