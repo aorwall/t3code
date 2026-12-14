@@ -13,6 +13,8 @@ export const SANDBOX_SETUP_OFFERS_WORK_LOCALLY = false;
 
 export function sandboxSetupStageLabel(id: WorktreeSetupStageId): string {
   switch (id) {
+    case "check-project":
+      return "Check project and base branch";
     case "fetch":
       return "Start sandbox";
     case "checkout":

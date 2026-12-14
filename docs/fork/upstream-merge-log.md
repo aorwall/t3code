@@ -5312,3 +5312,44 @@ bullet here that no one will read again.
   2026-12-12: `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`,
   `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
   `AntigravityRuntimeHealth`, `ProjectionStore`, `Orchestrator.control-reads`.
+
+## 2026-12-14 — upstream a53baa8e05
+
+- Upstream: `a53baa8e05` from base `8e055e0507` (`301` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `856` files from `git diff HEAD^1 HEAD` against `854` in the
+  upstream range; the gap is `apps/web/src/fork/sandboxSetup.ts` (the
+  `check-project` label below) and `docs/fork/inventory.json`. Fork delta
+  `827` files.
+- Conflicts: 25. 22 i18n catalogs: upstream's, regenerated, fork keys restored
+  from `main` by hash; `i18n:check` green. `agentContextBudget.json`:
+  upstream's with `mcpToolListJsonBytes` 64285 (upstream + 108).
+  `LabsSettingsPanel.tsx`: both import blocks; upstream's new Labs warning
+  wraps the panel and the `FEATURES.serverBehaviorSettings` fragment is
+  intact. `SecretRequestCard.tsx`: upstream's privacy popover, with
+  `privacyNote` still following the "Save to my secrets" choice, and upstream's
+  new `secretRequestPrivacyLabel` taught the Moatless `storage` case in
+  `secretRequest.ts` so a user or global secret is not labelled "Hidden from
+  agent". Lockfile: upstream's, re-derived by `install.mjs`.
+- Auto-merged: upstream added a `check-project` worktree-setup stage (#54929);
+  the fork's exhaustive `sandboxSetupStageLabel` switch got its case
+  ("Check project and base branch", upstream's wording, which its
+  `ChatView.browser.test.tsx` asserts). Two unlisted both-sides paths given entries:
+  `project-repositories-settings-gates`, `thread-details-pr-link-row-export`.
+- Duplicate adds: one false positive in `pl.json` (two keys share an array
+  tail), declared as `pl-catalog-shared-array-tail`.
+- Sweep: 2 hits (`PlaybackAudioSession.swift`, `fakeMuseHost.ts`). Both false
+  positives — mobile and the Muse provider are not fork surfaces. No new
+  workflows.
+- Union buckets: no ADD, no DROP. Gaps extended: `worktreeLaunchWithoutBaseRef`
+  and `gitLabIssueSummaries` under reported capabilities; `issues.summaries`
+  under issue trackers; the a53baa8e05 range under runtime fixes.
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build green. Tests: `@t3tools/web`
+  `ChatView.browser.test.tsx` failed alone on upstream's new #54929 case,
+  which reads upstream's "Worktree setup" card; re-pointed at the fork's
+  "Sandbox start" card (`upstream-tests-fork-assumptions`) and green alone.
+  Remaining failures are registered sandbox gaps, the same set as 2026-12-13:
+  `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`, `PeerLinks`,
+  `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+  `AntigravityRuntimeHealth`, `ProjectionStore`, `Orchestrator.control-reads`.

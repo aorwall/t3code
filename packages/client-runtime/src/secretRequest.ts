@@ -20,6 +20,20 @@ export type SecretRequestItem = Extract<
   { readonly type: "secret_request" }
 >;
 
+// Fork: a Moatless `storage` request is labelled like `secretRequestPrivacyNote` describes it.
+export const secretRequestPrivacyLabel = (
+  item: Pick<SecretRequestItem, "delivery" | "storage">,
+  resolve: M = mFallback,
+  saveToUserSecrets = false,
+) =>
+  item.storage !== undefined
+    ? item.storage.scope === "task" && !saveToUserSecrets
+      ? resolve(msg("Hidden from agent"))
+      : `Saved as ${item.storage.key}`
+    : item.delivery === "file"
+      ? resolve(msg("Agent access for 24h"))
+      : resolve(msg("Hidden from agent"));
+
 /** A `file` request lets the agent's commands read the value, so its card must not promise more. */
 // Fork: a Moatless request names its `storage`. A `user` or `global` secret reaches the agent's
 // environment; a `task` secret stays with this task and the agent only runs commands with it.

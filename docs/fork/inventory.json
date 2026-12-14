@@ -492,6 +492,13 @@
       "line": "surfaces: [{ id: \"diff\", kind: \"diff\" }],",
       "reason": "Two different tests end on the same expected surface list: the fork's persisted-state test that drops an unknown active surface kind, and upstream's `reconcileFileSurfaces` write-count test (2026-12). Neither is a copy of the other.",
       "retiredWhen": "Either test changes its expected surface list or is deleted."
+    },
+    {
+      "id": "pl-catalog-shared-array-tail",
+      "path": "apps/web/src/i18n/translations/pl.json",
+      "line": "\" na tym komputerze.\"",
+      "reason": "Two different message keys end on the same Polish array element: the `t3 auth pairing create` hint and upstream's manual-update message (2026-12). Generated catalog entries, neither a copy of the other.",
+      "retiredWhen": "Either message changes its Polish tail or leaves the catalog."
     }
   ],
   "pathPolicy": [
@@ -1186,6 +1193,18 @@
       "note": "Take upstream, then re-apply two additive deltas. The `editable` prop — optional, defaulting to upstream's always-editable behavior — wrapping the per-script Edit button in `{editable ? (…) : null}`, per the `project-script-editing-capability` inventory entry. And the `preview · :<port>` badge that reads `script.port` where upstream reads `previewUrl`, per `project-script-port-field`. Take upstream's own styling of the Edit button whole: it restyles this row steadily (#13029 moved it to `variant=\"ghost-muted\"` with an opacity-on-hover className), and the gate is a wrapper around whatever button upstream now ships, never a fork copy of it."
     },
     {
+      "id": "project-repositories-settings-gates",
+      "paths": ["apps/web/src/components/settings/ProjectRepositoriesSettings.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep two `FEATURES.projectManagement` gates, each marked `// Fork:`: a conjunct on the `scanQuery` condition, since Moatless refuses `workspace.scanFolders`, and a `FEATURES.projectManagement ? (…) : null` wrapper around upstream's Add folder button, since Moatless places a Workspace's repositories in its own configuration and refuses `trackFolders`. The button inside the wrapper is upstream's whole. Drop both when the backend serves those two methods."
+    },
+    {
+      "id": "thread-details-pr-link-row-export",
+      "paths": ["apps/web/src/components/chat/ThreadDetailsPrRows.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep `ThreadDetailsPrLinkRow` exported: `apps/web/src/fork/ThreadRepositoryPullRequestRows.tsx` imports it to group the rows by repository. The `export` keyword is the whole delta; when upstream renames or inlines the row, re-point the fork component at its replacement."
+    },
+    {
       "id": "git-vcs-driver-core-test",
       "paths": ["apps/server/src/vcs/GitVcsDriverCore.test.ts"],
       "verdict": "converged",
@@ -1195,7 +1214,7 @@
       "id": "agent-context-budget",
       "paths": ["apps/server/src/provider/agentContextBudget.json"],
       "verdict": "converged",
-      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29, 2026-12-02, 2026-12-03, 2026-12-08, 2026-12-10 and 2026-12-12). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
+      "note": "Take upstream, then re-run apps/server's AgentContextBudget.test.ts and set mcpToolListJsonBytes to what it measures. The fork's `ProjectScript.port` (packages/contracts/src/project.ts) appears in the t3_project_create and t3_project_update input schemas, so the fork's tool list is larger than upstream's by those bytes (108 at 2026-10-28, 2026-10-30, 2026-11-06, 2026-11-07, 2026-11-16, 2026-11-18, 2026-11-22, 2026-11-24, 2026-11-28, 2026-11-29, 2026-12-02, 2026-12-03, 2026-12-08, 2026-12-10, 2026-12-12 and 2026-12-14). The other two values are upstream's. Drop this entry when `port` leaves ProjectScript."
     },
     {
       "id": "fork-additive-web-files",
@@ -1249,10 +1268,11 @@
         "apps/web/src/components/ThreadTerminalDrawer.browser.test.tsx",
         "apps/web/src/components/chat/McpAppFrame.browser.test.tsx",
         "apps/web/src/components/chat/ThreadDetailsPanel.browser.test.tsx",
-        "apps/web/src/components/ChatView.previewAttach.browser.test.tsx"
+        "apps/web/src/components/ChatView.previewAttach.browser.test.tsx",
+        "apps/web/src/components/ChatView.browser.test.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep the `// Fork:` lines that make upstream's tests match fork behavior (2026-11-26 merge). In ThreadTerminalDrawer's test, the terminal metadata atom is faked as `TerminalMetadataState` (terminal-metadata-state), not the bare listing. In McpAppFrame's test, the update-the-server message is built from `APP_BASE_NAME` (moatless-branding), not \"T3 Code\". In ThreadDetailsPanel's test, `Panel` passes `activeProjectScriptsEditable={withScripts}`, because the fork offers t3.json actions only to an editable project (project-scripts-control). ChatView.browser.test.tsx left this entry on the 2026-12-06 merge: upstream deleted its only fork-adapted case (#49319), so it is upstream's verbatim. In ChatView.previewAttach's test (#46418, 2026-12-02 merge), `useSandboxAvailability` is mocked as ready, because the fake environment serves no sandbox status and the browser surface would otherwise stay behind the sandbox gate. Without them these upstream cases fail alone, which the full suite cannot tell apart from machine noise."
+      "note": "Take upstream, then keep the `// Fork:` lines that make upstream's tests match fork behavior (2026-11-26 merge). In ThreadTerminalDrawer's test, the terminal metadata atom is faked as `TerminalMetadataState` (terminal-metadata-state), not the bare listing. In McpAppFrame's test, the update-the-server message is built from `APP_BASE_NAME` (moatless-branding), not \"T3 Code\". In ThreadDetailsPanel's test, `Panel` passes `activeProjectScriptsEditable={withScripts}`, because the fork offers t3.json actions only to an editable project (project-scripts-control). ChatView.browser.test.tsx left this entry on the 2026-12-06 merge (#49319 deleted its fork-adapted case) and rejoined it on the 2026-12-14 merge: upstream's \"a first New worktree send reaches launch while Git status is pending\" (#54929) reads the setup card, so it looks for the fork's \"Sandbox start\" region and \"Check out repository\" stage rather than upstream's \"Worktree setup\" and \"Check out files\". In ChatView.previewAttach's test (#46418, 2026-12-02 merge), `useSandboxAvailability` is mocked as ready, because the fake environment serves no sandbox status and the browser surface would otherwise stay behind the sandbox gate. Without them these upstream cases fail alone, which the full suite cannot tell apart from machine noise."
     },
     {
       "id": "image-compression-test-budgets",
