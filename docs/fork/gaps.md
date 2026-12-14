@@ -104,7 +104,11 @@ Connect, #51174; `t3_thread_wait` naming the waited run's own answer, #50798;
 absent, pairing falls back to a bearer, and waits keep the older result rule) and
 `agentMcpServerUpdates` (upstream, 2026-12-13: turning one agent MCP server off
 on `/settings/tools` writes `setAgentMcpServerOff` rather than the whole list,
-#54291; absent, `ToolsSettingsPanel.tsx` writes the whole list) — so
+#54291; absent, `ToolsSettingsPanel.tsx` writes the whole list) and
+`worktreeLaunchWithoutBaseRef` and `gitLabIssueSummaries` (upstream,
+2026-12-14: a worktree launch starts before Git status answers, #54929; linked
+GitLab issue badges read `issues.summaries` in one batch, #54539; absent, the
+send waits for Git status as before, and no summary is requested) — so
 each of those
 surfaces is
 decided by the record's decoding default (absent → unsupported) rather than by a
@@ -887,6 +891,10 @@ what a person loses, which is the part the derivation cannot tell you:
   `commentAudiences` and `assigneeSearch` capabilities, and
   `IssueDetailInput.refresh` / `IssueCandidatesInput.query`. Connecting stays
   refused and Moatless reports neither capability, so nothing new shows.
+  The 2026-12-14 merge added `issues.summaries` (#54539), read only while
+  `capabilities.gitLabIssueSummaries` is true; Moatless serves no GitLab issue,
+  reports no such capability and dispatches no such method, and
+  `IssueRpcError` already carries `UnsupportedMethodError`, so nothing calls it.
 - **Typed run results** — the 2026-11-21 merge lets a turn declare an
   `outputSchema` and return a value the server checks against it (#38874):
   the agent submits it with the `run.output.submit` command, and the client
@@ -1500,6 +1508,17 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The a53baa8e05 range (2026-12-14 merge): schedules, steers, PR watches.**
+  A scheduled check that returns no reply settles rather than staying open
+  (#53006), scheduled tasks keep their weekday across DST (#54891), and a
+  restart no longer skips an interval run it never sent (#54716). Claude reads
+  steers while commands keep running (#54965), and a failed or force-stopped
+  run that leaves a steer unanswered no longer blocks the thread's messages
+  (#54923). A PR watch no longer wakes the agent about a head it already pushed
+  over (#55184). Deleted threads leave no checkpoint rows (#55134), restart
+  recovery keeps threads open while it is pending and says when it skips one
+  (#55326, #55328), and deleting a large project no longer starves agent starts
+  elsewhere (#55190).
 - **The e709e40122 range (2026-12-10 merge): runs, worktrees, delivery.**
   Scheduled tasks compact while the prompt cache is warm when the next run
   would miss it (#51064). An agent learns that a turn T3 stopped on a server
