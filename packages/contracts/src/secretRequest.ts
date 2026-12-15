@@ -29,7 +29,7 @@ export const SecretRequestAnswerInput = Schema.Struct({
       saveToUserSecrets: Schema.optionalKey(Schema.Boolean),
       lifetime: Schema.optionalKey(OrchestrationV2SecretLifetime),
     }),
-    /** A request with `fields`: one value per field name. */
+    /** A request with `fields`: one value per field name; an optional field left empty is omitted. */
     Schema.Struct({
       type: Schema.Literal("save"),
       values: Schema.Record(Schema.String, TrimmedNonEmptyString),

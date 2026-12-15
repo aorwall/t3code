@@ -205,6 +205,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           environment: density === "full" && visible.environment && FEATURES.worktreeSelection,
           // Fork: the thread's sandbox, one line with its lifecycle actions.
           sandbox: !FEATURES.worktreeSelection && !props.draftId && visible.environment,
+          // Fork: added conjunct, as on `environment`.
+          workspace: density === "full" && visible.workspace && FEATURES.worktreeSelection,
           openIn:
             density !== "essential" &&
             FEATURES.openInEditor &&
@@ -223,25 +225,34 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           // Also for a project that tracks nothing: a thread can change a submodule.
           repositories: offersGit && density !== "essential" && visible.repositories,
         };
+        const runContextProps = {
+          layout: "panel",
+          availableEnvironments: props.availableEnvironments,
+          ...(props.onEnvironmentChange ? { onEnvironmentChange: props.onEnvironmentChange } : {}),
+          autoEnvironmentLabel: props.autoEnvironmentLabel,
+          onAutoEnvironment: props.onAutoEnvironment,
+          ...branchToolbarProps,
+          // Workspace modes follow the composer's rule, not this folder's own status.
+          showGitControls: props.offersWorkspaceModes,
+        } satisfies ComponentProps<typeof BranchToolbar>;
         const blocks: Record<ThreadDetailsBlockId, ReactNode> = {
           environment: show.environment ? (
             <BranchToolbar
-              layout="panel"
-              panelSection="workspace"
-              availableEnvironments={props.availableEnvironments}
-              {...(props.onEnvironmentChange
-                ? { onEnvironmentChange: props.onEnvironmentChange }
-                : {})}
-              autoEnvironmentLabel={props.autoEnvironmentLabel}
-              onAutoEnvironment={props.onAutoEnvironment}
-              {...branchToolbarProps}
-              // Workspace modes follow the composer's rule, not this folder's own status.
-              showGitControls={props.offersWorkspaceModes}
+              {...runContextProps}
+              panelSection="machine"
+              badgeWorkspaceMode={!show.workspace}
             />
           ) : // Fork: the sandbox row takes the environment block's place; see `show.sandbox`.
           show.sandbox ? (
             <SandboxDetailsRow
               threadRef={{ environmentId: props.environmentId, threadId: props.threadId }}
+            />
+          ) : null,
+          workspace: show.workspace ? (
+            <BranchToolbar
+              {...runContextProps}
+              panelSection="workspace"
+              machineRowHidden={!show.environment}
             />
           ) : null,
           openIn: show.openIn ? (

@@ -1,8 +1,8 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { ContextMenuSource } from "@t3tools/contracts";
 import { contextMenuSourceOf } from "../../contextMenuSource";
-import { m as resolveMessage } from "~/i18n/messages";
 import { Link } from "@tanstack/react-router";
+
 import { settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
 import { Spinner } from "~/components/ui/spinner";
 import { ArchiveIcon, ArchiveX, CheckCheckIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
@@ -231,7 +231,7 @@ export function ArchivedThreadsPanel() {
             if (
               matches(thread.project.title) ||
               matches(thread.project.searchPath) ||
-              matches(thread.environmentLabel)
+              (hasMultipleEnvironments && matches(thread.environmentLabel))
             ) {
               strong = true;
               threads.push(thread);
@@ -240,7 +240,11 @@ export function ArchivedThreadsPanel() {
             if (!foldedQuery) continue;
             const match = scoreThreadSearch(
               foldedQuery,
-              threadSearchSubject(thread, group.title, thread.environmentLabel),
+              threadSearchSubject(
+                thread,
+                group.title,
+                hasMultipleEnvironments ? thread.environmentLabel : undefined,
+              ),
               0,
               { typos, picks: false },
             );
@@ -273,7 +277,7 @@ export function ArchivedThreadsPanel() {
         title,
         description:
           error instanceof Error
-            ? (thrownErrorMessage(error, resolveMessage) ?? error.message)
+            ? (thrownErrorMessage(error, m) ?? error.message)
             : gt`An error occurred.`,
       }),
     );
