@@ -438,7 +438,12 @@ what a person loses, which is the part the derivation cannot tell you:
   reported_ for the capability half. The 2026-12-12 merge added
   `backgroundCompactionEnabled` (#52992), the Labs page's Background compaction
   row; it sits inside the `FEATURES.serverBehaviorSettings` gate with
-  `background-compaction-beta` in `FEATURE_BY_SETTINGS_SEARCH_ID`. The 2026-09-17 merge added upstream #12175,
+  `background-compaction-beta` in `FEATURE_BY_SETTINGS_SEARCH_ID`. The
+  2026-12-15 merge added `autoUpdateProviders` (#55152), the Providers page's
+  "Automatically update provider CLIs" row, now behind
+  `FEATURES.providerConfiguration` beside the health-check row, with
+  `providerConfigurationOnly` on its `provider-auto-update` search item; and the
+  agent-set `defaultSidebarRowLayout` (#45791), which no client patch writes. The 2026-09-17 merge added upstream #12175,
   which turns every keybinding command into a searchable row pointing at
   `/settings/keybindings`; `settingsPathEnabled` keeps the page out of the
   sidebar and `settings.tsx`'s `beforeLoad` redirects a typed URL, but the rows
@@ -1410,6 +1415,30 @@ Moatless's inactivity rule has its own default, it is worth matching.
 - **Then here:** nothing to delete — this one is behaviour to reproduce, not a
   placeholder to remove.
 
+### Optional fields upstream added in the 2026-12-15 merge go unanswered
+
+Upstream extended its contracts with optional fields that Moatless neither
+reads nor sends. None of them breaks the client, because each degrades to the
+old behaviour when absent, but each feature stays off against Moatless.
+
+- **Project delete safety** (#56181): a forced `project.delete` carries
+  `expectedThreadIds` and `snapshotSequence`, so the server can refuse when a
+  thread joined after the confirm. Moatless ignores both, so a forced delete
+  still takes the late thread with it.
+- **Long-turn history paging**: `acceptHistoryGap` / `historyGapCursor` on the
+  V2 snapshot. Without them a long turn arrives whole, as it does now.
+- **Project icon override** (`icon: ProjectIconOverride` on project create and
+  update): Moatless stores no icon, so the picker's choice does not persist.
+- **`homeDirectory` on the environment descriptor** (#55954, #56103): the client
+  needs it to resolve `~/` file links. Without it, those links stay unresolved.
+- **Message `mediaSizes`**: image placeholders render without reserved size.
+
+**Package:** none. No stand-in holds these open: there is no flag and no union
+entry, because the fields are optional and the client falls back on its own.
+**Closes when:** `git grep -n 'expectedThreadIds\|historyGap\|homeDirectory\|IconOverride\|mediaSizes' /opt/moatless/workspace/moatless/crates/t3code/src`
+finds each one handled. Strike a bullet as its field lands; there is nothing in
+this repository to delete.
+
 ### Orchestrator V2 is served by translation, and only in part
 
 Upstream's `de3439142` (#2829) made the client V2-only, and the 2026-10-06
@@ -1508,6 +1537,19 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The b17391fba7 range (2026-12-15 merge): schedules, settle scripts, deletes.**
+  A restart no longer runs tomorrow's scheduled task today (#56229), far-future
+  interval tasks stay out of the due queue (#56116), worktree runs keep every
+  tracked repository (#56099, #56075), and the previous scheduled answer stays
+  in context (#55986). A covered settle script is not retried on every thread
+  change (#56037), waits for the last open thread in a shared worktree (#55841),
+  and no longer runs in the folder its thread moved to (#56077). Late answers to
+  closed workflow questions are discarded (#56254). Claude turns start without
+  an MCP server that never finishes connecting (#56283); background compaction
+  honours opt-outs (#56224, #55950, #55955); a thread move keeps the last
+  exchange beside large subagent reports (#55962); sending to a long thread
+  skips completed runs (#56022); and Pi and ACP agents gain prompt suggestions
+  (#55495, #55704, #56045).
 - **The a53baa8e05 range (2026-12-14 merge): schedules, steers, PR watches.**
   A scheduled check that returns no reply settles rather than staying open
   (#53006), scheduled tasks keep their weekday across DST (#54891), and a

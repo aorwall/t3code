@@ -5353,3 +5353,61 @@ bullet here that no one will read again.
   `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`, `PeerLinks`,
   `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
   `AntigravityRuntimeHealth`, `ProjectionStore`, `Orchestrator.control-reads`.
+
+## 2026-12-15 — upstream b17391fba7
+
+- Upstream: `b17391fba7` from base `a53baa8e05` (`423` commits). Branch point:
+  `main`; no open merge PR. Preflight: two stale entries, both upstream
+  renames, re-pointed before merging: `upstream-server-fork-commands` to
+  `apps/server/testkit/OrchestratorScenario.ts` (#55708 lifted `testkit/` to
+  the package root) and `sidebar-hidden-thread` to mobile `threadList.test.ts`
+  (the V2 thread list lost its suffix).
+- Landed: `2449` files from `git diff HEAD^1 HEAD` against `2448` in the
+  upstream range; the gap is `docs/fork/inventory.json`. Fork delta `828`
+  files.
+- Conflicts: 42. 22 i18n catalogs: upstream's, regenerated, fork keys restored
+  from `main` by hash; `i18n:check` green. `agentContextBudget.json`:
+  upstream's with `mcpToolListJsonBytes` 65326 (upstream + 108). `ws.ts`:
+  upstream split the handlers into per-concern `RpcGroup`s; the fork's
+  stub and refusal arms moved into `RemainingWsRpcGroup.of`, which the
+  fork-only tags fall into. `ThreadDetailsPanel.tsx`: upstream split the
+  `environment` block into `environment` and `workspace` (#55767); both take
+  `FEATURES.worktreeSelection`, and `SandboxDetailsRow` stays the
+  `environment` block's else-arm. `ProviderSettingsPanel.tsx`: upstream's new
+  "Automatically update provider CLIs" row (#55152) gated with
+  `FEATURES.providerConfiguration`. `LabsSettingsPanel.tsx`: upstream's
+  `ThreadGroupTintRow` is a device preference, so it is ungated.
+  `index.html`: upstream's update-progress splash with the Moatless logo,
+  label and "Moatless opens when it's done". The rest (`BranchToolbar`,
+  `ChatView`, `Sidebar*`, `SidebarThreadRow`, `ThreadTerminalDrawer`,
+  `MessagesTimeline.logic`, `useThreadLifecycle`, `ArchivedThreadsPanel`,
+  `useThreadActionMenu`, `auth.ts`, `secretRequest*`): upstream's message
+  resolver threading (`m` passed explicitly) with the fork's hunks restated.
+  Lockfile: upstream's auto-merge, re-derived by `install.mjs` with no change.
+- Auto-merged: upstream's explicit message resolver reached three fork call
+  sites (`useProjectScriptSettings`, the follow and unfollow toasts), which
+  are now passed `m`. Three unlisted both-sides paths were given entries:
+  `thread-servers-stop-thread-id`, `sidebar-row-layout-owner-item`, and the
+  contract half of `secret-request-storage-note`.
+- Duplicate adds: none. `right-panel-store-diff-only-assertion` and
+  `pl-catalog-shared-array-tail` were retired as stale, since both collisions
+  are now in the merge-base.
+- Sweep: 11 hits, all false positives, since none is a fork surface: mobile
+  `AccountView`, provider and host-drive tests, server stories and testkit
+  fixtures, relay migrations, and the Clerk patch. No new workflows.
+- Union buckets: no ADD, no DROP. Gaps: added _Optional fields upstream added
+  in the 2026-12-15 merge go unanswered_, extended the server-settings item
+  with `autoUpdateProviders` and `defaultSidebarRowLayout`, and added the
+  b17391fba7 range under runtime fixes.
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build are green.
+  - `@t3tools/web`: `AppRoot.test.tsx` (upstream added `AppNotifications` as
+    the registry's first child) and upstream's auto-update test in
+    `ProviderSettingsPanel.environment.browser.test.tsx`, which needs the flag
+    turned on, were fixed and are green alone.
+  - `@t3tools/provider-opencode` failed the full run and passed in isolation.
+  - The remaining failures are registered sandbox gaps, the same set as
+    2026-12-14: `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`,
+    `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+    `AntigravityRuntimeHealth`, `ProjectionStore` and
+    `Orchestrator.control-reads`.

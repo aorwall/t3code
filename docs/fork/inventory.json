@@ -485,22 +485,7 @@
       "see": "`IssueTrackerRpcError` in packages/contracts/src/rpc.ts, and 'Issue trackers' in gaps.md"
     }
   ],
-  "duplicateAddExceptions": [
-    {
-      "id": "right-panel-store-diff-only-assertion",
-      "path": "apps/web/src/rightPanelStore.test.ts",
-      "line": "surfaces: [{ id: \"diff\", kind: \"diff\" }],",
-      "reason": "Two different tests end on the same expected surface list: the fork's persisted-state test that drops an unknown active surface kind, and upstream's `reconcileFileSurfaces` write-count test (2026-12). Neither is a copy of the other.",
-      "retiredWhen": "Either test changes its expected surface list or is deleted."
-    },
-    {
-      "id": "pl-catalog-shared-array-tail",
-      "path": "apps/web/src/i18n/translations/pl.json",
-      "line": "\" na tym komputerze.\"",
-      "reason": "Two different message keys end on the same Polish array element: the `t3 auth pairing create` hint and upstream's manual-update message (2026-12). Generated catalog entries, neither a copy of the other.",
-      "retiredWhen": "Either message changes its Polish tail or leaves the catalog."
-    }
-  ],
+  "duplicateAddExceptions": [],
   "pathPolicy": [
     {
       "id": "web-translations",
@@ -585,7 +570,7 @@
       "id": "upstream-server-fork-commands",
       "paths": [
         "apps/server/src/orchestration-v2/Orchestrator.ts",
-        "apps/server/src/orchestration-v2/testkit/OrchestratorScenario.ts"
+        "apps/server/testkit/OrchestratorScenario.ts"
       ],
       "verdict": "converged",
       "note": "Take theirs, then re-apply what the fork's contract additions need to compile: the `thread.visibility.set` / `thread.follow` / `thread.unfollow` cases in each command-to-thread-id switch (the dispatcher's default arm refuses them), and the type guard on the subagent `parentTurnItem` lookup, which tsc needs once user-message items carry `origin`."
@@ -734,14 +719,14 @@
     {
       "id": "sidebar-hidden-thread",
       "paths": [
-        "apps/mobile/src/features/threads/threadListV2.test.ts",
+        "apps/mobile/src/features/threads/threadList.test.ts",
         "apps/web/src/components/Sidebar.logic.ts",
         "apps/web/src/components/Sidebar.logic.test.ts",
         "apps/web/src/components/CommandPalette.browser.test.tsx",
         "packages/client-runtime/src/state/threadList.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply the `source` arm of `isSidebarHiddenThread` (upstream renamed it from `isSidebarSubagentThread` on 2026-11-02): with a `source`, only a side chat or an `isProviderNativeSubagentThread` child is hidden, so a Moatless child task (`creationSource: \"mcp\"`) is listed beside its parent. Keep it exported: upstream made it module-private (merge of 2026-11-16), but the fork's `showsClosed` filter in Sidebar.tsx and Sidebar.logic.test.ts import it. Upstream moved the list filter to client-runtime's `filterVisibleThreadListThreads` and `partitionThreadList` (state/threadList.ts, merge of 2026-12-06): the fork's rule lives there as `isHiddenUnderParent`, keyed on `source.creationSource`, so every caller (the sidebar, `routeReveal`, project sorting, mobile) lists a Moatless child task; Sidebar.tsx passes `partitionThreadList` its own `visibleThreads` for the `showsClosed` and `hidesSubtasks` filters, and the same file's `isSettled` keeps a pinned thread out of Settled (see `gaps.md`, \"Settlement rules Moatless owns\"). Row resolution for an open thread moved to client-runtime's `resolveListedAncestorThreadRef` (merge of 2026-11-17). Sidebar.tsx passes it the unfiltered `threadShells` and `(thread) => !isSidebarHiddenThread(thread)` as its `isListed` argument, so an open Moatless child task selects its own row (fork #304); see `thread-shell-subtasks`. The `sidebar-thread-family` inventory entry owns the behavior. In CommandPalette.browser.test.tsx the fork wraps upstream's subagent fixture in `withProviderSource`, so it stays hidden under that arm; take upstream's tests and keep the wrapper on any fixture that expects a hidden subagent. Sidebar.logic.ts's fallback-after-delete filter keeps the fork's `!isSidebarHiddenThread(thread) && !delegatedUnderParent.has(threadEntityKey(…))` where upstream calls `isShownUnderParent`, so it needs the `threadEntityKey` import from `@t3tools/client-runtime/state/entities`. Because the rule now reaches mobile, upstream's mobile `threadListV2.test.ts` subagent case builds its child with `creationSource: \"provider\"`; a `web` subagent is listed under the fork rule."
+      "note": "Take upstream, then re-apply the `source` arm of `isSidebarHiddenThread` (upstream renamed it from `isSidebarSubagentThread` on 2026-11-02): with a `source`, only a side chat or an `isProviderNativeSubagentThread` child is hidden, so a Moatless child task (`creationSource: \"mcp\"`) is listed beside its parent. Keep it exported: upstream made it module-private (merge of 2026-11-16), but the fork's `showsClosed` filter in Sidebar.tsx and Sidebar.logic.test.ts import it. Upstream moved the list filter to client-runtime's `filterVisibleThreadListThreads` and `partitionThreadList` (state/threadList.ts, merge of 2026-12-06): the fork's rule lives there as `isHiddenUnderParent`, keyed on `source.creationSource`, so every caller (the sidebar, `routeReveal`, project sorting, mobile) lists a Moatless child task; Sidebar.tsx passes `partitionThreadList` its own `visibleThreads` for the `showsClosed` and `hidesSubtasks` filters, and the same file's `isSettled` keeps a pinned thread out of Settled (see `gaps.md`, \"Settlement rules Moatless owns\"). Row resolution for an open thread moved to client-runtime's `resolveListedAncestorThreadRef` (merge of 2026-11-17). Sidebar.tsx passes it the unfiltered `threadShells` and `(thread) => !isSidebarHiddenThread(thread)` as its `isListed` argument, so an open Moatless child task selects its own row (fork #304); see `thread-shell-subtasks`. The `sidebar-thread-family` inventory entry owns the behavior. In CommandPalette.browser.test.tsx the fork wraps upstream's subagent fixture in `withProviderSource`, so it stays hidden under that arm; take upstream's tests and keep the wrapper on any fixture that expects a hidden subagent. Sidebar.logic.ts's fallback-after-delete filter keeps the fork's `!isSidebarHiddenThread(thread) && !delegatedUnderParent.has(threadEntityKey(…))` where upstream calls `isShownUnderParent`, so it needs the `threadEntityKey` import from `@t3tools/client-runtime/state/entities`. Because the rule now reaches mobile, upstream's mobile `threadList.test.ts` (renamed from `threadListV2.test.ts`, merge of 2026-12-15) subagent case builds its child with `creationSource: \"provider\"`; a `web` subagent is listed under the fork rule."
     },
     {
       "id": "chat-view-dispatch-ack",
@@ -1077,7 +1062,7 @@
         "apps/web/src/components/chat/ThreadDetailsPanel.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply three things, and pass `editable` wherever an upstream test renders ProjectScriptsControl (the fork makes the prop required). In ProjectScriptsControl: the `taskScoped` const and its `task` badge on a row the thread declared, `editable && !taskScoped` on the per-script Edit button, and `editable` on the t3.json import items and every Add action — including the one the collapsed menu offers when a project has no scripts at all. In ThreadDetailsPanel, where upstream moved the header's scripts and Open in controls in 2026-10: the `activeProjectScriptsEditable` and `activeTaskScopedScriptIds` props feeding ProjectScriptsControl's `editable` and `taskScopedScriptIds`, and `FEATURES.openInEditor` on the Open in picker. Upstream's #26904 (2026-10-30) put every row behind a `show` map of per-row flags inside the density render prop: the fork's gates are conjuncts in that map (`environment` takes `FEATURES.worktreeSelection`, `openIn` takes `FEATURES.openInEditor`), a fork `sandbox` key there renders `SandboxDetailsRow` and joins the Workspace section's condition, `FEATURES.scheduledTasks` heads the automations condition, and `ThreadArtifactsSection` sits after the lineage panel. Upstream turned the sections into user-ordered blocks (`ThreadDetailsBlocks`, 2026-11-30) keyed by `ThreadDetailsBlockId`; the fork adds no block id, so `SandboxDetailsRow` is the `environment` block's else-arm on `show.sandbox`, `FEATURES.scheduledTasks` heads the `automations` block, and `ThreadArtifactsSection` rides inside the `relationships` block after the lineage panel, which the fork widens to every full-density non-draft thread. Upstream moves this control's rows between presentations — it extracted `scriptItems` and a portalled `headerActions` on 2026-09-20 for the collapsed header menu — so take upstream's structure and re-apply the gates at whatever anchor it now has. See the `task-scoped-scripts`, `project-script-editing-capability` and `open-in-editor-gate` inventory entries for what each gate is standing in for."
+      "note": "Take upstream, then re-apply three things, and pass `editable` wherever an upstream test renders ProjectScriptsControl (the fork makes the prop required). In ProjectScriptsControl: the `taskScoped` const and its `task` badge on a row the thread declared, `editable && !taskScoped` on the per-script Edit button, and `editable` on the t3.json import items and every Add action — including the one the collapsed menu offers when a project has no scripts at all. In ThreadDetailsPanel, where upstream moved the header's scripts and Open in controls in 2026-10: the `activeProjectScriptsEditable` and `activeTaskScopedScriptIds` props feeding ProjectScriptsControl's `editable` and `taskScopedScriptIds`, and `FEATURES.openInEditor` on the Open in picker. Upstream's #26904 (2026-10-30) put every row behind a `show` map of per-row flags inside the density render prop: the fork's gates are conjuncts in that map (`environment` takes `FEATURES.worktreeSelection`, `openIn` takes `FEATURES.openInEditor`), a fork `sandbox` key there renders `SandboxDetailsRow` and joins the Workspace section's condition, `FEATURES.scheduledTasks` heads the automations condition, and `ThreadArtifactsSection` sits after the lineage panel. Upstream turned the sections into user-ordered blocks (`ThreadDetailsBlocks`, 2026-11-30) keyed by `ThreadDetailsBlockId`; the fork adds no block id, so `SandboxDetailsRow` is the `environment` block's else-arm on `show.sandbox`; upstream split the block into `environment` (machine) and `workspace` (worktree) in #55767 (2026-12-15), and both take the `FEATURES.worktreeSelection` conjunct, since the fork's old single block hid both, `FEATURES.scheduledTasks` heads the `automations` block, and `ThreadArtifactsSection` rides inside the `relationships` block after the lineage panel, which the fork widens to every full-density non-draft thread. Upstream moves this control's rows between presentations — it extracted `scriptItems` and a portalled `headerActions` on 2026-09-20 for the collapsed header menu — so take upstream's structure and re-apply the gates at whatever anchor it now has. See the `task-scoped-scripts`, `project-script-editing-capability` and `open-in-editor-gate` inventory entries for what each gate is standing in for."
     },
     {
       "id": "project-script-editor",
@@ -1307,7 +1292,7 @@
         "apps/web/src/components/settings/ProviderSettingsPanel.environment.browser.test.tsx"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then re-apply the FEATURES.providerConfiguration gates described in the moatless-provider-auth entry, which is where the reasoning lives. In ProviderSettingsPanel: upstream's `TextGeneratorsSettings` block (new 2026-11-10) carries a `FEATURES.providerConfiguration &&` conjunct on its managed-policy condition, since it saves through `server.updateSettings` and lists through `server.listTextGeneratorModels`; the driver list narrows to what `serverProviders` publishes, and the Add provider button — in the section's `titleAction` since 2026-10 — is a `? … : null` around the whole Tooltip, and so is the list's own Add provider button below the rows (`FEATURES.providerConfiguration && !readOnly`), and upstream's `<ProviderUpdatesAction />` in the section's `headerAction` is a `? … : null` too, since it calls the refused `server.updateProvider`. In ProviderInstanceCard: the status row's control slot is a ternary between upstream's configuration controls and the fork's ProviderAuthAction, and ProviderAuthSetup owns its own section after upstream's setup block. In ProviderModelsSection: the flag folds into upstream's `driverKind === \"antigravity\" ? null :` head, because adding a custom model writes providerInstances; hiding, ordering and favouriting below it are client settings and stay ungated. Upstream restyles these rows often — the 2026-09-17 merge moved them from `sm:` breakpoints to `@min-[32rem]/settings-row:` container queries — so take upstream's classNames and keep the ternary around them, not the other way round. The environment browser test mocks the flag off through a hoisted switch, and turns it back on only for upstream's per-instance write test."
+      "note": "Take upstream, then re-apply the FEATURES.providerConfiguration gates described in the moatless-provider-auth entry, which is where the reasoning lives. In ProviderSettingsPanel: upstream's `TextGeneratorsSettings` block (new 2026-11-10) carries a `FEATURES.providerConfiguration &&` conjunct on its managed-policy condition, since it saves through `server.updateSettings` and lists through `server.listTextGeneratorModels`; the driver list narrows to what `serverProviders` publishes, and the Add provider button — in the section's `titleAction` since 2026-10 — is a `? … : null` around the whole Tooltip, and so is the list's own Add provider button below the rows (`FEATURES.providerConfiguration && !readOnly`), upstream's \"Automatically update provider CLIs\" row (`autoUpdateProviders`, #55152) sits in the Advanced section's `FEATURES.providerConfiguration ? … : null` beside the health-check row, with `providerConfigurationOnly` on its `provider-auto-update` search item, and upstream's `<ProviderUpdatesAction />` in the section's `headerAction` is a `? … : null` too, since it calls the refused `server.updateProvider`. In ProviderInstanceCard: the status row's control slot is a ternary between upstream's configuration controls and the fork's ProviderAuthAction, and ProviderAuthSetup owns its own section after upstream's setup block. In ProviderModelsSection: the flag folds into upstream's `driverKind === \"antigravity\" ? null :` head, because adding a custom model writes providerInstances; hiding, ordering and favouriting below it are client settings and stay ungated. Upstream restyles these rows often — the 2026-09-17 merge moved them from `sm:` breakpoints to `@min-[32rem]/settings-row:` container queries — so take upstream's classNames and keep the ternary around them, not the other way round. The environment browser test mocks the flag off through a hoisted switch, and turns it back on only for upstream's write tests (the per-instance write and the automatic-CLI-updates switch)."
     },
     {
       "id": "authorized-clients-pairing-scopes",
@@ -1381,10 +1366,23 @@
       "id": "secret-request-storage-note",
       "paths": [
         "packages/client-runtime/src/secretRequest.ts",
-        "packages/client-runtime/src/secretRequest.test.ts"
+        "packages/client-runtime/src/secretRequest.test.ts",
+        "packages/contracts/src/secretRequest.ts"
       ],
       "verdict": "converged",
-      "note": "Take upstream, then keep `secretRequestPrivacyNote` reading the optional `storage` of a Moatless `secret_request` first: it names the key and scope it saves to and says the agent can read it, rather than upstream's \"never shown to the agent\". For `storage.scope: \"task\"` it says the agent never gets the value and runs commands with it; `secretRequestAnswerInput` sends `lifetime` (default `storage.lifetime`, else `turn`) or `saveToUserSecrets: true`, never both, and never `hosts`. `apps/web/src/components/chat/SecretRequestCard.tsx` renders the lifetime radios and the \"Save to my secrets\" checkbox for a task request. The test keeps the fork's storage cases beside upstream's. Drop it when Moatless stops sending `storage`."
+      "note": "Take upstream, then keep `secretRequestPrivacyNote` reading the optional `storage` of a Moatless `secret_request` first: it names the key and scope it saves to and says the agent can read it, rather than upstream's \"never shown to the agent\". For `storage.scope: \"task\"` it says the agent never gets the value and runs commands with it; `secretRequestAnswerInput` sends `lifetime` (default `storage.lifetime`, else `turn`) or `saveToUserSecrets: true`, never both, and never `hosts`. `apps/web/src/components/chat/SecretRequestCard.tsx` renders the lifetime radios and the \"Save to my secrets\" checkbox for a task request. `SecretRequestAnswer` in packages/contracts/src/secretRequest.ts carries the two optional `save` fields, `saveToUserSecrets` and `lifetime`; upstream edits the union around them. The test keeps the fork's storage cases beside upstream's. Drop it when Moatless stops sending `storage`."
+    },
+    {
+      "id": "thread-servers-stop-thread-id",
+      "paths": ["apps/web/src/components/chat/ThreadServersPanel.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep `threadId: props.threadId` in the stop-server input: Moatless finds the port's script by thread. See the `thread-scoped-local-servers` inventory entry."
+    },
+    {
+      "id": "sidebar-row-layout-owner-item",
+      "paths": ["apps/web/src/components/settings/SidebarRowLayoutRow.tsx"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep the Owner face on the `environment` item when `moatlessApiAvailable()`: `useItemLabel` answers `Owner` and `ItemFace` draws `UserIcon`, because against Moatless the row shows the thread's owner in the environment's place. See the `thread-owner-name` inventory entry."
     },
     {
       "id": "workspace-file-asset-disposition",
