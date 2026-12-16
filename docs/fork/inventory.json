@@ -485,7 +485,15 @@
       "see": "`IssueTrackerRpcError` in packages/contracts/src/rpc.ts, and 'Issue trackers' in gaps.md"
     }
   ],
-  "duplicateAddExceptions": [],
+  "duplicateAddExceptions": [
+    {
+      "id": "sidebar-thread-ref-argument",
+      "path": "apps/web/src/components/Sidebar.tsx",
+      "line": "threadRef,",
+      "reason": "Upstream's thread-click handler passes `threadRef,` to `selectThreadTerminalUiState`, and the fork's make-public/make-private menu case passes it to `confirmAndSetThreadVisibility`. Two different calls that each take the ref as a lone argument line; duplicate-adds.mjs compares trimmed lines and cannot tell them from one line kept twice.",
+      "retiredWhen": "Either call stops taking `threadRef` on its own line, at which point the check reports this entry stale and it should be deleted."
+    }
+  ],
   "pathPolicy": [
     {
       "id": "web-translations",
@@ -783,6 +791,12 @@
       "paths": ["packages/contracts/src/rpc.ts", "packages/contracts/src/auth.ts"],
       "verdict": "converged",
       "note": "Take upstream, then re-apply UnsupportedMethodError and its unsupported-method error unions. Recompute the unions — never hand-edit."
+    },
+    {
+      "id": "client-rpc-permissions",
+      "paths": ["packages/contracts/src/clientRpcPermissions.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep `preview.stopLocalServer` guarded by `AuthOrchestrationOperateScope` rather than upstream's `AuthTerminalOperateScope`: Moatless stops only a declared Script and grants no `terminal:operate`, so upstream's scope hides Stop from every Moatless viewer. The scripts.run convergence entry owns the reason."
     },
     {
       "id": "server-hosted-env-stubs",
