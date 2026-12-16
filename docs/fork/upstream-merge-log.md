@@ -5411,3 +5411,44 @@ bullet here that no one will read again.
     `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
     `AntigravityRuntimeHealth`, `ProjectionStore` and
     `Orchestrator.control-reads`.
+
+## 2026-12-16 — upstream f85d80f8ae
+
+- Upstream: `f85d80f8ae` from base `b17391fba7` (`391` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries. Most of the
+  `30720`-file range is upstream renaming its vendored `.repos/alchemy-effect`
+  to `.repos/alchemy` (18844 renames).
+- Landed: `30721` files from `git diff HEAD^1 HEAD` against `30720` in the
+  upstream range; the gap is `docs/fork/inventory.json`. Fork delta `828`
+  files.
+- Conflicts: 6. `agentContextBudget.json`: upstream's with
+  `mcpToolListJsonBytes` 65408 (upstream + 108; the budget test passes).
+  `ThreadContextChip.tsx`: upstream now reads the shell through atoms and
+  `readThreadShell` in the click handler; the fork's `openThreadBesideOnClick`
+  call follows that read and takes `threadRef`. `contextMenuFallback.ts`:
+  upstream's `[-webkit-app-region:no-drag]` class with the fork's viewport-
+  bounded max width. `terminalSessions.ts`: upstream moved the summary into a
+  `summaryAtom`; the fork's `.terminals` read moved into it.
+  `terminalSessions.test.ts`: upstream's new `attachedTerminalSessionAtom`
+  test seeds the mocked scan as `TerminalMetadataState`. `threadShell.test.ts`:
+  both imports kept. Lockfile: upstream's auto-merge, re-derived by
+  `install.mjs`.
+- Auto-merged: `packages/contracts/src/clientRpcPermissions.ts` was unlisted;
+  upstream's `homeWidgets` scopes landed beside the fork's
+  `preview.stopLocalServer` scope, now entry `client-rpc-permissions`.
+- Duplicate adds: one false positive, `threadRef,` in `Sidebar.tsx` (two
+  different calls), declared as `sidebar-thread-ref-argument`.
+- Sweep: 38 hits, all false positives: vendored alchemy fixtures, mobile-nitro
+  cloud icons, relay and client-runtime stories and testkit. No new workflows.
+- Union buckets: ADD `homeWidgets.subscribe`, `delete`, `applyEdits` and
+  `sourceControl.publishHost`, applied; no DROP. Gaps: added _Home Screen
+  widgets_ and `publishHost` under _Methods the backend does not dispatch_,
+  and the f85d80f8ae range under runtime fixes.
+- Verification (`--sequential`, after one sandbox eviction during
+  `--fast`): duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build are green; every test package passes
+  except `@t3tools/shared` `AgentScope` and, in `t3`, `GitVcsDriver*`,
+  `PeerLinks`, `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+  `AntigravityRuntimeHealth`, `ProjectionStore` and
+  `Orchestrator.control-reads` — the same registered sandbox gaps as
+  2026-12-15.

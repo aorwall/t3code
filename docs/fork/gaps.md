@@ -517,6 +517,20 @@ what a person loses, which is the part the derivation cannot tell you:
   first, which a Moatless `getConfig` omits, so nothing is offered; the union
   entry is the only stand-in. Closes when Moatless can create a repository from a
   name and reports a root; delete the union entry then.
+  The 2026-12-16 merge added `sourceControl.publishHost` (#55987), which asks
+  the checkout which host a provider without a fixed one (self-hosted GitLab)
+  would publish to, so the publish dialog can show it. The dialog is reached
+  only through `publishRepository`, already refused here, so nothing new is
+  lost; the union entry is the only stand-in and closes with `publishRepository`.
+- **Home Screen widgets** — the 2026-12-16 merge added `homeWidgets.subscribe`,
+  `delete` and `applyEdits` (#56206, #56238, #56597): an agent makes a phone
+  Home Screen widget through the server's `homeWidgets` MCP toolkit, and
+  `apps/mobile-nitro` lists, edits and pins them (`HomeWidgetsScreen.tsx`,
+  `HomeWidgetCard.tsx`, `src/widgets/**`). The web client has no widget
+  surface, so a Moatless viewer loses nothing on web; on mobile the widgets
+  screen's subscribe is refused. The three union entries are the only stand-in.
+  Closes when Moatless stores agent-made widgets and dispatches the family;
+  delete the three union entries then.
 - **Choosing a worktree in the composer** — `FEATURES.worktreeSelection` keeps
   the composer out of `worktree` send mode, because a Moatless thread gets a
   sandbox rather than a worktree. The worktree setup progress stream that mode
@@ -1537,6 +1551,20 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The f85d80f8ae range (2026-12-16 merge): delegation, schedules, groups.**
+  A linked task's blocking question wakes its parent (#57006), a delegated task
+  waits for its child's wake after a background Agent ends (#57071), a task
+  delegated over a link names the thread that sent it (#56853), and subagent
+  children no longer copy the parent's issue links (#56571). Recurring interval
+  tasks keep their cadence after a late run (#57025), and a scheduled task reads
+  Running until its run's turn ends (#56811). A thread added to a snoozed group
+  snoozes (#57013), and settling a group's oldest thread keeps the Active group
+  in place (#57044). Stop on a thread with many finished remote tasks is fast
+  (#57057); side chats bound their parent-history reads (#56877) and keep it
+  across provider switches and forks (#56485); thread titles give up after 45 s
+  when the title provider hangs (#56665). Agent-made PR stacks merge in one
+  call (#57042), and pages a terminal command opens show in the thread's
+  browser (#44437).
 - **The b17391fba7 range (2026-12-15 merge): schedules, settle scripts, deletes.**
   A restart no longer runs tomorrow's scheduled task today (#56229), far-future
   interval tasks stay out of the due queue (#56116), worktree runs keep every

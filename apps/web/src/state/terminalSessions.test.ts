@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { EnvironmentId, ThreadId, type TerminalSummary } from "@t3tools/contracts";
 import {
+  applyTerminalMetadataStreamEvent,
+  EMPTY_TERMINAL_METADATA_STATE,
   selectRunningSubprocessTerminalIds,
   type TerminalMetadataState,
 } from "@t3tools/client-runtime/state/terminal";
-import { AsyncResult } from "effect/reactivity";
+import { AsyncResult, AtomRegistry } from "effect/reactivity";
 
-import { selectKnownTerminalSessions } from "./terminalSessions";
+import { attachedTerminalSessionAtom, selectKnownTerminalSessions } from "./terminalSessions";
 
 const attachCalls = vi.hoisted(() => [] as unknown[]);
 const metadataAtom = await vi.hoisted(async () => {
@@ -105,5 +107,51 @@ describe("selectKnownTerminalSessions", () => {
     ).toBe("Renamed");
     expect(selectKnownTerminalSessions([other], environmentA, threadA)).toEqual([]);
     expect(selectKnownTerminalSessions([other], environmentA, threadB)).toBe(beforeB);
+  });
+});
+
+describe("attachedTerminalSessionAtom", () => {
+  it("notifies only the terminal whose metadata changed", () => {
+    const registry = AtomRegistry.make();
+    try {
+      const terminals = [threadA, threadB].flatMap((threadId) => [
+        summary(threadId, "terminal-1", { hasRunningSubprocess: false }),
+        summary(threadId, "terminal-2", { hasRunningSubprocess: false }),
+      ]);
+      // Fork: the mocked scan is `TerminalMetadataState`, not the bare listing.
+      let metadata: TerminalMetadataState = { ...EMPTY_TERMINAL_METADATA_STATE, terminals };
+      registry.set(metadataAtom, AsyncResult.success(metadata));
+      const atomFor = (terminal: TerminalSummary) =>
+        attachedTerminalSessionAtom(environmentA, {
+          threadId: ThreadId.make(terminal.threadId),
+          terminalId: terminal.terminalId,
+          cwd: "/repo",
+          cols: 80,
+          rows: 24,
+        });
+      const notifications = terminals.map(() => 0);
+      terminals.forEach((terminal, index) => {
+        registry.subscribe(atomFor(terminal), () => notifications[index]!++, { immediate: true });
+      });
+      notifications.fill(0);
+
+      const target = terminals[0]!;
+      for (let step = 1; step <= 4; step += 1) {
+        metadata = applyTerminalMetadataStreamEvent(metadata, {
+          type: "upsert",
+          terminal: {
+            ...target,
+            hasRunningSubprocess: step % 2 === 1,
+            updatedAt: `2026-09-04T00:00:0${step}.000Z`,
+          },
+        });
+        registry.set(metadataAtom, AsyncResult.success(metadata));
+      }
+
+      expect(notifications).toEqual([4, 0, 0, 0]);
+      expect(registry.get(atomFor(target)).hasRunningSubprocess).toBe(false);
+    } finally {
+      registry.dispose();
+    }
   });
 });
