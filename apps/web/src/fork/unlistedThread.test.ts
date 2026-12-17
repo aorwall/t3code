@@ -1,3 +1,4 @@
+import { ThreadSyncError } from "@t3tools/client-runtime/state/threads";
 import { describe, expect, it } from "vite-plus/test";
 
 import { threadAwaitsFirstAnswer } from "./unlistedThread";
@@ -11,8 +12,13 @@ describe("threadAwaitsFirstAnswer", () => {
   });
 
   it("stops waiting once the environment has answered", () => {
-    expect(threadAwaitsFirstAnswer("empty", "Could not synchronize the thread.")).toBe(false);
-    expect(threadAwaitsFirstAnswer("synchronizing", "Thread not found.")).toBe(false);
+    expect(threadAwaitsFirstAnswer("empty", new ThreadSyncError({}))).toBe(false);
+    expect(
+      threadAwaitsFirstAnswer(
+        "synchronizing",
+        new ThreadSyncError({ detail: "Thread not found." }),
+      ),
+    ).toBe(false);
     expect(threadAwaitsFirstAnswer("deleted", null)).toBe(false);
     expect(threadAwaitsFirstAnswer("cached", null)).toBe(false);
     expect(threadAwaitsFirstAnswer("live", null)).toBe(false);

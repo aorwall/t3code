@@ -73,6 +73,7 @@ const descriptor = {
     fileAttachments: { maxUploadBytes: 10_000_000 },
     // Fork: ChatView offers uploads only where the server reports them.
     attachmentUploads: true,
+    threadStop: true,
   },
 };
 const auth = {

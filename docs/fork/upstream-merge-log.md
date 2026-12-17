@@ -5452,3 +5452,56 @@ bullet here that no one will read again.
   `AntigravityRuntimeHealth`, `ProjectionStore` and
   `Orchestrator.control-reads` — the same registered sandbox gaps as
   2026-12-15.
+
+## 2026-12-17 — upstream 6b1d75a1ac
+
+- Upstream: `6b1d75a1ac` from base `f85d80f8ae` (`483` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `1143` files from `git diff HEAD^1 HEAD` against `1141` in the
+  upstream range; the gap is `apps/server/src/cli/pair.ts` and `pair.test.ts`
+  (the fork deletes them), and four fork files fixed in the merge:
+  `fork/unlistedThread.ts` and its test, `gaps.md`, `inventory.json`. Fork
+  delta `827` files.
+- Conflicts: 19. `cli/pair.ts`, `pair.test.ts`: deleted again. `binCli.ts`:
+  upstream made subcommands lazy descriptors; its `pair` descriptor, the
+  `pairCommand` type import and union arm dropped. `GitVcsDriverCore.test.ts`:
+  upstream's rewrite drives a committed `GIT_SSH_COMMAND` fixture, which passes
+  here, so `git-vcs-driver-core-test` retired and its gaps entry struck.
+  `ChatView.tsx`: upstream moved the preview subscriptions into
+  `ChatRightPanel`; ChatView keeps `useThreadPreviewState` only for the fork's
+  `announcedOpens`, plus `useOptionalPreviewSession`, and the
+  `serverUpdateBanner` gate on upstream's reordered auto-update block.
+  `ChatRightPanel.tsx`: upstream's prop omit; `threadRef` now destructured, so
+  it is passed explicitly to the sandbox wrapper. `Sidebar.logic.ts`: upstream
+  moved project sorting into `useSidebarProjectGroups.ts` (over
+  `filterVisibleThreadListThreads`, which carries the fork rule); the fork's
+  `sortSidebarProjectGroups` dropped. `Sidebar.tsx`: upstream's clock key
+  without `nowMinute`, fork filters kept, upstream's `searchableThreads` added.
+  `threadList.ts`: upstream dropped the per-environment settle/snooze lookups
+  (#57443); pin-over-settled kept. `threadCommands.ts`: upstream's
+  `threadCommand` helper; the fork's `fork`, `setVisibility`, `follow`,
+  `unfollow` rewritten onto it. `threads.ts`: graft kept on upstream's new
+  two-argument call. `PreviewEmptyState.tsx`: upstream's recents loop, no
+  local-server discovery. `projectScriptEditor.tsx`: upstream's alert role, no
+  auto-open toggle. `fakeEnvironment.ts`: both capabilities.
+  `ThreadDetailsPanel.browser.test.tsx`, `ThreadContextChip.tsx`,
+  `useThreadActionMenu.ts`, `entities.ts`: both sides. `contextMenuFallback.ts`:
+  upstream's spelling of the same width. Lockfile: upstream's, re-derived.
+- Auto-merged: `threadRoutes.test.ts` and `fork/unlistedThread.ts` broke
+  typecheck: thread errors are now `ThreadSyncError`, not strings.
+- Duplicate adds: none; `sidebar-thread-ref-argument` went stale and was
+  deleted.
+- Sweep: 2 hits, both false positives: `cloud/hasCloudPublicConfig.ts` (split
+  from upstream's cloud config) and client-runtime `environmentSessions.ts`
+  (upstream's session refactor, #57524; no fork delta there). No new workflows.
+- Union buckets: no ADD, no DROP. Gaps: extended _Optional fields upstream
+  added in the 2026-12-15 merge go unanswered_ with activity detail and
+  background-task `runId`, added the 6b1d75a1ac range under runtime fixes,
+  struck _The background upstream fetch test sees no fetch in this sandbox_.
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build are green. Every test package passes
+  except the registered sandbox gaps, the same set as 2026-12-16:
+  `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`, `PeerLinks`,
+  `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+  `AntigravityRuntimeHealth`, `ProjectionStore` and
+  `Orchestrator.control-reads`.

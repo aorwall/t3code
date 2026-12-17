@@ -6,7 +6,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentThreadStatus } from "@t3tools/client-runtime/state/threads";
+import type {
+  EnvironmentThreadStatus,
+  ThreadSyncError,
+} from "@t3tools/client-runtime/state/threads";
 import { Atom } from "effect/reactivity";
 import { useEffect } from "react";
 
@@ -15,7 +18,7 @@ import { useThreadStatus } from "../state/entities";
 import { environmentThreadDetails } from "../state/threads";
 
 /** What the hooks read before a thread is chosen. Hooks may not be conditional. */
-const NO_THREAD_ERROR_ATOM = Atom.make<string | null>(null).pipe(
+const NO_THREAD_ERROR_ATOM = Atom.make<ThreadSyncError | null>(null).pipe(
   Atom.withLabel("fork-unlisted-thread:no-error"),
 );
 
@@ -45,7 +48,7 @@ export function useAdoptedThread(
  */
 export function threadAwaitsFirstAnswer(
   status: EnvironmentThreadStatus,
-  error: string | null,
+  error: ThreadSyncError | null,
 ): boolean {
   return error === null && (status === "empty" || status === "synchronizing");
 }

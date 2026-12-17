@@ -485,15 +485,7 @@
       "see": "`IssueTrackerRpcError` in packages/contracts/src/rpc.ts, and 'Issue trackers' in gaps.md"
     }
   ],
-  "duplicateAddExceptions": [
-    {
-      "id": "sidebar-thread-ref-argument",
-      "path": "apps/web/src/components/Sidebar.tsx",
-      "line": "threadRef,",
-      "reason": "Upstream's thread-click handler passes `threadRef,` to `selectThreadTerminalUiState`, and the fork's make-public/make-private menu case passes it to `confirmAndSetThreadVisibility`. Two different calls that each take the ref as a lone argument line; duplicate-adds.mjs compares trimmed lines and cannot tell them from one line kept twice.",
-      "retiredWhen": "Either call stops taking `threadRef` on its own line, at which point the check reports this entry stale and it should be deleted."
-    }
-  ],
+  "duplicateAddExceptions": [],
   "pathPolicy": [
     {
       "id": "web-translations",
@@ -1202,12 +1194,6 @@
       "paths": ["apps/web/src/components/chat/ThreadDetailsPrRows.tsx"],
       "verdict": "converged",
       "note": "Take upstream, then keep `ThreadDetailsPrLinkRow` exported: `apps/web/src/fork/ThreadRepositoryPullRequestRows.tsx` imports it to group the rows by repository. The `export` keyword is the whole delta; when upstream renames or inlines the row, re-point the fork component at its replacement."
-    },
-    {
-      "id": "git-vcs-driver-core-test",
-      "paths": ["apps/server/src/vcs/GitVcsDriverCore.test.ts"],
-      "verdict": "converged",
-      "note": "Take upstream, then re-apply one verification adaptation, recorded here because it is the fork's only delta in apps/server outside auth.ts and rpc.ts and nothing else would catch its loss. Upstream's \"makes background upstream status fetches non-interactive\" case proves the environment by writing an SSH wrapper script to a temp dir and reading back what git handed it; that needs a working ssh on PATH and an executable temp dir, and the sandbox has neither reliably. The fork asserts the same thing one layer in: it intercepts ChildProcessSpawner, matches the status fetch by its `fetch --quiet --no-tags` args, records `command.options.env` using Effect's environment value type (`string | Redacted<string> | undefined` since Effect 4.1), and checks the same key list minus GIT_SSH. Re-apply it whenever upstream rewrites the case; drop it if upstream stops shelling out to ssh for this."
     },
     {
       "id": "agent-context-budget",
