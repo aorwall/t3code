@@ -35,10 +35,6 @@ export const THREAD_LIST_SETTLED_PAGE_COUNT = 25;
 
 export type ThreadListSection = "pinned" | "active" | "working" | "snoozed" | "settled";
 
-export interface EnvironmentLookup {
-  readonly has: (environmentId: EnvironmentId) => boolean;
-}
-
 export type VisibleThreadListThread = Pick<
   EnvironmentThreadShell,
   "archivedAt" | "environmentId" | "id" | "lineage"
@@ -200,8 +196,6 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
   readonly environmentId?: EnvironmentId | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
-  readonly snoozeEnvironmentIds?: EnvironmentLookup | undefined;
-  readonly settlementEnvironmentIds?: EnvironmentLookup | undefined;
   /** Settled threads with queued offline outbox messages stay out of Settled. */
   readonly queuedThreadKeys?: ReadonlySet<string> | undefined;
   readonly workingShelfEnabled?: boolean | undefined;
@@ -263,18 +257,13 @@ export function partitionThreadList<T extends PartitionableThread>(
       );
       continue;
     }
-    const supportsSnooze = input.snoozeEnvironmentIds?.has(thread.environmentId) ?? true;
-    const supportsSettlement = input.settlementEnvironmentIds?.has(thread.environmentId) ?? true;
-    const isSnoozed = supportsSnooze && effectiveSnoozed(thread, { now: input.now });
+    const isSnoozed = effectiveSnoozed(thread, { now: input.now });
     const isPinned = thread.pinnedAt != null;
     // Fork: a pinned thread never auto-settles — pin outranks settlement,
     // reversing upstream's order. Settlement is Moatless's to decide (see
     // docs/fork/gaps.md, "Settlement rules Moatless owns").
     const isSettled =
-      supportsSettlement &&
-      thread.settledOverride === "settled" &&
-      !isPinned &&
-      queuedThreadKeys?.has(key) !== true;
+      thread.settledOverride === "settled" && !isPinned && queuedThreadKeys?.has(key) !== true;
     const section = resolveThreadListSection({
       snoozed: isSnoozed,
       settled: isSettled,

@@ -81,7 +81,7 @@ vi.mock("../state/entities", () => ({
     // Fork: the hook reads `source.visibility` for the visibility item.
     source: {},
   }),
-  useProjects: () => [{ id: "project", environmentId: "secondary" }],
+  readProjects: () => [{ id: "project", environmentId: "secondary" }],
 }));
 vi.mock("../state/threadWorkspace", () => ({
   openThreadWorkspaceDialog: () => recordEffect("move-workspace"),

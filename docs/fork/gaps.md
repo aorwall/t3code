@@ -1446,10 +1446,19 @@ old behaviour when absent, but each feature stays off against Moatless.
 - **`homeDirectory` on the environment descriptor** (#55954, #56103): the client
   needs it to resolve `~/` file links. Without it, those links stay unresolved.
 - **Message `mediaSizes`**: image placeholders render without reserved size.
+- **Activity detail (2026-12-17 merge)**: a `description` on a command
+  turn item (#57448), a file-change item's own `operation` telling a create
+  from an edit (#57460), and the split input and output of an MCP command
+  (#57453). Without them the rows read as before: the raw command, every file
+  change an edit.
+- **`runId` on a pending background task** (#57515): which run started it.
+  Moatless's `pending_background_tasks` projection
+  (`crates/t3code/src/projection/v2_lifecycle.rs`) sends none, so the row
+  names no run.
 
 **Package:** none. No stand-in holds these open: there is no flag and no union
 entry, because the fields are optional and the client falls back on its own.
-**Closes when:** `git grep -n 'expectedThreadIds\|historyGap\|homeDirectory\|IconOverride\|mediaSizes' /opt/moatless/workspace/moatless/crates/t3code/src`
+**Closes when:** `git grep -n 'expectedThreadIds\|historyGap\|homeDirectory\|IconOverride\|mediaSizes\|commandInput\|runId' /opt/moatless/workspace/moatless/crates/t3code/src`
 finds each one handled. Strike a bullet as its field lands; there is nothing in
 this repository to delete.
 
@@ -1551,6 +1560,21 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The 6b1d75a1ac range (2026-12-17 merge): PR watches, worktrees, rewinds.**
+  A PR watch keeps waiting while a push still shows the previous commit
+  (#57390), Stop tells the agent next turn that it ended its PR watches
+  (#57713), and a branch cut from a non-default base no longer shows the base's
+  PR (#58090). Worktrees stay protected after a failed settle dequeue (#58128),
+  `/compact` no longer recreates a removed worktree (#57791), storage cleanup
+  keeps worktrees whose branch ref is missing (#58037), and a stalled HTTPS
+  fetch no longer fails worktree preparation (#57500). Deleting a thread ends
+  its running provider turn (#57898); Edit from here stales every discarded
+  checkpoint (#57404); rewinding past `/clear` no longer resumes its session
+  (#57398); an interval task interrupted by a restart keeps its cadence
+  (#57121). Codex compacts in the background from 85% of the window (#57632),
+  failed Claude compaction copies are removed (#58158), usage-limit resumes stay
+  behind the user's instructions in handoffs (#55083), and rollback backups are
+  kept (#57965).
 - **The f85d80f8ae range (2026-12-16 merge): delegation, schedules, groups.**
   A linked task's blocking question wakes its parent (#57006), a delegated task
   waits for its child's wake after a background Agent ends (#57071), a task
@@ -3307,23 +3331,6 @@ back as a different URL and `ensureRemote` picks a new name (`origin-1`,
   2026-11-17).
 - **Then here:** nothing to delete. The fix is in the sandbox's git setup, or
   `verify.mjs` running the `t3` tests with `GIT_CONFIG_GLOBAL=/dev/null`.
-
-### The background upstream fetch test sees no fetch in this sandbox
-
-`apps/server/src/vcs/GitVcsDriverCore.test.ts`'s "makes background upstream
-status fetches non-interactive" fails here with "expected statusDetails to
-spawn an upstream fetch", with or without `GIT_CONFIG_GLOBAL=/dev/null`. The
-test intercepts only the `--quiet` fetch, which runs after the `--dry-run`
-fetch reports a ref to move; with Git 2.43 here the dry run against a freshly
-pushed remote prints nothing, so the `--quiet` fetch never starts. The cause
-of the difference from upstream's CI is not established. It fails identically
-on fork main `3fe6756c6`, whose test and driver match this merge byte for byte
-(2026-11-21).
-
-- **Package:** `t3`
-- **Check:** `vp test run src/vcs/GitVcsDriverCore.test.ts -t 'makes background upstream status fetches non-interactive'`
-  in `apps/server`.
-- **Then here:** nothing to delete; strike this entry when the check passes.
 
 ### The sandbox's managed MCP config drops `--strict-mcp-config` from Claude text generation
 
