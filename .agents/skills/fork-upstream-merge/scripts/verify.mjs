@@ -72,6 +72,25 @@ const STEPS = [
     what: "lint rules, Effect diagnostics and types across every workspace",
   },
   {
+    // CI's own command, from `.github/workflows/typecheck.yml`: keep the two in step. `check` is
+    // one whole program, so a type augmentation a sibling package loads (mdast `inlineMath` via
+    // `remark-math`, PR #359) passes there and fails `apps/web` checked as its own project.
+    name: "typecheck",
+    argv: [
+      "pnpm",
+      "--filter",
+      "@t3tools/web...",
+      "--workspace-concurrency",
+      "1",
+      "exec",
+      "--",
+      "effect-tsgo",
+      "tsrs",
+      "--noEmit",
+    ],
+    what: "each project apps/web depends on, typechecked on its own as CI does",
+  },
+  {
     // The only step running a real bundler; upstream's `t3code:third-party-licenses` plugin runs in
     // `generateBundle` and hard-fails on any bundled package with an unresolvable license, which
     // every fork-only dependency edge risks. `apps/web` only: the other apps add minutes.
