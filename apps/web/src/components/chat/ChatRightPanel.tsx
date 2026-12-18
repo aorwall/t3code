@@ -9,14 +9,20 @@ import { SandboxedRightPanelTabs as RightPanelTabs } from "../SandboxedRightPane
 
 type ChatRightPanelProps = Omit<
   RightPanelTabsProps,
-  "mode" | "inlineSize" | "maximized" | "previewSessions" | "desktopByTabId" | "previewRuntimeTabId"
+  | "mode"
+  | "inlineSize"
+  | "maximized"
+  | "previewSessions"
+  | "desktopByTabId"
+  | "previewRuntimeTabId"
+  | "widthStorageKey"
 > & {
   // Fork: the sandbox wrapper reads the thread's sandbox state.
   readonly threadRef: ScopedThreadRef;
   readonly sheet: boolean;
   readonly maximized: boolean;
   readonly workspaceLayoutElement: HTMLElement | null;
-  readonly widthStorageKey: string;
+  readonly widthStorageKey: string | undefined;
   readonly sheetAnimationDurationMs: number;
   readonly onCloseSheet: () => void;
 };
