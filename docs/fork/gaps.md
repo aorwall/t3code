@@ -618,7 +618,10 @@ what a person loses, which is the part the derivation cannot tell you:
   is optional `mergeQueue` on `PullRequestSummary` and `PullRequestDetail`;
   Moatless sends none, so a queued pull request shows as plainly open.
   `git grep -n mergeQueue /opt/moatless/workspace/moatless/crates/t3code` finding
-  the field is the check; nothing to delete here. The served methods keep their `UnsupportedMethodError`
+  the field is the check; nothing to delete here. **Workflow artifacts**
+  (upstream #56933, 2026-12-18 merge) are `pullRequests.artifacts`, which
+  Moatless does not dispatch, so the artifacts list beside a pull request's
+  changes fails to load. The served methods keep their `UnsupportedMethodError`
   member because the family shares `PullRequestRpcError` with the refused
   ones; the `pull-requests-*-shared-union` exceptions in `inventory.json`
   declare that, and retire together when the rest is served.
@@ -847,7 +850,13 @@ what a person loses, which is the part the derivation cannot tell you:
   `{ type: "save", values }`. Moatless never sends `fields`, so no card offers
   it, and it answers a `values` save with `SecretRequestError`
   `fields_mismatch`; it becomes a gap only when the backend wants several
-  values in one card. #29803 extends MCP apps to Claude tool calls, and is covered by the
+  values in one card. The 2026-12-18 merge added `secrets.storePasted`
+  (#57906): API keys pasted into the composer become chips that can be secured
+  into a private server-side file the agent reads for about a day. Moatless
+  does not dispatch it, and the composer offers it only under
+  `config.pastedSecretFiles: true`, which Moatless omits, so a paste stays
+  plain text. Holds open its union entry; closes when Moatless dispatches the
+  method and sends the flag. #29803 extends MCP apps to Claude tool calls, and is covered by the
   MCP apps paragraph above. Closes per feature when the backend serves it; the
   flag mapping for `ghq-clone-layout` goes with `projectManagement`.
 - **Branch labels and database reclaim** —

@@ -1373,6 +1373,18 @@
       "note": "Take upstream, then keep `secretRequestPrivacyNote` reading the optional `storage` of a Moatless `secret_request` first: it names the key and scope it saves to and says the agent can read it, rather than upstream's \"never shown to the agent\". For `storage.scope: \"task\"` it says the agent never gets the value and runs commands with it; `secretRequestAnswerInput` sends `lifetime` (default `storage.lifetime`, else `turn`) or `saveToUserSecrets: true`, never both, and never `hosts`. `apps/web/src/components/chat/SecretRequestCard.tsx` renders the lifetime radios and the \"Save to my secrets\" checkbox for a task request. `SecretRequestAnswer` in packages/contracts/src/secretRequest.ts carries the two optional `save` fields, `saveToUserSecrets` and `lifetime`; upstream edits the union around them. The test keeps the fork's storage cases beside upstream's. Drop it when Moatless stops sending `storage`."
     },
     {
+      "id": "user-secrets-doc-task-lifetime",
+      "paths": ["docs/user/secrets.md"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep the `<!-- Fork: task secret requests on Moatless. -->` paragraph at the end of _When an agent asks for a secret_: it documents the lifetime radios and Save to my secrets that `secret-request-storage-note` and `secret-request-card-task-lifetime` keep in code. Drop it with them."
+    },
+    {
+      "id": "shared-markdown-links-math-types",
+      "paths": ["packages/shared/src/markdownLinks.ts"],
+      "verdict": "converged",
+      "note": "Take upstream, then keep the `// Fork:` type-only `import type { Options as _RemarkMathOptions } from \"remark-math\"`. Upstream's #58778 compares a phrasing node to `inlineMath`, a type only mdast-util-math's augmentation adds; the fork's typecheck.yml compiles each `@t3tools/web...` package alone, and the provider packages reach this file without the augmentation. Drop it when upstream imports the math types here itself."
+    },
+    {
       "id": "thread-servers-stop-thread-id",
       "paths": ["apps/web/src/components/chat/ThreadServersPanel.tsx"],
       "verdict": "converged",

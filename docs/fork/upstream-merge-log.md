@@ -5505,3 +5505,45 @@ bullet here that no one will read again.
   `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
   `AntigravityRuntimeHealth`, `ProjectionStore` and
   `Orchestrator.control-reads`.
+
+## 2026-12-18 — upstream c9b87b7616
+
+- Upstream: `c9b87b7616` from base `6b1d75a1ac` (`452` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `908` files from `git diff HEAD^1 HEAD` against `908` in the
+  upstream range, an exact match. Fork delta `827` files.
+- Conflicts: 12. Mobile `es`/`ko`/`zh` catalogs: upstream's, regenerated,
+  fork keys refilled from `main`. `ChatView.tsx`: the fork's
+  `attachmentUploads`/`questionAttachments` capability gates kept over
+  upstream's `!== null`, upstream's `hasSecuredKeys` and `workspaceLocked`
+  added. `GitActionsControl.tsx`: the `openInEditor` gate applies only outside
+  upstream's new file-editing mode. `Sidebar.tsx`: upstream's recent-search
+  flags beside the fork's thread list; `Sidebar.tsx` and
+  `useThreadActionMenu.ts` take upstream's two-argument
+  `canMarkLatestRunUnread` with the fork's visibility and follow fields.
+  `LabsSettingsPanel.tsx`: upstream's `BroadcastModeRow` and moved popout row
+  (both device preferences) outside the `serverBehaviorSettings` gate.
+  `FilePreviewPanel.browser.test.tsx`: upstream's optimistic mock plus
+  `binaryPath: null`. `orchestrationV2PendingBackgroundWork.ts`: upstream's
+  `remoteChild`, the fork's `origin: unknown`. `docs/user/secrets.md`: both
+  sections; new entry `user-secrets-doc-task-lifetime`. Lockfile: upstream's,
+  re-derived.
+- Duplicate adds: none. Resolution check: clean.
+- CI typecheck (per-package `tsrs` in `typecheck.yml`, which `verify.mjs`
+  does not reproduce) failed TS2367 on upstream's `inlineMath` comparison in
+  `packages/shared/src/markdownLinks.ts` (#58778): the provider packages
+  compile it without mdast-util-math's augmentation. A type-only `remark-math`
+  import fixes it; new entry `shared-markdown-links-math-types`.
+- Sweep: 2 hits, both false positives: mobile-nitro
+  `connection/environmentOwnedData.ts` and relay
+  `ManagedEndpointReleaseQueue.ts`. No new workflows.
+- Union buckets: ADD `secrets.storePasted` (applied); no DROP. Gaps: extended
+  _Clone layout and secret requests_ (pasted keys) and _Pull requests_
+  (`pullRequests.artifacts`).
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build are green. Every test package passes
+  except the registered sandbox gaps, the same set as 2026-12-17:
+  `@t3tools/shared` `AgentScope`, and in `t3` `GitVcsDriver*`, `PeerLinks`,
+  `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
+  `AntigravityRuntimeHealth`, `ProjectionStore` and
+  `Orchestrator.control-reads`.
