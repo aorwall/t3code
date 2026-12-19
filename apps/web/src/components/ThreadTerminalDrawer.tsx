@@ -61,14 +61,15 @@ import {
   GhosttyTerminalSurface,
   type GhosttyTerminalSurfaceOptions,
   type TerminalFindMatch,
-} from "~/terminal/ghostty/surface";
+} from "@t3tools/terminal-ghostty/surface";
+import { webGhosttyHost } from "~/terminal/ghostty/host";
 import { formatThreadFindCount } from "./chat/threadFind";
 import { FindBar } from "./FindBar";
-import { type GhosttyColor, type GhosttyTheme } from "~/terminal/ghostty/core";
+import { type GhosttyColor, type GhosttyTheme } from "@t3tools/terminal-ghostty/core";
 import { useOpenInPreferredEditor } from "../editorPreferences";
 // Fork: gates the path half of a terminal link activation.
 import { FEATURES } from "../fork/features";
-import { isTerminalUrl, resolveTerminalLinkTarget } from "../terminal-links";
+import { isTerminalUrl, resolveTerminalLinkTarget } from "@t3tools/terminal-ghostty/links";
 import {
   isDiffToggleShortcut,
   isTerminalClearShortcut,
@@ -119,6 +120,7 @@ import {
   resolveTerminalFontSizePreference,
   TYPOGRAPHY_ADVANCED_STORAGE_KEY,
 } from "../appearanceFonts";
+import { isPressMove } from "~/lib/pressPointer";
 
 const MIN_DRAWER_HEIGHT = 180;
 const MAX_DRAWER_HEIGHT_RATIO = 0.75;
@@ -799,6 +801,7 @@ function TerminalSessionViewport({
     const setup = async (): Promise<(() => void) | null> => {
       const setupFont = terminalFontRef.current;
       const terminalOptions = withLiveVisibility(visibleRef, {
+        host: webGhosttyHost,
         theme: terminalThemeFromApp(mount),
         font: terminalFontOptions(setupFont.family, setupFont.size),
         onData: (data) => handleData(data),
@@ -1803,6 +1806,7 @@ export default function ThreadTerminalDrawer({
   // pointerup. The custom property outranks the rendered height while it is set.
   const resizeStateRef = useRef<{
     pointerId: number;
+    pointerType: string;
     startY: number;
     startHeight: number;
     height: number;
@@ -2003,6 +2007,7 @@ export default function ThreadTerminalDrawer({
     event.currentTarget.setPointerCapture(event.pointerId);
     resizeStateRef.current = {
       pointerId: event.pointerId,
+      pointerType: event.pointerType,
       startY: event.clientY,
       startHeight: drawerHeight,
       height: drawerHeight,
@@ -2012,7 +2017,7 @@ export default function ThreadTerminalDrawer({
 
   const handleResizePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const resizeState = resizeStateRef.current;
-    if (!resizeState || resizeState.pointerId !== event.pointerId) return;
+    if (!resizeState || !isPressMove(resizeState, event)) return;
     event.preventDefault();
     const clampedHeight = clampDrawerHeight(
       resizeState.startHeight + (resizeState.startY - event.clientY),
