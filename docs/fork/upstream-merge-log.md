@@ -5547,3 +5547,39 @@ bullet here that no one will read again.
   `ServerBrowser*`, `Codex*`, `ClaudeTextGeneration`,
   `AntigravityRuntimeHealth`, `ProjectionStore` and
   `Orchestrator.control-reads`.
+
+## 2026-12-19 — upstream fab2bb0459
+
+- Upstream: `fab2bb0459` from base `c9b87b7616` (`316` commits). Branch point:
+  `main`; no open merge PR. Preflight: no stale entries.
+- Landed: `873` files from `git diff HEAD^1 HEAD` against `872` in the
+  upstream range; the one extra is `docs/fork/inventory.json`. Fork delta
+  `828` files.
+- Conflicts: 6. `agentContextBudget.json`: upstream's values,
+  `mcpToolListJsonBytes` 65202 + the fork's 108 = 65310 (the test passes).
+  `rpc.ts`: upstream's `scratch` on `threadHandoffOptions` with the fork's
+  `UnsupportedMethodError` kept. `ThreadTerminalDrawer.tsx`: upstream's
+  `@t3tools/terminal-ghostty/links` import with the fork's `FEATURES` import.
+  `Sidebar.tsx`: upstream's environment filter (#25069) applied to the output
+  of the fork's `useSidebarThreadList`, so browsed rows are filtered too.
+  `ChatView.tsx`: both — upstream's `/fork`-latest (#56335) calls the fork's
+  `onForkFromRunStable`, so it opens `ThreadForkDialog`.
+  `rightPanelStore.test.ts`: both tests. Lockfile: upstream's, re-derived.
+- Duplicate adds: one false positive, a split `useRightPanelStore` call chain
+  in the two kept tests; new exception `right-panel-store-chained-call`.
+  Resolution check: clean.
+- Sweep: 16 hits, all the new `packages/terminal-ghostty` package and its web
+  host (`apps/web/src/terminal/ghostty/host.ts`), upstream's move of the
+  ghostty terminal out of `apps/web`; not fork-owned. No new workflows.
+- Union buckets: no ADD, no DROP. Gaps: extended _Continuing a thread on
+  another machine_ (#59012 scratch), _Optional fields upstream added in the
+  2026-12-15 merge go unanswered_ (review threads, `viewer`, `clientRequestId`),
+  _Settlement rules Moatless owns_ (#59472, #59244) and _Runtime fixes upstream
+  made to its own server_ (the fab2bb0459 range).
+- Verification: duplicate adds, tripwires, resolution check, unsupported
+  methods, lockfile, fmt, check and build are green, as is `typecheck.yml`'s
+  per-package `effect-tsgo tsrs`. Every test package passes except the
+  registered sandbox gaps, the same set as 2026-12-17: `@t3tools/shared`
+  `AgentScope`, and in `t3` `GitVcsDriver*`, `PeerLinks`, `ServerBrowser*`,
+  `Codex*`, `ClaudeTextGeneration`, `AntigravityRuntimeHealth`,
+  `ProjectionStore` and `Orchestrator.control-reads`.

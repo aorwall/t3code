@@ -353,7 +353,11 @@ what a person loses, which is the part the derivation cannot tell you:
   `server.updateSettings` and reach no Moatless provider session. Closes when
   Moatless dispatches a method; delete its union entry in
   `packages/contracts/src/rpc.ts` then. The 2026-12-06 merge gave it a reader:
-  the Tools settings page, covered by the next item.
+  the Tools settings page, covered by the next item. The 2026-12-19 merge
+  (#59012) lets a No project thread move too: `threadHandoff.options` answers
+  `scratch`, the pending handoff carries `sentScratch`, and the MCP thread
+  import takes `scratch` with `projectId` optional. Same family, same closing
+  condition.
 - **The MCP gateway and the Tools settings page** — the 2026-12-06 merge added
   six. `mcpGateway.servers`, `serverIcons`, `signIn.start`, `signIn.complete`
   and `signOut` (#47943) let a person sign in to an MCP server once on
@@ -1431,6 +1435,12 @@ The 2026-11-09 merge added one more: **inactive threads auto-settle after 7
 days by default**, up from 3 (#32325, `sidebarAutoSettleAfterDays`). If
 Moatless's inactivity rule has its own default, it is worth matching.
 
+The 2026-12-19 merge added two more: **a dedicated review thread settles when
+its pull request merges** (#59472), and **relinking a pull request refreshes
+its state on a settled thread** (#59244). Both hang off the review-thread link
+Moatless does not store (see _Optional fields upstream added in the 2026-12-15
+merge go unanswered_).
+
 - **Closes when:** the backend's settlement decision reads pin and snooze state,
   settles a snoozed thread immediately, settles on the pull-request event rather
   than on the next sweep, and records a cancelled setup's settlement before
@@ -1464,10 +1474,21 @@ old behaviour when absent, but each feature stays off against Moatless.
   Moatless's `pending_background_tasks` projection
   (`crates/t3code/src/projection/v2_lifecycle.rs`) sends none, so the row
   names no run.
+- **Pull request review threads (2026-12-19 merge)**: `thread.create` takes
+  `reviewPullRequest`, a `ThreadPullRequestLink` carries `reviewTarget` (#59472),
+  and `thread.meta.update`'s continuation gains a `{ messageId, resumeRunId }`
+  variant (#59111). Without them a review thread is an ordinary thread.
+- **Per-account source control (2026-12-19 merge)**: `PullRequestListEntry`
+  carries `viewer` and `PullRequestRoutingIdentityInput` takes `repository`
+  (#21581 to #21583). Moatless sends the per-host `viewers` only, so a host with
+  two accounts reads as one.
+- **`clientRequestId` on the orchestrator MCP thread list (2026-12-19 merge)**
+  (#57518): finds a launched thread by request id. Moatless's translated MCP
+  surface ignores it, so the agent finds the thread by listing as before.
 
 **Package:** none. No stand-in holds these open: there is no flag and no union
 entry, because the fields are optional and the client falls back on its own.
-**Closes when:** `git grep -n 'expectedThreadIds\|historyGap\|homeDirectory\|IconOverride\|mediaSizes\|commandInput\|runId' /opt/moatless/workspace/moatless/crates/t3code/src`
+**Closes when:** `git grep -n 'expectedThreadIds\|historyGap\|homeDirectory\|IconOverride\|mediaSizes\|commandInput\|runId\|reviewPullRequest\|reviewTarget\|resumeRunId\|clientRequestId' /opt/moatless/workspace/moatless/crates/t3code/src`
 finds each one handled. Strike a bullet as its field lands; there is nothing in
 this repository to delete.
 
@@ -1569,6 +1590,21 @@ itself. None is a placeholder here — there is nothing in this repository holdi
 them open — so they are recorded only so the next person to touch the Moatless
 runtime knows the answer was already worked out upstream.
 
+- **The fab2bb0459 range (2026-12-19 merge): PR watches, worktrees, delegation.**
+  A PR watch wakes when CI finishes without a host event (#59386). Worktrees
+  still used by another thread are kept (#59129), a move a restart left behind
+  resumes once its thread is unarchived (#59868), and forks still read omitted
+  history after the source thread is deleted (#59874). Delegated completion
+  wakes that fail before prompt delivery are retried (#59705), and a delegated
+  reviewer can verify fixes in the same thread (#54356). Interval edits survive
+  an interrupted run and Run now (#59520, #59680), daily workflow schedules keep
+  their weekdays (#59510), and a slow shard-lock refresh no longer restarts a
+  workflow step (#59385). Negative reported costs are rejected (#59702),
+  switching providers on a long thread no longer runs out of memory (#59133),
+  Codex input keeps other threads' messages and delegated reports out (#59220,
+  #59203, #59238), and ACP hides echoed prompts (#59740). Branches named like
+  Git status markers auto-pull (#59239), `followRemoteHEAD` opt-outs are
+  honoured (#51625), and a GitLab 404 reads as not found (#59879).
 - **The 6b1d75a1ac range (2026-12-17 merge): PR watches, worktrees, rewinds.**
   A PR watch keeps waiting while a push still shows the previous commit
   (#57390), Stop tells the agent next turn that it ended its PR watches

@@ -485,7 +485,15 @@
       "see": "`IssueTrackerRpcError` in packages/contracts/src/rpc.ts, and 'Issue trackers' in gaps.md"
     }
   ],
-  "duplicateAddExceptions": [],
+  "duplicateAddExceptions": [
+    {
+      "id": "right-panel-store-chained-call",
+      "path": "apps/web/src/rightPanelStore.test.ts",
+      "line": "useRightPanelStore",
+      "reason": "The fork's retargetFile test and upstream's settleFileReveal test each break a `useRightPanelStore.getState()...` chain across lines, so the bare `useRightPanelStore` head of the chain appears once per side and twice in the merge. Both tests are wanted and no edit is correct.",
+      "retiredWhen": "Either test stops wrapping that call chain, at which point the check reports this entry stale and it should be deleted."
+    }
+  ],
   "pathPolicy": [
     {
       "id": "web-translations",
