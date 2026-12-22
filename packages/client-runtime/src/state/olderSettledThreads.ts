@@ -1,6 +1,8 @@
 import {
   isListedThreadLineage,
   isOlderSettledThreadShell,
+  // Fork: for the listed child Tasks below.
+  isProviderNativeSubagentThread,
   ORCHESTRATION_V2_WS_METHODS,
   type EnvironmentId,
   type OrchestrationV2OlderSettledCursor,
@@ -55,8 +57,35 @@ const NO_PAGES: OlderSettledPages = { reads: [], frontier: null, status: "ready"
 
 type OlderSettledRow = Pick<
   OrchestrationV2ThreadShell,
-  "id" | "projectId" | "lineage" | "delegatedFrom" | "settledOverride" | "settledAt"
+  // Fork: `creationSource`, for `isListedChildTask`.
+  | "id"
+  | "projectId"
+  | "lineage"
+  | "delegatedFrom"
+  | "settledOverride"
+  | "settledAt"
+  | "creationSource"
 >;
+
+/**
+ * Fork: a Moatless child Task is a listed thread of its own (`isSidebarHiddenThread` in the web
+ * app), so Moatless counts and pages it like a top-level one. Upstream's rule skips every subagent.
+ */
+const isListedChildTask = (
+  thread: Pick<OrchestrationV2ThreadShell, "lineage" | "creationSource">,
+): boolean =>
+  thread.lineage.relationshipToParent === "subagent" &&
+  thread.lineage.sideChat !== true &&
+  !isProviderNativeSubagentThread(thread);
+
+/** Fork: `isOlderSettledThreadShell` with `isListedChildTask` read as a top-level thread. */
+const isOlderSettledRow = (thread: OlderSettledRow, beforeMs: number): boolean =>
+  isOlderSettledThreadShell(
+    isListedChildTask(thread)
+      ? { ...thread, lineage: { ...thread.lineage, relationshipToParent: null } }
+      : thread,
+    beforeMs,
+  );
 
 export interface OlderSettledShelfEnvironment {
   readonly older: OlderSettled | null;
@@ -93,8 +122,9 @@ function olderSettledCountKey(
   for (const sequence of removedAt.values()) lastRemoval = Math.max(lastRemoval, sequence);
   const rows: string[] = [];
   for (const thread of threads) {
-    if (!isListedThreadLineage(thread.lineage)) continue;
-    const older = isOlderSettledThreadShell(thread, beforeMs);
+    // Fork: a listed child Task moves the count too.
+    if (!isListedThreadLineage(thread.lineage) && !isListedChildTask(thread)) continue;
+    const older = isOlderSettledRow(thread, beforeMs);
     if (older || DateTime.toEpochMillis(thread.createdAt) < beforeMs) {
       rows.push(`${thread.id}:${thread.projectId}:${older ? 1 : 0}`);
     }
@@ -180,7 +210,7 @@ export function unloadedOlderSettledCount(input: {
       if (
         thread.environmentId === scope.environmentId &&
         (scope.projectIds === null || scope.projectIds.includes(thread.source.projectId)) &&
-        isOlderSettledThreadShell(thread.source, older.beforeMs)
+        isOlderSettledRow(thread.source, older.beforeMs) // Fork: counts child Tasks
       ) {
         unloaded -= 1;
       }

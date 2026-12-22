@@ -12,6 +12,8 @@ import { useLinkedThreadOpener } from "../../state/linkedThreadView";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { BACKGROUND_WORK_TOOLTIP } from "./threadDetailsPanelStyles";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
+// Fork: a Moatless provider-native subagent has no thread to open, only its history.
+import { useNativeChildWork } from "../../fork/NativeChildWork";
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { scopeThreadRef, scopeProjectRef } from "@t3tools/client-runtime/environment";
@@ -493,7 +495,23 @@ export function SubagentTurnItemLink({
 
 const SUBAGENT_DETAIL_PREVIEW_MAX_LENGTH = 2_048;
 
-function SubagentTimelineLink(props: {
+// Fork: wraps upstream's card with the history of a subagent that has no thread.
+function SubagentTimelineLink(
+  props: Omit<Parameters<typeof SubagentTimelineCard>[0], "openNativeChild">,
+) {
+  const nativeChild = useNativeChildWork(props);
+  return (
+    <>
+      <SubagentTimelineCard {...props} openNativeChild={nativeChild?.open} />
+      {nativeChild?.dialog}
+    </>
+  );
+}
+
+// Fork: upstream's `SubagentTimelineLink`, renamed for the wrapper above.
+function SubagentTimelineCard(props: {
+  /** Fork: opens the subagent's history when it has no thread. */
+  readonly openNativeChild: (() => void) | undefined;
   readonly background?:
     | {
         readonly prompt: string;
@@ -542,7 +560,7 @@ function SubagentTimelineLink(props: {
     ? null
     : threadId !== null
       ? (intent: SideThreadOpenIntent) => props.onOpenThread(threadId, undefined, intent)
-      : (remoteOpener?.open ?? null);
+      : (remoteOpener?.open ?? props.openNativeChild ?? null); // Fork: `openNativeChild`
   // A task on a connected linked environment opens there, on the main screen only.
   const panel = threadId !== null || remoteOpener?.mode === "linked";
   const liveStatus = agent?.status ?? props.status;

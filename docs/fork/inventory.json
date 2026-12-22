@@ -1635,6 +1635,20 @@
       "mustSurvive": "A Moatless shell listing is the open work a viewer follows, not every thread there is, so closed threads, threads followed by someone else, and subtasks all open by URL while absent from it. Three deltas hold that together and each is small in an upstream file. threadRoutes.ts takes upstream's `unlistedThreadDetail` rule (#19724: an unlisted thread waits on its own detail) with two fork changes: an optional serverThreadAwaitingFirstAnswer, `false` with no detail loaded meaning the subscription failed, which is how Moatless refuses a thread the viewer cannot open — without it that route loads forever; and no `archivedAt` check on the detail, because a closed thread opens by URL and redirecting it races the graft. `onOpenRelatedThread` (chat/useThreadLifecycle.tsx, extracted from ChatView.tsx in 2026-10) likewise toasts \"no longer available\" only for a shell row with `deletedAt`, not for a missing row, so a subtask outside the listing still opens. The caller that supplies it is components/ThreadRouteView.tsx, upstream's own file since #12015, alongside `useAdoptedThread`; both read the server target's ref and pass null for a draft. state/threads.ts passes adoptedEnvironmentSnapshotAtom where upstream passes environmentSnapshotAtom, which is the whole graft hook. settings/ArchivedThreadsPanel.tsx (extracted from SettingsPanels.tsx in 2026-10) makes an archived row's title a link, because unarchiving was the only way back into a thread you may already read. The store in fork/adoptedThreadShells.ts must keep deciding what is missing against the listing's snapshot rather than the grafted one."
     },
     {
+      "id": "moatless-older-and-native-children",
+      "name": "Older settled child Tasks, and a native subagent's history",
+      "paths": [
+        "packages/client-runtime/src/state/olderSettledThreads.ts",
+        "packages/client-runtime/src/state/olderSettledThreads.test.ts",
+        "apps/web/src/fork/nativeChildWork.logic.ts",
+        "apps/web/src/fork/nativeChildWork.logic.test.ts",
+        "apps/web/src/fork/NativeChildWork.tsx",
+        "apps/web/src/components/chat/NativeChildWorkDialog.tsx",
+        "apps/web/src/components/chat/V2LifecycleRow.tsx"
+      ],
+      "mustSurvive": "Moatless lists a child Task beside its parent, so its `olderSettled` counts and `getOlderSettledThreads` pages include settled child Tasks, where upstream's `isOlderSettledThreadShell` skips every subagent. `isOlderSettledRow` in olderSettledThreads.ts must keep counting them, or the Settled label counts a loaded child twice. A provider-native subagent has no thread in Moatless: its card (`SubagentTimelineCard`, upstream's `SubagentTimelineLink` renamed) opens its history through `orchestration.getNativeChildWork`, with the thread id `<parent thread>:<subagentId>` that `crates/t3code/src/native_child.rs` parses. The id format is shared with the backend, so change both together."
+    },
+    {
       "id": "sidebar-thread-filter",
       "name": "Sidebar filter over whose threads are listed, and whether closed ones and subtasks are",
       "paths": [

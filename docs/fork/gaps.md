@@ -820,25 +820,6 @@ what a person loses, which is the part the derivation cannot tell you:
   is refused like any server setting (see _Editing server settings_). Closes
   when Moatless serves guest shares and that setting; delete the union entry
   and that gate then.
-- **Subagent thread families** — `orchestration.getThreadFamily` and
-  `getWorktreeThreadIds`, new upstream in the 2026-10-25 merge. Upstream's
-  shell can leave idle subagents out (`omitIdleSubagents`) and serve each tree
-  on demand. The client asks only when the server config says
-  `shellThreadFamilies: true`, which Moatless omits, so it keeps reading every
-  child from the shell. The fork's adopted-thread graft wraps upstream's family
-  merge (`createAdoptedEnvironmentSnapshotAtom` in `apps/web/src/state/threads.ts`).
-  Closes when Moatless serves both and advertises the capability; delete the two
-  union entries then.
-- **Older settled threads paged out of the shell** — `orchestration.getOlderSettledThreads`,
-  new upstream in the 2026-10-26 merge (#24723). A cold connect can send
-  `omitOlderSettled` and receive per-project `olderSettled` counts in place of
-  the older settled rows, then page them on demand; thread search takes
-  `olderSettledBefore` for the same rows. The client asks only when the server
-  config says `shellOlderSettled: true` alongside `shellThreadFamilies`, which
-  Moatless omits, so it keeps reading the full shell. Costs nothing visible; it
-  is the 93% shell-size saving upstream measured. Closes when Moatless serves
-  the method and advertises the capability; delete the union entry then.
-
 - **Clone layout and secret requests** — the 2026-11-05 merge added the
   `ghqCloneLayout` server setting (#24904), a Threads settings row that clones
   into `<host>/<owner>/<repo>` folders. It sits inside the `projectManagement`
@@ -1526,15 +1507,6 @@ calls it only for a thread dropped from _another_ environment, which a
 single-environment Moatless deployment cannot produce, so it holds nothing open
 here; it becomes owed the day a client connects two Moatless environments.
 
-### Native child work needs backend data
-
-Upstream's native child-work read (`orchestration.getNativeChildWork`,
-`packages/contracts/src/rpc.ts`) is not dispatched by Moatless. Expanding a
-provider-native child's deferred work cannot fetch its history. Its
-`UnsupportedMethodError` union member is the stand-in here. Close this part when
-`unsupported-methods.mjs` derives a DROP for that method and a native-child
-expansion succeeds; remove the union member then.
-
 ### Upstream's wire-compaction opt-ins go unanswered
 
 Upstream's `[NBR]` series (2026-12-07 merge) made the clients ask for smaller
@@ -1555,6 +1527,10 @@ Moatless stores an agent's text whole, so every item it projects is
 open thread's moves arrive as the contract's events (moatless#2093). The moves
 that still arrive as a snapshot are recorded as "Some V2 thread moves are still
 answered with the whole projection" in its `docs/deferred-changes.md`.
+
+`omitIdleSubagents` is ignored on purpose rather than owed: this fork's sidebar
+lists a child Task beside its parent, so an idle one left out of the shell would
+vanish from the list until its parent was opened.
 
 - **Costs:** nothing breaks. A Moatless client pays the full wire size for each
   ignored flag.
