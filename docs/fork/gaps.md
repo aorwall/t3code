@@ -904,15 +904,6 @@ what a person loses, which is the part the derivation cannot tell you:
   `capabilities.gitLabIssueSummaries` is true; Moatless serves no GitLab issue,
   reports no such capability and dispatches no such method, and
   `IssueRpcError` already carries `UnsupportedMethodError`, so nothing calls it.
-- **Typed run results** — the 2026-11-21 merge lets a turn declare an
-  `outputSchema` and return a value the server checks against it (#38874):
-  the agent submits it with the `run.output.submit` command, and the client
-  projects `run.output-submitted` into the run's `output`. It is a command,
-  not a method, so nothing here refuses it; Moatless neither accepts an
-  `outputSchema` nor emits the event, so no run carries an `output`. Upstream
-  uses it for the CLI and scheduled tasks; a Moatless Loop result would be the
-  counterpart. Nothing to delete when it closes.
-
 - **Multi-repository projects** — the 2026-11-22 merge lets a project track
   several repository folders (#35925). Moatless publishes `trackedFolders`
   for a Workspace placing several repositories and serves
