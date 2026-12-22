@@ -602,7 +602,9 @@ what a person loses, which is the part the derivation cannot tell you:
 - **Pull requests** — the `pullRequests.*` group is served except
   `routing`, `routingIdentity`, `filterOptions`, `filesViewed`,
   `setFilesViewed` and `reportState`. Moatless dispatches the reads (`list`,
-  `listStats`, `summary`, `detail`, `preview`, `activity`, `checks`, `stack`,
+  `listStats`, `summary`, `detail`, `preview`, `activity`, `checks`,
+  `artifacts` (GitHub only; other hosts answer `capabilities.artifacts: false`,
+  which hides the tab), `stack`,
   `changeBreakdown`, `linkedThreads`, `threadComments`, `diffFileContents`,
   `invalidate`), `subscribeRefreshes`, `subscribeLinkedThreadRefreshes`
   (advertised as `capabilities.linkedThreadRefreshes`),
@@ -618,14 +620,7 @@ what a person loses, which is the part the derivation cannot tell you:
   goes out as the viewer, and its settings UI mounts inside
   `ConnectionsSettings.tsx`, which `FEATURES.connections` hides. **Per-file
   viewed state** (upstream #7721) has no store on the backend, so the panel's
-  viewed marks fail. **Merge queue state** (upstream #53898, 2026-12-12 merge)
-  is optional `mergeQueue` on `PullRequestSummary` and `PullRequestDetail`;
-  Moatless sends none, so a queued pull request shows as plainly open.
-  `git grep -n mergeQueue /opt/moatless/workspace/moatless/crates/t3code` finding
-  the field is the check; nothing to delete here. **Workflow artifacts**
-  (upstream #56933, 2026-12-18 merge) are `pullRequests.artifacts`, which
-  Moatless does not dispatch, so the artifacts list beside a pull request's
-  changes fails to load. The served methods keep their `UnsupportedMethodError`
+  viewed marks fail. The served methods keep their `UnsupportedMethodError`
   member because the family shares `PullRequestRpcError` with the refused
   ones; the `pull-requests-*-shared-union` exceptions in `inventory.json`
   declare that, and retire together when the rest is served.

@@ -22,6 +22,8 @@ import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
   type ProjectId,
+  // Fork: the merge queue state the badge reads.
+  type PullRequestMergeQueueEntry,
   type PullRequestSummary,
   type ScopedThreadRef,
   type ThreadLinkedPullRequest,
@@ -93,6 +95,8 @@ import { ThreadDetailsIssueRows } from "./chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "./issue/issuePresentation";
 import { useSidebarLinkedIssueState } from "../state/issues";
 import type { ThreadIssueLink } from "@t3tools/contracts";
+// Fork: a queued pull request reads as queued in the sidebar.
+import { MERGE_QUEUE_TONE, mergeQueueLabel } from "../fork/mergeQueueStatus";
 
 export interface PrStatusIndicator {
   label: string;
@@ -115,6 +119,8 @@ export type ThreadPr = VcsStatusResult["pr"];
 export interface LinkedThreadPullRequestStatus {
   readonly pr: NonNullable<ThreadPr>;
   readonly sourceControlProvider: NonNullable<VcsStatusResult["sourceControlProvider"]>;
+  // Fork: absent unless the pull request is in a merge queue.
+  readonly mergeQueue?: PullRequestMergeQueueEntry | undefined;
 }
 
 export function useLinkedThreadPullRequestWithSupport(
@@ -170,6 +176,8 @@ function summaryStatus(detail: PullRequestSummary): LinkedThreadPullRequestStatu
       name: sourceControlClients.get(detail.provider).label,
       baseUrl: "",
     },
+    // Fork: the merge queue state the badge reads.
+    mergeQueue: detail.mergeQueue,
   };
 }
 
@@ -934,9 +942,12 @@ function LinkedPullRequestMiniListItem({
   onOpenPullRequest: ((event: MouseEvent<HTMLAnchorElement>, url: string) => void) | undefined;
 }) {
   const m = useMessages();
-  const pr = useLinkedPullRequestStatus(environmentId, projectId, line.link)?.pr ?? null;
+  const linked = useLinkedPullRequestStatus(environmentId, projectId, line.link);
+  const pr = linked?.pr ?? null;
   return (
     <ThreadPullRequestMiniListItem
+      // Fork: names the merge queue state in the badge's popover.
+      queue={linked?.mergeQueue}
       number={line.link.number}
       url={line.link.url}
       title={pr?.title ?? line.link.repository}
@@ -956,13 +967,17 @@ function ThreadPullRequestMiniListItem({
   title,
   presentation,
   onOpenPullRequest,
+  queue,
 }: {
   number: number;
   url: string;
   title: string;
+  // Fork: names the merge queue state in the badge's popover.
+  queue?: PullRequestMergeQueueEntry | undefined;
   presentation: Pick<ThreadPullRequestBadgePresentation, "Icon" | "toneClassName"> | null;
   onOpenPullRequest?: ((event: MouseEvent<HTMLAnchorElement>, url: string) => void) | undefined;
 }) {
+  const m = useMessages();
   const Icon = presentation?.Icon ?? PullRequestGlyph.pullRequest;
   const content = (
     <>
@@ -974,6 +989,10 @@ function ThreadPullRequestMiniListItem({
       <span className="min-w-0 truncate text-foreground/75" dir={textDirection(title)}>
         {title}
       </span>
+      {/* Fork: names the merge queue state in the badge's popover. */}
+      {queue === undefined ? null : (
+        <span className={cn("shrink-0", MERGE_QUEUE_TONE)}>{mergeQueueLabel(queue, m)}</span>
+      )}
     </>
   );
   return (
