@@ -1458,8 +1458,6 @@ old behaviour when absent, but each feature stays off against Moatless.
   `expectedThreadIds` and `snapshotSequence`, so the server can refuse when a
   thread joined after the confirm. Moatless ignores both, so a forced delete
   still takes the late thread with it.
-- **Long-turn history paging**: `acceptHistoryGap` / `historyGapCursor` on the
-  V2 snapshot. Without them a long turn arrives whole, as it does now.
 - **Project icon override** (`icon: ProjectIconOverride` on project create and
   update): Moatless stores no icon, so the picker's choice does not persist.
 - **`homeDirectory` on the environment descriptor** (#55954, #56103): the client
@@ -1488,7 +1486,7 @@ old behaviour when absent, but each feature stays off against Moatless.
 
 **Package:** none. No stand-in holds these open: there is no flag and no union
 entry, because the fields are optional and the client falls back on its own.
-**Closes when:** `git grep -n 'expectedThreadIds\|historyGap\|homeDirectory\|IconOverride\|mediaSizes\|commandInput\|runId\|reviewPullRequest\|reviewTarget\|resumeRunId\|clientRequestId' /opt/moatless/workspace/moatless/crates/t3code/src`
+**Closes when:** `git grep -n 'expectedThreadIds\|homeDirectory\|IconOverride\|mediaSizes\|commandInput\|runId\|reviewPullRequest\|reviewTarget\|resumeRunId\|clientRequestId' /opt/moatless/workspace/moatless/crates/t3code/src`
 finds each one handled. Strike a bullet as its field lands; there is nothing in
 this repository to delete.
 
@@ -1498,9 +1496,10 @@ Upstream's `de3439142` (#2829) made the client V2-only, and the 2026-10-06
 merge took it. `crates/t3code` serves V2 since `soaplabs/moatless#1068`, but
 only to a deployment that sets `T3_UI_RPC_ORCHESTRATION_PROTOCOL_VERSION=2`; any
 other backend still advertises V1, and this client renders nothing against it.
-V2 there is a translation over the V1 state, not a V2 store: every thread
-subscription item is a whole `snapshot`, and `dispatchCommand` rewrites each
-command onto a V1 one or refuses it.
+V2 there is a translation over the V1 state, not a V2 store: a thread
+subscription sends the records that differ between two projections as events,
+or a whole `snapshot` when events cannot say it, and `dispatchCommand` rewrites
+each command onto a V1 one or refuses it.
 
 - **Costs:** a person cannot defer a start, fork from a checkpoint, answer an
   approval, or merge back: each is a typed refusal from `dispatchCommand`.
@@ -1540,9 +1539,10 @@ expansion succeeds; remove the union member then.
 
 Upstream's `[NBR]` series (2026-12-07 merge) made the clients ask for smaller
 payloads, every one of them opt-in. Moatless answers `compactShell` and
-`compactIds` on shell reads (moatless#1901), zstd with ETag/304 (moatless#1902),
-and `acceptCompactTurnItems`, `acceptDedupedBodies` and `acceptCompactIds` on
-thread reads. It ignores `acceptShellDeltas` (`thread.patched`, #48467),
+`compactIds` on shell reads (moatless#1901), `acceptShellDeltas`
+(`thread.patched`, #48467, moatless#2095), zstd with ETag/304 (moatless#1902), and
+`acceptCompactTurnItems`, `acceptDedupedBodies`, `acceptCompactIds` and
+`acceptHistoryGap` (moatless#2094) on thread reads. It ignores
 `sparseResult` with `settingsDefaultsDigest` on `server.updateSettings`
 (#48486), `compactItemBodies` (#48506), `acceptPrunedOffWindowMessages`
 (#48472), `afterSequence`/`sessionGeneration` incremental terminal attach
@@ -1551,10 +1551,10 @@ thread reads. It ignores `acceptShellDeltas` (`thread.patched`, #48467),
 
 Wire-only text deltas (`acceptTextDeltas`, #48441) have nothing to carry:
 Moatless stores an agent's text whole, so every item it projects is
-`streaming: false`, and `applyTextDelta` applies only to a streaming one. What
-costs bytes on an open thread is the whole projection re-sent on every move;
-Moatless records that as "An open V2 thread is sent its whole projection on
-every move" in its `docs/deferred-changes.md`.
+`streaming: false`, and `applyTextDelta` applies only to a streaming one. An
+open thread's moves arrive as the contract's events (moatless#2093). The moves
+that still arrive as a snapshot are recorded as "Some V2 thread moves are still
+answered with the whole projection" in its `docs/deferred-changes.md`.
 
 - **Costs:** nothing breaks. A Moatless client pays the full wire size for each
   ignored flag.
@@ -1564,7 +1564,7 @@ every move" in its `docs/deferred-changes.md`.
   `projection/shell_wire.rs` mirrors both policies, so a rule changed here must
   change there too.
 - **Closes when:** `crates/t3code` honours a flag. Check with
-  `git grep -n 'acceptShellDeltas\|sparseResult\|compactItemBodies\|ackWindow' /opt/moatless/workspace/moatless/crates/t3code/src`.
+  `git grep -n 'sparseResult\|compactItemBodies\|ackWindow' /opt/moatless/workspace/moatless/crates/t3code/src`.
 - **Then here:** nothing to delete; strike the flag from this entry.
 
 ### Read aloud's server voices are not served
