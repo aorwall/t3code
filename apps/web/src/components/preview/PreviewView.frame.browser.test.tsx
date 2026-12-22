@@ -34,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
   pictureInPicture: false,
   showEmptyState: false,
+  watched: false,
+  url: "http://example.com/",
   loading: false,
   serverEpoch: null as string | null,
   reloadHostedFrame: vi.fn(),
@@ -119,10 +121,11 @@ vi.mock(import("~/previewStateStore"), async (original) => ({
           "tab-1": {
             threadId: "thread-1",
             tabId: "tab-1",
-            navStatus: { _tag: "Success", url: "http://example.com/", title: "Example" },
+            navStatus: { _tag: "Success", url: mocks.url, title: "Example" },
             canGoBack: false,
             canGoForward: false,
             updatedAt: "2026-07-13T00:00:00.000Z",
+            ...(mocks.watched ? { runtime: "server", headless: true } : {}),
           },
         },
   })) as never,
@@ -206,6 +209,8 @@ function setup() {
   vi.clearAllMocks();
   mocks.readEnvironmentScope.mockReset().mockReturnValue(true);
   mocks.showEmptyState = false;
+  mocks.watched = false;
+  mocks.url = "http://example.com/";
   mocks.pictureInPicture = false;
   mocks.loading = false;
   mocks.serverEpoch = null;
@@ -319,5 +324,35 @@ describe("PreviewView under the frame capability", () => {
     expect(page.getByRole("menuitem", { name: "Show device toolbar" }).query()).not.toBeNull();
     await userEvent.click(page.getByRole("menuitem", { name: "Hard reload" }));
     expect(mocks.reloadHostedFrame).toHaveBeenCalledWith(TEST_RUNTIME_TAB_ID);
+  });
+
+  it("streams the agent's browser, says who can watch, and offers nothing that would drive it", async () => {
+    setup();
+    mocks.watched = true;
+    // An inspector-ready frame would offer history and picking; a stream is no frame.
+    mocks.frameNavigation = { ready: true, canGoBack: true, canGoForward: true };
+    mocks.frameAnnotationReady = true;
+    await using screen = await render(view());
+
+    expect(screen.container.querySelector("[data-server-browser-surface]")).not.toBeNull();
+    expect(screen.container.querySelector("[data-watched-browser-notice]")?.textContent).toContain(
+      "Anyone who can open this thread can watch",
+    );
+    await expect.element(page.getByPlaceholder("Search or enter URL")).toBeDisabled();
+    for (const name of ["Back", "Forward"]) {
+      await expect.element(page.getByRole("button", { name })).toBeDisabled();
+    }
+    expect(page.getByRole("button", { name: "Preview menu" }).query()).toBeNull();
+    expect(page.getByRole("button", { name: "Annotate preview" }).query()).toBeNull();
+    expect(page.getByRole("button", { name: /Open in/ }).query()).not.toBeNull();
+  });
+
+  it("does not open the sandbox's localhost on the viewer's computer", async () => {
+    setup();
+    mocks.watched = true;
+    mocks.url = "http://localhost:5173/";
+    await using _screen = await render(view());
+
+    expect(page.getByRole("button", { name: /Open in/ }).query()).toBeNull();
   });
 });

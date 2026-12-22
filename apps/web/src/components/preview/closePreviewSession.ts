@@ -5,9 +5,11 @@ import type {
   PreviewSessionSnapshot,
   ScopedThreadRef,
 } from "@t3tools/contracts";
+import { AsyncResult } from "effect/reactivity";
 
 import { rendersServerTabNatively } from "~/browser/previewRuntime";
 import { useClosedViewStore } from "~/closedViewStore";
+import { isWatchedBrowserTab } from "~/fork/watchedBrowser";
 import {
   beginPreviewSessionClose,
   cancelPreviewSessionClose,
@@ -29,6 +31,11 @@ interface ClosePreviewSessionInput<E> {
 export async function closePreviewSession<E>(
   input: ClosePreviewSessionInput<E>,
 ): Promise<AtomCommandResult<void, E>> {
+  // Fork: the agent's own tab is hidden for this viewer and stays open for everyone else.
+  if (isWatchedBrowserTab(input.threadRef.environmentId, input.snapshot)) {
+    beginPreviewSessionClose(input.threadRef, input.tabId);
+    return AsyncResult.success(undefined);
+  }
   // Unmounting a webview destroys its page, so a tab this window renders stays mounted until the
   // server has unloaded it.
   const keepMounted = rendersServerTabNatively(

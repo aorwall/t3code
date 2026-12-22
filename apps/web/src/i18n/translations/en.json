@@ -23303,6 +23303,8 @@
     ["limit"],
     " disk. Agents fail once it is full."
   ],
+  "ff4cea4ae7582959": "This thread is public. Anyone signed in to Moatless can watch the agent's browser, including pages the agent signs in to.",
+  "2f39dac713478676": "Anyone who can open this thread can watch the agent's browser, including pages the agent signs in to.",
   "00965e5fc25107db": ["Interrupt (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Move up",
   "020d18c320e5dd3f": "Move down",

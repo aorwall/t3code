@@ -23715,6 +23715,8 @@
     ["limit"],
     " de disque. Les agents échouent une fois le disque plein."
   ],
+  "ff4cea4ae7582959": "Ce fil est public. Toute personne connectée à Moatless peut regarder le navigateur de l'agent, y compris les pages auxquelles l'agent se connecte.",
+  "2f39dac713478676": "Toute personne pouvant ouvrir ce fil peut regarder le navigateur de l'agent, y compris les pages auxquelles l'agent se connecte.",
   "00965e5fc25107db": ["Interrompre (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Monter",
   "020d18c320e5dd3f": "Descendre",

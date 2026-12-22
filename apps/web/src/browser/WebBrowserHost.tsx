@@ -16,11 +16,14 @@ export function WebBrowserHost() {
   const sessions = Object.entries(previewByThreadKey).flatMap(([threadKey, previewState]) => {
     const threadRef = parseScopedThreadKey(threadKey);
     return threadRef
-      ? Object.values(previewState.sessions).map((snapshot) => ({
-          threadRef,
-          snapshot,
-          runtimeTabId: previewRuntimeTabId(threadRef, previewState.serverEpoch, snapshot.tabId),
-        }))
+      ? Object.values(previewState.sessions)
+          // A streamed tab's URL is the sandbox's own; `ServerBrowserSurface` shows the page.
+          .filter((snapshot) => snapshot.runtime !== "server")
+          .map((snapshot) => ({
+            threadRef,
+            snapshot,
+            runtimeTabId: previewRuntimeTabId(threadRef, previewState.serverEpoch, snapshot.tabId),
+          }))
       : [];
   });
 

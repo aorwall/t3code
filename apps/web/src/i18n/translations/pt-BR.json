@@ -23616,6 +23616,8 @@
     ["limit"],
     " de disco. Os agentes falham quando ele fica cheio."
   ],
+  "ff4cea4ae7582959": "Esta conversa é pública. Qualquer pessoa conectada ao Moatless pode ver o navegador do agente, inclusive as páginas em que o agente faz login.",
+  "2f39dac713478676": "Qualquer pessoa que possa abrir esta conversa pode ver o navegador do agente, inclusive as páginas em que o agente faz login.",
   "00965e5fc25107db": ["Interromper (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Mover para cima",
   "020d18c320e5dd3f": "Mover para baixo",

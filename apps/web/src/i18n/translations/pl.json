@@ -25280,6 +25280,8 @@
     ["limit"],
     " miejsca na dysku. Gdy dysk się zapełni, agenci przestaną działać."
   ],
+  "ff4cea4ae7582959": "Ten wątek jest publiczny. Każda osoba zalogowana do Moatless może oglądać przeglądarkę agenta, w tym strony, na których agent się loguje.",
+  "2f39dac713478676": "Każdy, kto może otworzyć ten wątek, może oglądać przeglądarkę agenta, w tym strony, na których agent się loguje.",
   "00965e5fc25107db": ["Przerwij (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Przenieś wyżej",
   "020d18c320e5dd3f": "Przenieś niżej",
