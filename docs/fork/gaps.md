@@ -441,8 +441,9 @@ what a person loses, which is the part the derivation cannot tell you:
   refusal one level deeper rather than a new gap — see _Capabilities are
   reported_ for the capability half. The 2026-12-12 merge added
   `backgroundCompactionEnabled` (#52992), the Labs page's Background compaction
-  row; it sits inside the `FEATURES.serverBehaviorSettings` gate with
-  `background-compaction-beta` in `FEATURE_BY_SETTINGS_SEARCH_ID`. The
+  row, which Moatless now saves per person and passes to Codex, so it is outside
+  the `FEATURES.serverBehaviorSettings` gate — see _Background compaction is
+  Codex only_ below. The
   2026-12-15 merge added `autoUpdateProviders` (#55152), the Providers page's
   "Automatically update provider CLIs" row, now behind
   `FEATURES.providerConfiguration` beside the health-check row, with
@@ -1501,6 +1502,22 @@ The 2026-10-15 merge added an HTTP read the backend does not route,
 calls it only for a thread dropped from _another_ environment, which a
 single-environment Moatless deployment cannot produce, so it holds nothing open
 here; it becomes owed the day a client connects two Moatless environments.
+
+### Background compaction is Codex only
+
+Upstream's Labs switch compacts beside the turn for Codex, Claude, Pi and
+OpenCode. Moatless saves `backgroundCompactionEnabled` per person and passes it
+to Codex, whose own process does the work. It does nothing for Claude: upstream
+compacts a copy of the session and moves the thread onto it, and the backend has
+no way to move a recorded session. The backend's `docs/deferred-changes.md`
+holds the Claude half under _Background compaction_.
+
+- **Costs:** a Claude thread still pauses while it compacts.
+- **Held open here by:** the fork description of `BackgroundCompactionRow` in
+  `LabsSettingsPanel.tsx`, which names Codex only while
+  `FEATURES.serverBehaviorSettings` is off.
+- **Close it when:** Moatless compacts a Claude session beside the turn. Show
+  upstream's description then.
 
 ### Upstream's wire-compaction opt-ins go unanswered
 

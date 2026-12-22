@@ -135,12 +135,13 @@ function LabsSettings() {
             {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
             <WorkflowsRow />
             <WorkflowSkippedRunsRow />
-            <BackgroundCompactionRow />
             <McpGatewayRow />
             <SimlockHostsRow />
             <FastWorktreeCheckoutRow />
           </>
         ) : null}
+        {/* Fork: Moatless saves `backgroundCompactionEnabled`, so this row is outside the gate. */}
+        <BackgroundCompactionRow />
         <AgentFeedbackRow />
       </SettingsSection>
     </SettingsPageContainer>
@@ -440,7 +441,12 @@ function BackgroundCompactionRow() {
       serverScoped
       {...searchableSetting("background-compaction-beta")}
       settingKeys={["backgroundCompactionEnabled"]}
-      description={m(backgroundCompactionDescription)}
+      // Fork: Moatless compacts beside the turn for Codex only; upstream's text names more agents.
+      description={
+        FEATURES.serverBehaviorSettings
+          ? m(backgroundCompactionDescription)
+          : gt`Let Codex prepare a summary of a long thread while it keeps working, so it does not pause when its context fills up. Applies from your next message. Other agents still pause.`
+      }
       control={
         <ScopedSwitch
           settingKeys={["backgroundCompactionEnabled"]}
