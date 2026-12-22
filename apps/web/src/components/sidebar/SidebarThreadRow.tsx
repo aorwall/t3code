@@ -183,6 +183,8 @@ import { useTouchContextMenu } from "../../fork/touchContextMenu";
 import { SidebarChildTasksBadge, SidebarParentLink } from "../../fork/SidebarThreadFamily";
 // Fork: the hover card says which thread a fork or subtask came from.
 import { ThreadParentLine } from "../../fork/ThreadParentLine";
+// Fork: a queued pull request reads as queued in the sidebar.
+import { withMergeQueue } from "../../fork/mergeQueueStatus";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
 // status and auth on every provider; leaving those out keeps each
@@ -1167,7 +1169,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     activeThreadBranch: thread.branch,
     currentGitBranch: visibleGitStatus?.refName ?? null,
   });
-  const prStatus = prStatusIndicator(pr, linkedPullRequestStatus?.sourceControlProvider, messages);
+  // Fork: a queued pull request reads as queued in the sidebar.
+  const prStatus = withMergeQueue(
+    prStatusIndicator(pr, linkedPullRequestStatus?.sourceControlProvider, messages),
+    linkedPullRequestStatus?.mergeQueue,
+    messages,
+  );
 
   const modelInstanceId = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
   const providerEntry = props.providerEntryByInstanceId.get(modelInstanceId) ?? null;

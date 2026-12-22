@@ -213,6 +213,14 @@
       "see": "`PullRequestRpcError` in packages/contracts/src/rpc.ts"
     },
     {
+      "id": "pull-requests-artifacts-shared-union",
+      "method": "pullRequests.artifacts",
+      "direction": "DROP",
+      "reason": "Served, but shares `PullRequestRpcError` with methods Moatless does not dispatch; see `pull-requests-summary-shared-union`.",
+      "retiredWhen": "With `pull-requests-summary-shared-union`.",
+      "see": "`PullRequestRpcError` in packages/contracts/src/rpc.ts"
+    },
+    {
       "id": "pull-requests-detail-shared-union",
       "method": "pullRequests.detail",
       "direction": "DROP",
@@ -783,8 +791,8 @@
         "apps/web/src/components/ThreadStatusIndicators.tsx",
         "apps/web/src/components/ThreadStatusIndicators.test.ts"
       ],
-      "verdict": "theirs",
-      "note": "Upstream's component, whole. The fork's multi-link popover retired in the 2026-09-30 merge: upstream #13211 made a badge with `others > 0` a button that opens the `pull-requests` panel, which Moatless serves, so the `+N` has a surface of its own. A fork edit reappearing here is a delta with no entry."
+      "verdict": "converged",
+      "note": "Take upstream, then keep the merge queue delta: `mergeQueue` on `LinkedThreadPullRequestStatus`, filled by `summaryStatus`, and the `queue` prop on `ThreadPullRequestMiniListItem` (feature `sidebar-merge-queue-state`). Drop it when upstream's badge names the queue. The fork's multi-link popover retired in the 2026-09-30 merge: upstream #13211 made a badge with `others > 0` a button that opens the `pull-requests` panel, which Moatless serves, so the `+N` has a surface of its own. Any other fork edit reappearing here is a delta with no entry."
     },
     {
       "id": "contracts-rpc-auth",
@@ -1201,7 +1209,7 @@
       "id": "thread-details-pr-link-row-export",
       "paths": ["apps/web/src/components/chat/ThreadDetailsPrRows.tsx"],
       "verdict": "converged",
-      "note": "Take upstream, then keep `ThreadDetailsPrLinkRow` exported: `apps/web/src/fork/ThreadRepositoryPullRequestRows.tsx` imports it to group the rows by repository. The `export` keyword is the whole delta; when upstream renames or inlines the row, re-point the fork component at its replacement."
+      "note": "Take upstream, then keep `ThreadDetailsPrLinkRow` exported: `apps/web/src/fork/ThreadRepositoryPullRequestRows.tsx` imports it to group the rows by repository. The `export` keyword and the `withMergeQueue` wrapper around the row's `status` (feature `sidebar-merge-queue-state`) are the whole delta; when upstream renames or inlines the row, re-point the fork component at its replacement."
     },
     {
       "id": "agent-context-budget",
@@ -1563,6 +1571,18 @@
       "name": "Grouped sidebar rows always show the project and model",
       "paths": ["apps/web/src/components/sidebar/SidebarThreadRow.tsx"],
       "mustSurvive": "Against Moatless, a row under a thread group (`variant === \"outline\"`) keeps its `projectName` layout item where upstream (#51379, which made `groupDifferences` private and has grouped rows follow the row layout) drops it inside a folder; a T3 server keeps upstream's layout. The SidebarThreadRow.tsx delta is the `(variant === \"outline\" && moatlessApiAvailable())` conjunct on the `projectName` token filter."
+    },
+    {
+      "id": "sidebar-merge-queue-state",
+      "name": "A queued pull request reads as queued in the sidebar",
+      "paths": [
+        "apps/web/src/fork/mergeQueueStatus.ts",
+        "apps/web/src/fork/mergeQueueStatus.test.ts",
+        "apps/web/src/components/ThreadStatusIndicators.tsx",
+        "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
+        "apps/web/src/components/chat/ThreadDetailsPrRows.tsx"
+      ],
+      "mustSurvive": "A thread whose pull request summary carries `mergeQueue` shows its badge in amber, and the badge's label and popover name the queue position and state in the wording of upstream's detail panel. Upstream (#53898) shows the queue in the detail only. Retires when upstream's sidebar badge names it."
     },
     {
       "id": "thread-pull-requests-by-repository",

@@ -1,3 +1,5 @@
+// Fork: a queued pull request reads as queued in its row.
+import { withMergeQueue } from "../../fork/mergeQueueStatus";
 import { ThreadDetailsMoreButton } from "./ThreadDetailsControl";
 import type {
   EnvironmentId,
@@ -72,7 +74,12 @@ export function ThreadDetailsPrLinkRow({
       pr={pr}
       number={link.number}
       reference={link}
-      status={prStatusIndicator(pr, linked?.sourceControlProvider, m)}
+      // Fork: a queued pull request reads as queued in its row.
+      status={withMergeQueue(
+        prStatusIndicator(pr, linked?.sourceControlProvider, m),
+        linked?.mergeQueue,
+        m,
+      )}
       project={project}
       label={`#${link.number}${pr?.title ? `: ${pr.title}` : ""}`}
       onOpen={onOpen}
