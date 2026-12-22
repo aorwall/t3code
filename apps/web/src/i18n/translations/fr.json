@@ -10299,6 +10299,7 @@
   "3b205a1c17c06fbd": "Favoris",
   "d567966a45ff32be": "Travail des sous-agents",
   "4740c38b2edd194d": "Lecture seule. Ces sous-agents ne peuvent pas recevoir de messages.",
+  "ae91caffe43ffc64": [["count"], " sandbox nécessitent votre attention"],
   "5a0125dd9241cdec": "Chargement…",
   "292cccd1075abd6e": "Le fournisseur n’a aucune trace des sous-agents lancés par cet appel.",
   "893bb44a7b9c9094": "Actualiser",
@@ -21696,6 +21697,7 @@
   "4845d80ee1fe19a3": "Jusqu’à résolution",
   "8ecce321b138f497": "Pendant 1 heure",
   "ade891d044b9530c": "Jusqu’à demain",
+  "be7565b21207f86e": "Charge de la sandbox",
   "7737f15cc36390b8": ", a besoin de vous",
   "47b0ec14afc8d78e": ", en échec",
   "d65c42826207b5ea": ", terminé",
@@ -23695,6 +23697,23 @@
       }
     ],
     ")"
+  ],
+  "3f8e9195c5a18b60": "La sandbox manque de mémoire",
+  "6113b3638a6e8a5f": "La sandbox n’a presque plus d’espace disque",
+  "3b9b5061e2280963": "Cette sandbox a manqué de mémoire et l’un de ses processus a été arrêté.",
+  "fbea8dd870359276": [
+    "Cette sandbox utilise ",
+    ["used"],
+    " sur ",
+    ["limit"],
+    " de mémoire. Les processus sont arrêtés une fois la limite atteinte."
+  ],
+  "e169be21b08dee31": [
+    "Cette sandbox utilise ",
+    ["used"],
+    " sur ",
+    ["limit"],
+    " de disque. Les agents échouent une fois le disque plein."
   ],
   "00965e5fc25107db": ["Interrompre (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Monter",

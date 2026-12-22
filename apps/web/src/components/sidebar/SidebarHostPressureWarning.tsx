@@ -25,6 +25,7 @@ import { T, useGT, useMessages, plural, part } from "gt-react";
 import { CalendarClockIcon, CircleCheckIcon, ClockIcon, TriangleAlertIcon } from "lucide-react";
 import { memo, useId } from "react";
 
+import { SandboxPressureWarning } from "../../fork/SandboxPressureWarning";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { formatBytes } from "../../lib/formatBytes";
@@ -69,7 +70,8 @@ export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarni
       : [];
   });
   const only = strained.length === 1 ? strained[0]! : null;
-  if (strained.length === 0) return null;
+  // Fork: Moatless reports sandboxes, never the machine, so its warning takes this slot.
+  if (strained.length === 0) return <SandboxPressureWarning />;
   // One icon in the footer utility row, so warnings never shift the thread list above.
   const fullTitle = m(
     only === null ? hostPressureSummary(strained) : hostPressureTitle(only.kinds[0]!, only.label),

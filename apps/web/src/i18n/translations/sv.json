@@ -10189,6 +10189,7 @@
   "3b205a1c17c06fbd": "Favoriter",
   "d567966a45ff32be": "Subagentarbete",
   "4740c38b2edd194d": "Endast läsning. De här subagenterna kan inte ta emot meddelanden.",
+  "ae91caffe43ffc64": [["count"], " sandlådor behöver åtgärdas"],
   "5a0125dd9241cdec": "Läser in…",
   "292cccd1075abd6e": "Leverantören har ingen uppgift om vilka subagenter det här anropet startade.",
   "893bb44a7b9c9094": "Uppdatera",
@@ -21467,6 +21468,7 @@
   "4845d80ee1fe19a3": "Tills det släpper",
   "8ecce321b138f497": "I 1 timme",
   "ade891d044b9530c": "Till i morgon",
+  "be7565b21207f86e": "Sandlådans belastning",
   "7737f15cc36390b8": ", behöver dig",
   "47b0ec14afc8d78e": ", misslyckades",
   "d65c42826207b5ea": ", klar",
@@ -23424,6 +23426,23 @@
       }
     ],
     ")"
+  ],
+  "3f8e9195c5a18b60": "Sandlådan har ont om minne",
+  "6113b3638a6e8a5f": "Sandlådan har nästan slut på diskutrymme",
+  "3b9b5061e2280963": "Den här sandlådan fick slut på minne och en process i den stoppades.",
+  "fbea8dd870359276": [
+    "Den här sandlådan använder ",
+    ["used"],
+    " av ",
+    ["limit"],
+    " minne. Processer stoppas vid gränsen."
+  ],
+  "e169be21b08dee31": [
+    "Den här sandlådan använder ",
+    ["used"],
+    " av ",
+    ["limit"],
+    " disk. Agenter misslyckas när den är full."
   ],
   "00965e5fc25107db": ["Avbryt (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Flytta upp",

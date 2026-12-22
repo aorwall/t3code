@@ -10228,6 +10228,7 @@
   "3b205a1c17c06fbd": "Favoritos",
   "d567966a45ff32be": "Trabajo del subagente",
   "4740c38b2edd194d": "Solo lectura. Estos subagentes no pueden recibir mensajes.",
+  "ae91caffe43ffc64": [["count"], " sandboxes necesitan atención"],
   "5a0125dd9241cdec": "Cargando…",
   "292cccd1075abd6e": "El proveedor no tiene registro de qué subagentes inició esta llamada.",
   "893bb44a7b9c9094": "Actualizar",
@@ -21575,6 +21576,7 @@
   "4845d80ee1fe19a3": "Hasta que se resuelva",
   "8ecce321b138f497": "Durante 1 hora",
   "ade891d044b9530c": "Hasta mañana",
+  "be7565b21207f86e": "Carga del sandbox",
   "7737f15cc36390b8": ", te necesita",
   "47b0ec14afc8d78e": ", con errores",
   "d65c42826207b5ea": ", terminado",
@@ -23587,6 +23589,23 @@
       }
     ],
     ")"
+  ],
+  "3f8e9195c5a18b60": "El sandbox tiene poca memoria",
+  "6113b3638a6e8a5f": "El sandbox casi no tiene espacio en disco",
+  "3b9b5061e2280963": "Este sandbox se quedó sin memoria y se detuvo uno de sus procesos.",
+  "fbea8dd870359276": [
+    "Este sandbox usa ",
+    ["used"],
+    " de sus ",
+    ["limit"],
+    " de memoria. Los procesos se detienen al llegar al límite."
+  ],
+  "e169be21b08dee31": [
+    "Este sandbox usa ",
+    ["used"],
+    " de sus ",
+    ["limit"],
+    " de disco. Los agentes fallan cuando se llena."
   ],
   "00965e5fc25107db": ["Interrumpir (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Subir",

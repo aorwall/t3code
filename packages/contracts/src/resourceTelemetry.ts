@@ -42,6 +42,27 @@ export const HostPressureSevereSince = Schema.Struct({
 });
 export type HostPressureSevereSince = typeof HostPressureSevereSince.Type;
 
+// Fork: a Moatless environment runs a sandbox per task or shared checkout, not one machine.
+const SandboxResourceUsage = Schema.Struct({
+  usedBytes: NonNegativeInt,
+  limitBytes: NonNegativeInt,
+});
+
+/** Fork-only. One sandbox near its memory or disk limit, and the viewer's threads in it. */
+export const SandboxPressure = Schema.Struct({
+  sandboxId: TrimmedNonEmptyString,
+  threadIds: Schema.Array(ThreadId),
+  memory: HostPressureLevel,
+  disk: HostPressureLevel,
+  /** Sent while that kind is severe. */
+  memoryUsage: Schema.optionalKey(SandboxResourceUsage),
+  diskUsage: Schema.optionalKey(SandboxResourceUsage),
+  /** When the kernel last killed a process here for memory, while `memory` is held for it. */
+  oomKilledAt: Schema.optionalKey(NonNegativeInt),
+  severeSince: HostPressureSevereSince,
+});
+export type SandboxPressure = typeof SandboxPressure.Type;
+
 /** Whether work on the machine is stalling, by cause. Busy is not stalling. */
 export const HostPressure = Schema.Struct({
   memory: HostPressureLevel,
@@ -66,6 +87,8 @@ export const HostPressure = Schema.Struct({
   ),
   /** Older servers omit it. */
   severeSince: Schema.optionalKey(HostPressureSevereSince),
+  // Fork: Moatless sends the sandboxes under pressure here and leaves the machine levels calm.
+  sandboxes: Schema.optionalKey(Schema.Array(SandboxPressure)),
 });
 export type HostPressure = typeof HostPressure.Type;
 

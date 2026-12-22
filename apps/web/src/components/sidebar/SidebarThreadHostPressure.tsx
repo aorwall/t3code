@@ -8,6 +8,7 @@ import {
 import { useGT } from "gt-react";
 import { TriangleAlertIcon } from "lucide-react";
 
+import { useThreadSandboxPressureNote } from "../../fork/sandboxPressure";
 import { environmentHostPressureAtom, environmentPresentations } from "../../state/presentation";
 import { hostPressureAgentUsage } from "./SidebarHostPressureWarning";
 
@@ -25,6 +26,9 @@ function useThreadHostPressureNote(environmentId: EnvironmentId, threadId: Threa
     environmentPresentations.presentationsAtom,
     (presentations) => presentations.get(environmentId)?.connection.phase === "connected",
   );
+  // Fork: on Moatless the thread's own sandbox is short, not the machine.
+  const sandboxNote = useThreadSandboxPressureNote(environmentId, threadId);
+  if (sandboxNote !== null) return sandboxNote;
   if (agent === null || !connected) return null;
   const usage = hostPressureAgentUsage(gt, agent, rankedBy);
   return rankedBy === "memory"

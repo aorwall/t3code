@@ -659,16 +659,13 @@ what a person loses, which is the part the derivation cannot tell you:
   backend reports its sandbox host's CPU and memory, which is only worth doing
   if a deployment ever offers a choice of machines.
   The 2026-11-29 merge added disk (`diskFreeBytes`, `diskTotalBytes`) to the
-  same read and a second, pushed form of it: host pressure (memory, disk, CPU,
-  IO, with the heaviest agents named), sent as `hostPressureUpdated` on
-  `server.subscribeConfig` to a subscriber that passes `hostPressure: true`
-  (`packages/contracts/src/environment.ts`, `resourceTelemetry.ts`). The
-  backend never sends it, so `SidebarHostPressureWarning`,
-  `SidebarThreadHostPressure` and the thread details machine-load row stay
-  empty rather than wrong; no gate. Closes when `crates/t3code` publishes
-  `hostPressureUpdated` for the sandbox's cgroup and filesystem, gated on the
-  opt-in the way `usage_limit_sources` is; `git grep hostPressure` in
-  `crates/t3code` is the check.
+  same read, and a pushed form, `hostPressureUpdated`, which Moatless serves in
+  a fork shape: see _Sandbox pressure_ in `inventory.json`. The thread details
+  machine-load row would poll this read, so against Moatless it renders
+  `ThreadSandboxLoad` from the pushed event instead, and is empty while the
+  sandbox is fine. The mobile clients receive the event and show nothing: they
+  read only the machine levels, which Moatless always sends calm. Closes for
+  mobile when they read `HostPressure.sandboxes`.
 - **Provider setup** — the redesigned provider editor's authenticate-and-install
   flow: `provider.auth.start` / `.respond` / `.complete` / `.cancel` / `.logout`
   / `.subscribe` and `provider.install.start` / `.cancel` / `.subscribe` /

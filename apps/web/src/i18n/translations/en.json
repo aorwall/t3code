@@ -10075,6 +10075,7 @@
   "3b205a1c17c06fbd": "Favorites",
   "d567966a45ff32be": "Subagent work",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
+  "ae91caffe43ffc64": [["count"], " sandboxes need attention"],
   "5a0125dd9241cdec": "Loading…",
   "292cccd1075abd6e": "The provider has no record of which subagents this call started.",
   "893bb44a7b9c9094": "Refresh",
@@ -21311,6 +21312,7 @@
   "4845d80ee1fe19a3": "Until it clears",
   "8ecce321b138f497": "For 1 hour",
   "ade891d044b9530c": "Until tomorrow",
+  "be7565b21207f86e": "Sandbox load",
   "7737f15cc36390b8": ", needs you",
   "47b0ec14afc8d78e": ", failed",
   "d65c42826207b5ea": ", done",
@@ -23283,6 +23285,23 @@
       }
     ],
     ")"
+  ],
+  "3f8e9195c5a18b60": "Sandbox is low on memory",
+  "6113b3638a6e8a5f": "Sandbox is almost out of disk space",
+  "3b9b5061e2280963": "This sandbox ran out of memory and a process in it was stopped.",
+  "fbea8dd870359276": [
+    "This sandbox uses ",
+    ["used"],
+    " of its ",
+    ["limit"],
+    " memory. Processes are stopped at the limit."
+  ],
+  "e169be21b08dee31": [
+    "This sandbox uses ",
+    ["used"],
+    " of its ",
+    ["limit"],
+    " disk. Agents fail once it is full."
   ],
   "00965e5fc25107db": ["Interrupt (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Move up",

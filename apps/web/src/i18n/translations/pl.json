@@ -11244,6 +11244,7 @@
   "3b205a1c17c06fbd": "Ulubione",
   "d567966a45ff32be": "Praca subagenta",
   "4740c38b2edd194d": "Tylko do odczytu. Te subagenty nie mogą przyjmować wiadomości.",
+  "ae91caffe43ffc64": ["Sandboxy wymagające uwagi: ", ["count"]],
   "5a0125dd9241cdec": "Wczytywanie…",
   "292cccd1075abd6e": "Dostawca nie ma zapisu, które subagenty uruchomiło to wywołanie.",
   "893bb44a7b9c9094": "Odśwież",
@@ -23184,6 +23185,7 @@
   "4845d80ee1fe19a3": "Do ustąpienia problemu",
   "8ecce321b138f497": "Na 1 godzinę",
   "ade891d044b9530c": "Do jutra",
+  "be7565b21207f86e": "Obciążenie sandboxa",
   "7737f15cc36390b8": ", potrzebuje Ciebie",
   "47b0ec14afc8d78e": ", niepowodzenie",
   "d65c42826207b5ea": ", gotowe",
@@ -25260,6 +25262,23 @@
       }
     ],
     ")"
+  ],
+  "3f8e9195c5a18b60": "W sandboxie brakuje pamięci",
+  "6113b3638a6e8a5f": "W sandboxie prawie skończyło się miejsce na dysku",
+  "3b9b5061e2280963": "W tym sandboxie zabrakło pamięci i jeden z procesów został zatrzymany.",
+  "fbea8dd870359276": [
+    "Ten sandbox używa ",
+    ["used"],
+    " z ",
+    ["limit"],
+    " pamięci. Po osiągnięciu limitu procesy są zatrzymywane."
+  ],
+  "e169be21b08dee31": [
+    "Ten sandbox używa ",
+    ["used"],
+    " z ",
+    ["limit"],
+    " miejsca na dysku. Gdy dysk się zapełni, agenci przestaną działać."
   ],
   "00965e5fc25107db": ["Przerwij (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Przenieś wyżej",

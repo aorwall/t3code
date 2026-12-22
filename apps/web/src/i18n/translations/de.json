@@ -10321,6 +10321,7 @@
   "3b205a1c17c06fbd": "Favoriten",
   "d567966a45ff32be": "Arbeit der Subagenten",
   "4740c38b2edd194d": "Nur lesen. Diese Subagenten können keine Nachrichten annehmen.",
+  "ae91caffe43ffc64": [["count"], " Sandboxes benötigen Aufmerksamkeit"],
   "5a0125dd9241cdec": "Wird geladen…",
   "292cccd1075abd6e": "Der Anbieter hat keine Aufzeichnung darüber, welche Subagenten dieser Aufruf gestartet hat.",
   "893bb44a7b9c9094": "Aktualisieren",
@@ -21660,6 +21661,7 @@
   "4845d80ee1fe19a3": "Bis es behoben ist",
   "8ecce321b138f497": "Für 1 Stunde",
   "ade891d044b9530c": "Bis morgen",
+  "be7565b21207f86e": "Sandbox-Auslastung",
   "7737f15cc36390b8": ", braucht dich",
   "47b0ec14afc8d78e": ", fehlgeschlagen",
   "d65c42826207b5ea": ", fertig",
@@ -23654,6 +23656,23 @@
       }
     ],
     ")"
+  ],
+  "3f8e9195c5a18b60": "Der Sandbox geht der Arbeitsspeicher aus",
+  "6113b3638a6e8a5f": "Der Sandbox geht der Speicherplatz aus",
+  "3b9b5061e2280963": "Dieser Sandbox ging der Arbeitsspeicher aus, und ein Prozess darin wurde beendet.",
+  "fbea8dd870359276": [
+    "Diese Sandbox nutzt ",
+    ["used"],
+    " von ",
+    ["limit"],
+    " Arbeitsspeicher. Am Limit werden Prozesse beendet."
+  ],
+  "e169be21b08dee31": [
+    "Diese Sandbox nutzt ",
+    ["used"],
+    " von ",
+    ["limit"],
+    " Speicherplatz. Agenten schlagen fehl, sobald er voll ist."
   ],
   "00965e5fc25107db": ["Unterbrechen (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Nach oben",

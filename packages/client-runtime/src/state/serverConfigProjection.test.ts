@@ -1,4 +1,5 @@
 import {
+  CALM_HOST_PRESSURE,
   DEFAULT_SERVER_SETTINGS,
   compactProviderModelCapabilities,
   diffServerSettingsWire,
@@ -504,5 +505,29 @@ describe("applyServerConfigProjection checkStampsUpdated", () => {
       },
     });
     expect(Option.getOrThrow(unchanged).config).toBe(config);
+  });
+});
+
+// Fork: Moatless sends every machine level calm and lists its sandboxes.
+describe("applyServerConfigProjection sandbox pressure", () => {
+  it("keeps a machine-calm update that names a sandbox, and clears it when none is left", () => {
+    const pressured = (sandboxes: ReadonlyArray<unknown>) =>
+      ({
+        version: 1,
+        type: "hostPressureUpdated",
+        payload: { ...CALM_HOST_PRESSURE, sandboxes },
+      }) as unknown as ServerConfigStreamEvent;
+    const start = Option.some({
+      config: {} as ServerConfig,
+      latestEvent: pressured([]),
+      source: "live" as const,
+    });
+    const sandbox = { sandboxId: "s1", threadIds: ["a"], memory: "none", disk: "severe" };
+
+    const warned = applyServerConfigProjection(start, pressured([sandbox]));
+    expect(Option.getOrThrow(warned).config.hostPressure?.sandboxes).toEqual([sandbox]);
+
+    const cleared = applyServerConfigProjection(warned, pressured([]));
+    expect(Option.getOrThrow(cleared).config.hostPressure).toBeUndefined();
   });
 });

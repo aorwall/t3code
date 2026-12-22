@@ -296,7 +296,10 @@ export function applyServerConfigProjection(
       return Option.flatMap(current, (projection) => {
         // The same projection, so screens do not re-render, but still Some so the
         // session records this `none` and replays it to subscribers holding a warning.
-        const calm = worstHostPressureLevel(event.payload) === "none";
+        // Fork: Moatless reports per sandbox, with the machine levels calm.
+        const calm =
+          worstHostPressureLevel(event.payload) === "none" &&
+          (event.payload.sandboxes ?? []).length === 0;
         if (calm && projection.config.hostPressure === undefined) return current;
         const { hostPressure: _previous, ...config } = projection.config;
         return Option.some({

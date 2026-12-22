@@ -10,13 +10,14 @@ import type {
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 
-import { FEATURES } from "../../fork/features";
+import { FEATURES, moatlessApiAvailable } from "../../fork/features";
 // Fork: the sandbox row that stands in for the workspace row.
 import { SandboxDetailsRow } from "../sandbox/SandboxDetailsRow";
 // Fork: the task's published Artifacts, below the agents.
 import { ThreadArtifactsSection } from "../../fork/ThreadArtifactsSection";
 // Fork: a multi-repository task's linked pull requests, grouped by repository.
 import { ThreadRepositoryPullRequestRows } from "../../fork/ThreadRepositoryPullRequestRows";
+import { ThreadSandboxLoad } from "../../fork/ThreadSandboxLoad";
 
 import type { ComposerThreadTarget, DraftId } from "../../composerDraftStore";
 import { useT3ProjectFileState } from "../../hooks/useT3ProjectFileScripts";
@@ -404,7 +405,12 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
-            <ThreadDetailsMachineLoad environmentId={props.environmentId} />
+            // Fork: Moatless pushes the thread's sandbox and serves no machine to poll.
+            moatlessApiAvailable() ? (
+              <ThreadSandboxLoad environmentId={props.environmentId} threadId={props.threadId} />
+            ) : (
+              <ThreadDetailsMachineLoad environmentId={props.environmentId} />
+            )
           ) : null,
         };
         return (

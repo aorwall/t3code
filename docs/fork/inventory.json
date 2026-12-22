@@ -1567,6 +1567,23 @@
       "mustSurvive": "Against Moatless, the thread details panel lists the task's published Artifacts below the Lineage (agents) section, read from GET /api/v1/tasks/<thread id>/artifacts through moatless/query.ts and refetched when the thread's latest run changes status. A row opens the latest version (/api/v1/artifacts/<id> on the primary origin) in the right panel's browser, and a modifier click opens a new tab. Beside it a Globe or Lock icon shows the list's `visibility` on every viewport, and its menu sets it with `artifacts.setVisibility` over the socket, then refetches the list; the menu is disabled without the orchestration operate scope, and Moatless refuses a viewer who cannot change the task with an EnvironmentAuthorizationError the menu shows. The section renders nothing on a server without the Moatless API or for a thread with no Artifacts. The ThreadDetailsPanel.tsx delta is one import and one element after ThreadRelationshipsPanel."
     },
     {
+      "id": "sandbox-pressure",
+      "name": "Sandbox pressure",
+      "paths": [
+        "apps/web/src/fork/sandboxPressure.ts",
+        "apps/web/src/fork/sandboxPressure.logic.ts",
+        "apps/web/src/fork/sandboxPressure.logic.test.ts",
+        "apps/web/src/fork/SandboxPressureWarning.tsx",
+        "apps/web/src/fork/ThreadSandboxLoad.tsx",
+        "apps/web/src/components/sidebar/SidebarHostPressureWarning.tsx",
+        "apps/web/src/components/sidebar/SidebarThreadHostPressure.tsx",
+        "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+        "packages/contracts/src/resourceTelemetry.ts",
+        "packages/client-runtime/src/state/serverConfigProjection.ts"
+      ],
+      "mustSurvive": "T3's HostPressure describes one machine per environment; Moatless has a sandbox per task or shared checkout, so it sends every machine level calm and lists the sandboxes short of memory or disk in the fork's optional `HostPressure.sandboxes`. The sidebar footer names each such sandbox once with the viewer's threads in it, every thread in it carries the sidebar warning icon, and the Machine load item in thread details shows its memory and disk without polling. The upstream deltas, each marked `// Fork:`: the schema and field in resourceTelemetry.ts; the `sandboxes` conjunct on `calm` in serverConfigProjection.ts, without which the client drops the event; `SandboxPressureWarning` in place of `null` when no machine is strained; the note hook in SidebarThreadHostPressure.tsx; and the `moatlessApiAvailable()` branch on the `machineLoad` block. Against a T3 server all of it is dormant."
+    },
+    {
       "id": "thread-group-rows-show-project",
       "name": "Grouped sidebar rows always show the project and model",
       "paths": ["apps/web/src/components/sidebar/SidebarThreadRow.tsx"],
