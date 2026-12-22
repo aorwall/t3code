@@ -2992,12 +2992,7 @@ const WsOrchestrationV2GetArchivedShellSnapshotRpc = Rpc.make(
 const WsOrchestrationV2GetThreadFamilyRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.getThreadFamily, {
   payload: OrchestrationV2RpcSchemas.getThreadFamily.input,
   success: OrchestrationV2RpcSchemas.getThreadFamily.output,
-  // Fork: Moatless sends no `shellThreadFamilies`, so it dispatches neither family read. See gaps.md.
-  error: Schema.Union([
-    OrchestrationV2GetShellSnapshotError,
-    EnvironmentAuthorizationError,
-    UnsupportedMethodError,
-  ]),
+  error: Schema.Union([OrchestrationV2GetShellSnapshotError, EnvironmentAuthorizationError]),
 });
 
 const WsOrchestrationV2GetThreadTitlesRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.getThreadTitles, {
@@ -3020,12 +3015,7 @@ const WsOrchestrationV2GetWorktreeThreadIdsRpc = Rpc.make(
   {
     payload: OrchestrationV2RpcSchemas.getWorktreeThreadIds.input,
     success: OrchestrationV2RpcSchemas.getWorktreeThreadIds.output,
-    // Fork: see getThreadFamily above.
-    error: Schema.Union([
-      OrchestrationV2GetShellSnapshotError,
-      EnvironmentAuthorizationError,
-      UnsupportedMethodError,
-    ]),
+    error: Schema.Union([OrchestrationV2GetShellSnapshotError, EnvironmentAuthorizationError]),
   },
 );
 
@@ -3034,12 +3024,7 @@ const WsOrchestrationV2GetOlderSettledThreadsRpc = Rpc.make(
   {
     payload: OrchestrationV2RpcSchemas.getOlderSettledThreads.input,
     success: OrchestrationV2RpcSchemas.getOlderSettledThreads.output,
-    // Fork: Moatless never advertises `shellOlderSettled`; see gaps.md.
-    error: Schema.Union([
-      OrchestrationV2GetShellSnapshotError,
-      EnvironmentAuthorizationError,
-      UnsupportedMethodError,
-    ]),
+    error: Schema.Union([OrchestrationV2GetShellSnapshotError, EnvironmentAuthorizationError]),
   },
 );
 
@@ -3087,12 +3072,7 @@ const WsOrchestrationV2GetNativeChildWorkRpc = Rpc.make(
   {
     payload: OrchestrationV2RpcSchemas.getNativeChildWork.input,
     success: OrchestrationV2RpcSchemas.getNativeChildWork.output,
-    // Fork: Moatless does not dispatch native child-work lookups.
-    error: Schema.Union([
-      OrchestrationV2GetNativeChildWorkError,
-      EnvironmentAuthorizationError,
-      UnsupportedMethodError,
-    ]),
+    error: Schema.Union([OrchestrationV2GetNativeChildWorkError, EnvironmentAuthorizationError]),
   },
 );
 

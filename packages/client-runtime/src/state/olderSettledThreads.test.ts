@@ -139,6 +139,26 @@ it("counts older threads the client does not hold, once", () => {
   ).toBe(18);
 });
 
+// Fork: Moatless lists a child Task beside its parent, and counts it when it settles.
+it("subtracts a loaded child Task, but no native subagent or side chat", () => {
+  const child = (id: string, overrides: object) => {
+    const thread = row(id, { settledDay: 10, subagent: true });
+    return { source: { ...thread, ...overrides } as typeof thread, environmentId };
+  };
+  const unloaded = (threads: ReadonlyArray<ReturnType<typeof child>>) =>
+    unloadedOlderSettledCount({
+      olderSettled: () => older,
+      scopes: [{ environmentId, projectIds: null }],
+      threads,
+    });
+  const { lineage } = row("side", { settledDay: 10, subagent: true });
+  expect(unloaded([child("task", { creationSource: "mcp" })])).toBe(2);
+  expect(unloaded([child("native", { creationSource: "provider" })])).toBe(3);
+  expect(
+    unloaded([child("side", { creationSource: "mcp", lineage: { ...lineage, sideChat: true } })]),
+  ).toBe(3);
+});
+
 describe("wantedOlderSettledPages", () => {
   const otherEnvironment = EnvironmentId.make("env-b");
   const full = (settledAt: string): OlderSettledPages => ({

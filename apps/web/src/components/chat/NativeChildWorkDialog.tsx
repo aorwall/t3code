@@ -56,7 +56,8 @@ export function NativeChildWorkDialog(props: {
   );
 }
 
-function NativeChildWorkContent(props: {
+// Fork: exported for `fork/NativeChildWork.tsx`, which opens it from a subagent's card.
+export function NativeChildWorkContent(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
 }) {
