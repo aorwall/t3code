@@ -83,4 +83,5 @@ jobs:
       # the per-package `typecheck` scripts for `vpr check` (#53461), whose
       # type-aware lint pass peaked near 10 GiB over `apps/web` and `packages`
       # alone; each project's own `tsrs` run peaks near 2.5 GiB.
+      # The fork-upstream-merge `verify.mjs` `typecheck` step runs this same line; keep them in step.
       - run: pnpm --filter '@t3tools/web...' --workspace-concurrency 1 exec -- effect-tsgo tsrs --noEmit
