@@ -1424,18 +1424,12 @@ old behaviour when absent, but each feature stays off against Moatless.
   still takes the late thread with it.
 - **Project icon override** (`icon: ProjectIconOverride` on project create and
   update): Moatless stores no icon, so the picker's choice does not persist.
-- **`homeDirectory` on the environment descriptor** (#55954, #56103): the client
-  needs it to resolve `~/` file links. Without it, those links stay unresolved.
+- **`homeDirectory` on the server config** (#55954, #56103): the client needs it
+  to resolve `~/` file links. Moatless leaves it out on purpose: its file reads
+  refuse every path outside the workspace, so each resolved link would fail, or
+  open a workspace file whose path the link ends on. The backend's
+  `docs/deferred-changes.md` holds the condition under _File reads in T3_.
 - **Message `mediaSizes`**: image placeholders render without reserved size.
-- **Activity detail (2026-12-17 merge)**: a `description` on a command
-  turn item (#57448), a file-change item's own `operation` telling a create
-  from an edit (#57460), and the split input and output of an MCP command
-  (#57453). Without them the rows read as before: the raw command, every file
-  change an edit.
-- **`runId` on a pending background task** (#57515): which run started it.
-  Moatless's `pending_background_tasks` projection
-  (`crates/t3code/src/projection/v2_lifecycle.rs`) sends none, so the row
-  names no run.
 - **Pull request review threads (2026-12-19 merge)**: `thread.create` takes
   `reviewPullRequest`, a `ThreadPullRequestLink` carries `reviewTarget` (#59472),
   and `thread.meta.update`'s continuation gains a `{ messageId, resumeRunId }`
@@ -1450,7 +1444,7 @@ old behaviour when absent, but each feature stays off against Moatless.
 
 **Package:** none. No stand-in holds these open: there is no flag and no union
 entry, because the fields are optional and the client falls back on its own.
-**Closes when:** `git grep -n 'expectedThreadIds\|homeDirectory\|IconOverride\|mediaSizes\|commandInput\|runId\|reviewPullRequest\|reviewTarget\|resumeRunId\|clientRequestId' /opt/moatless/workspace/moatless/crates/t3code/src`
+**Closes when:** `git grep -n 'expectedThreadIds\|homeDirectory\|IconOverride\|mediaSizes\|reviewPullRequest\|reviewTarget\|resumeRunId\|clientRequestId' /opt/moatless/workspace/moatless/crates/t3code/src`
 finds each one handled. Strike a bullet as its field lands; there is nothing in
 this repository to delete.
 
