@@ -66,6 +66,8 @@ import {
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
+  // Fork: a pasted key's name the Moatless task already holds.
+  SecretRequestError,
 } from "@t3tools/contracts";
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import {
@@ -82,6 +84,11 @@ import { isPasteAsTextShortcut } from "@t3tools/client-runtime/text-paste";
 import {
   detectPastedSecrets,
   pastedSecretReference,
+  // Fork: Moatless saves a pasted key as a task secret.
+  PASTED_TASK_SECRET_LIFETIME,
+  pastedTaskSecretKey,
+  pastedTaskSecretReference,
+  secretRequestFailureMessage,
   pastedSecretReferenceFiles,
 } from "@t3tools/client-runtime/secret-request";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -306,6 +313,8 @@ import { importComposerThreadAttachment } from "./composerThreadImport";
 import { observeResize } from "~/lib/observeResize";
 
 const isEnvironmentRequestInvalidError = Schema.is(EnvironmentRequestInvalidError);
+// Fork: a pasted key's name the Moatless task already holds.
+const isSecretRequestError = Schema.is(SecretRequestError);
 import { toastManager } from "../ui/toast";
 
 import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
@@ -1099,7 +1108,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     : [];
   const names = new Set(savedNames);
   const duplicateNames = keys.some((key) => {
-    if (names.has(key.name)) return true;
+    // Fork: `taken` is a name the task already holds.
+    if (names.has(key.name) || key.taken) return true;
     names.add(key.name);
     return false;
   });
@@ -1108,7 +1118,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     (config) => config?.pastedSecretFiles === true,
   );
   const permitted = useAtomValue(serverEnvironment.storePastedSecret.permissionAtom(environmentId));
-  const canStorePastedSecrets = canOperateThread && permitted && supportsPastedSecretFiles;
+  // Fork: a task secret needs its Task, which a new thread gets only on Send.
+  const savesTaskSecrets = useAtomValue(
+    serverEnvironment.configValueAtom(environmentId),
+    (config) => config?.pastedTaskSecrets === true && routeKind === "server",
+  );
+  const canStorePastedSecrets =
+    canOperateThread && permitted && (supportsPastedSecretFiles || savesTaskSecrets);
   const storeKey = useAtomCommand(serverEnvironment.storePastedSecret, {
     label: "store pasted secret",
     // Failure causes can contain the key.
@@ -3941,7 +3957,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     if (!canStorePastedSecrets) return false;
     setPendingKeys(
-      (current) => appendPendingKeys(current, paste.secrets),
+      (current) =>
+        appendPendingKeys(
+          current,
+          // Fork: start under a name a task secret can have.
+          savesTaskSecrets
+            ? paste.secrets.map((key) => ({ ...key, name: pastedTaskSecretKey(key.name) }))
+            : paste.secrets,
+        ),
       requiresSelections ? composerDraftTargetKey : attachmentTargetKey,
     );
     if (requiresSelections) {
@@ -3973,7 +3996,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (item && insertComposerTextAtEnd(item.text, { ensureLeadingBoundary: true })) removeKey(id);
   });
   const renameKey = useStableCallback((id: number, name: string) => {
-    setPendingKeys((current) => current.map((key) => (key.id === id ? { ...key, name } : key)));
+    setPendingKeys((current) =>
+      current.map((key) =>
+        // Fork: the new name was not refused, and replacing was chosen for the old one.
+        key.id === id ? { ...key, name, taken: false, replace: false } : key,
+      ),
+    );
   });
   const replaceKey = useStableCallback((id: number) => {
     const item = keys.find((key) => key.id === id);
@@ -3986,6 +4014,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       const original = keys.find((key) => key.name === item.name);
       if (original && original.id !== id) removeKey(original.id);
     }
+    // Fork: the task holds the name, so the save has to say it replaces the value.
+    if (savesTaskSecrets && (saved || item.taken)) {
+      setPendingKeys((current) =>
+        current.map((key) => (key.id === id ? { ...key, taken: false, replace: true } : key)),
+      );
+    }
   });
   const saveKeys = async () => {
     try {
@@ -3993,7 +4027,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       for (const key of keys) {
         const result = await storeKey({
           environmentId,
-          input: { threadId: activeThreadId ?? routeThreadRef.threadId, value: key.value },
+          input: {
+            threadId: activeThreadId ?? routeThreadRef.threadId,
+            value: key.value,
+            // Fork: the task secret's name and how long it lives.
+            ...(savesTaskSecrets
+              ? {
+                  key: key.name,
+                  lifetime: PASTED_TASK_SECRET_LIFETIME,
+                  ...(key.replace ? { replace: true } : {}),
+                }
+              : {}),
+          },
         });
         if (
           !composerMountedRef.current ||
@@ -4005,16 +4050,39 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         )
           return;
         if (result._tag !== "Success") {
+          // Fork: Moatless says why, and a taken name becomes a duplicate to rename or replace.
+          if (savesTaskSecrets) {
+            const failure = squashAtomCommandFailure(result);
+            if (isSecretRequestError(failure) && failure.reason === "key_taken") {
+              setPendingKeys((current) =>
+                current.map((item) => (item.id === key.id ? { ...item, taken: true } : item)),
+              );
+            }
+            toastManager.add({
+              type: "error",
+              title: gt`Could not secure ${{ name: key.name }}`,
+              description: secretRequestFailureMessage(failure, m),
+            });
+            break;
+          }
           toastManager.add({ type: "error", title: gt`Could not secure all keys. Try again.` });
           break;
         }
-        saved.push({ key, file: result.value.file });
+        // Fork: a task secret is referenced by name.
+        const { file } = result.value;
+        saved.push({
+          key,
+          reference:
+            file === undefined
+              ? pastedTaskSecretReference(result.value.key ?? key.name)
+              : pastedSecretReference(key.name, file),
+        });
       }
       const liveNames = new Set(
         pastedSecretReferenceFiles(promptRef.current).map((ref) => ref.name),
       );
       const ready = saved.filter(({ key }) => !liveNames.has(key.name));
-      const references = ready.map(({ key, file }) => pastedSecretReference(key.name, file));
+      const references = ready.map(({ reference }) => reference);
       if (
         references.length &&
         insertComposerTextAtEndStable(references.join(" ") + " ", {
@@ -5258,6 +5326,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   items={keys}
                   savedNames={savedNames}
                   busy={savingKeys}
+                  // Fork: naming and copy of a Moatless task secret.
+                  taskSecrets={savesTaskSecrets}
                   onRemove={removeKey}
                   onPlain={pastePlainKey}
                   onRename={renameKey}

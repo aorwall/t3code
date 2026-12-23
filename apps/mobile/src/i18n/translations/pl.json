@@ -5138,6 +5138,7 @@
   "a5d0450a81e31cfa": "Wklej sekret",
   "5b9acf8a434c232e": "Zapisane bezpiecznie i prywatne",
   "383ec0d25615ca90": ["Użyj odnośnika 1Password, np. ", ["example"], "."],
+  "469d00f5c07b7601": "Poza czatem, tylko na potrzeby tego zadania. Agent używa go przez moat secret run",
   "6e0ac92f285866e9": ["Niedostępne na tym serwerze: ", ["hint"]],
   "a033a865a7861bfe": ["Uwierzytelniono jako ", ["account"], " · ", ["detail"]],
   "c0012a8eed24d513": ["Uwierzytelniono jako ", ["account"]],

@@ -1583,6 +1583,8 @@ const UserMessageBody = memo(function UserMessageBody(props: {
           <SavedSecretChip
             name={secret.name}
             copyMarkdown={props.text.slice(secret.start, secret.end)}
+            // Fork: a Moatless task secret has its own note.
+            taskSecret={secret.file === null}
           />
         );
       }

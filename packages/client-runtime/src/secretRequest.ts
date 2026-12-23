@@ -565,12 +565,51 @@ export const pastedSecretReference = (name: string, file: string) =>
 const PASTED_SECRET_REFERENCE_FILE =
   /\b([A-Za-z_][A-Za-z0-9_]{0,63}) \(saved in `([^`\r\n]+[\\/]secrets[\\/]files[\\/][0-9a-f]{32})`; read it inside commands and never print it\)/g;
 
+// Fork: Moatless keeps a pasted key as a task secret, so its reference names a command, not a file.
+export const PASTED_TASK_SECRET_LIFETIME: SecretRequestLifetime = "turn";
+
+export const pastedTaskSecretReference = (key: string) =>
+  `${key} (saved as a task secret; use it with \`moat secret run ${key} -- <command>\` and never print it)`;
+
+const PASTED_TASK_SECRET_REFERENCE =
+  /\b([A-Z_][A-Z0-9_]{0,63}) \(saved as a task secret; use it with `moat secret run \1 -- <command>` and never print it\)/g;
+
+export const isPastedTaskSecretReference = (source: string) =>
+  source.includes(" (saved as a task secret; ");
+
+/** Fork: the names Moatless takes for a task secret. */
+export const isTaskSecretKey = (name: string) => /^[A-Z_][A-Z0-9_]{0,63}$/.test(name);
+
+/** Fork: `OPENAI_API_KEY` is reserved for the platform, so a pasted one starts under a name that saves. */
+export function pastedTaskSecretKey(name: string): string {
+  const key = name.toUpperCase();
+  return key === "OPENAI_API_KEY" ? "TASK_OPENAI_API_KEY" : key;
+}
+
+/** Fork: who can use a pasted task secret, and when it is deleted. */
+export function pastedTaskSecretNote(resolve: M = mSource): string {
+  const deleted = secretRequestLifetimeOptions(resolve).find(
+    ({ value }) => value === PASTED_TASK_SECRET_LIFETIME,
+  );
+  return `${resolve(msg("Kept out of chat, for this task only. The agent uses it through moat secret run"))} · ${deleted?.description ?? ""}`;
+}
+
 export function pastedSecretReferenceFiles(text: string) {
   if (!text.includes("never print it)")) return [];
-  return Array.from(text.matchAll(PASTED_SECRET_REFERENCE_FILE), (match) => ({
+  const files = Array.from(text.matchAll(PASTED_SECRET_REFERENCE_FILE), (match) => ({
     name: match[1]!,
     file: match[2]!,
     start: match.index,
     end: match.index + match[0].length,
   }));
+  // Fork: a task secret reference has no file.
+  const taskSecrets = Array.from(text.matchAll(PASTED_TASK_SECRET_REFERENCE), (match) => ({
+    name: match[1]!,
+    file: null,
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
+  return taskSecrets.length === 0
+    ? files
+    : [...files, ...taskSecrets].sort((left, right) => left.start - right.start);
 }

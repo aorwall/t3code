@@ -36,6 +36,10 @@ On web and desktop, paste one key per line, on its own or as `NAME=value`. Recog
 
 - Select a chip to check the value, rename it or remove it. If two keys have the same name, rename one or choose **Replace existing** on the duplicate.
 - Choose **Secure key** or **Secure all** to save each key in a private file on the server. The agent can read the files for about 24 hours. Review your message before sending. It includes the names and file references. To switch machines, remove those references from the draft and secure the keys again on the new machine.
+
+<!-- Fork: pasted keys on Moatless. -->
+
+- On Moatless, **Secure key** saves each key as a task secret instead of a file, in threads you have already started. Your message carries only the key's name, and the agent runs commands with it. The key is deleted when the turn that first uses it ends, or when the thread settles or closes. If the thread already has a secret with that name, rename the key or choose **Replace existing**. GitHub tokens and Anthropic keys can't be saved this way. In a new thread, a pasted key stays as text, so send the first message before you paste it.
 - **Paste as is** puts the full key in your draft after confirmation. **Ctrl+Shift+V** (**Cmd+Shift+V** on macOS) skips detection entirely.
 - If the agent is asking for a secret, pasting a single key fills an empty hidden field on that request. You still choose whether to save it.
 - If a question requires a minimum number of selections, pasted keys stay in your thread draft. Review them after you answer the question.

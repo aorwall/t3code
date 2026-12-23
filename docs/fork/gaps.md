@@ -829,12 +829,11 @@ what a person loses, which is the part the derivation cannot tell you:
   it, and it answers a `values` save with `SecretRequestError`
   `fields_mismatch`; it becomes a gap only when the backend wants several
   values in one card. The 2026-12-18 merge added `secrets.storePasted`
-  (#57906): API keys pasted into the composer become chips that can be secured
-  into a private server-side file the agent reads for about a day. Moatless
-  does not dispatch it, and the composer offers it only under
-  `config.pastedSecretFiles: true`, which Moatless omits, so a paste stays
-  plain text. Holds open its union entry; closes when Moatless dispatches the
-  method and sends the flag. #29803 extends MCP apps to Claude tool calls, and is covered by the
+  (#57906), which Moatless serves its own way: under `config.pastedTaskSecrets`
+  rather than `pastedSecretFiles`, a key pasted in an existing thread is saved
+  as a task secret and the message carries its name. A new thread has no Task
+  to save it on until Send, so a key pasted there stays plain text; that closes
+  when a launch can carry task secrets. #29803 extends MCP apps to Claude tool calls, and is covered by the
   MCP apps paragraph above. Closes per feature when the backend serves it; the
   flag mapping for `ghq-clone-layout` goes with `projectManagement`.
 - **Branch labels and database reclaim** —

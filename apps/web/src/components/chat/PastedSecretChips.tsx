@@ -1,5 +1,8 @@
 import {
   detectPastedSecret,
+  // Fork: naming and copy of a Moatless task secret.
+  isTaskSecretKey,
+  pastedTaskSecretNote,
   secretRequestPrivacyNote,
 } from "@t3tools/client-runtime/secret-request";
 import { T, useGT, useMessages } from "gt-react";
@@ -20,12 +23,17 @@ export type PastedKey = {
   readonly name: string;
   readonly value: string;
   readonly text: string;
+  // Fork: the task already holds this name; `replace` once the person chose to replace it.
+  readonly taken?: boolean;
+  readonly replace?: boolean;
 };
 
 interface PastedSecretChipsProps {
   readonly items: readonly PastedKey[];
   readonly savedNames: readonly string[];
   readonly busy: boolean;
+  // Fork: keys are saved as Moatless task secrets, not files.
+  readonly taskSecrets?: boolean;
   readonly onRemove: (id: number) => void;
   readonly onPlain: (id: number) => void;
   readonly onRename: (id: number, name: string) => void;
@@ -37,7 +45,8 @@ export function PastedSecretChips(props: PastedSecretChipsProps) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {props.items.map((item) => {
-        const duplicate = seen.has(item.name);
+        // Fork: a name the task holds is resolved like a duplicate.
+        const duplicate = seen.has(item.name) || item.taken === true;
         seen.add(item.name);
         const Icon = duplicate ? TriangleAlertIcon : KeyRoundIcon;
         return (
@@ -82,6 +91,8 @@ function KeyDetails(props: PastedSecretChipsProps & { item: PastedKey; duplicate
   const canRename =
     name !== item.name &&
     /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name) &&
+    // Fork: a task secret's name has no lower case.
+    (props.taskSecrets !== true || isTaskSecretKey(name)) &&
     !detectPastedSecret(name) &&
     !props.savedNames.includes(name) &&
     !props.items.some((key) => key.name === name);
@@ -118,7 +129,14 @@ function KeyDetails(props: PastedSecretChipsProps & { item: PastedKey; duplicate
           spellCheck={false}
           value={name}
           disabled={busy}
-          onChange={(event) => setName(event.currentTarget.value)}
+          // Fork: a task secret's name has no lower case.
+          onChange={(event) =>
+            setName(
+              props.taskSecrets
+                ? event.currentTarget.value.toUpperCase()
+                : event.currentTarget.value,
+            )
+          }
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
@@ -168,7 +186,10 @@ function KeyDetails(props: PastedSecretChipsProps & { item: PastedKey; duplicate
         </div>
       ) : null}
       <p className="text-muted-foreground">
-        {secretRequestPrivacyNote({ delivery: "file" }, messages)}
+        {/* Fork: a task secret says when it is deleted. */}
+        {props.taskSecrets
+          ? pastedTaskSecretNote(messages)
+          : secretRequestPrivacyNote({ delivery: "file" }, messages)}
       </p>
       <div className="flex flex-wrap justify-between gap-1">
         <Button

@@ -147,6 +147,8 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import { hasCommandForKeyDown } from "~/shortcuts/dispatcher";
 import { fileDisplayName } from "@t3tools/shared/path";
 import { WorkspaceEntryTooltip } from "./chat/WorkspaceEntryIcon";
+// Fork: tells a Moatless task secret's reference from a file's.
+import { isPastedTaskSecretReference } from "@t3tools/client-runtime/secret-request";
 import { SavedSecretChip } from "./chat/SavedSecretChip";
 import { FileTagChipContent } from "./chat/FileTagChip";
 import { SkillChipPopover, skillPopoverDescription } from "./chat/SkillInlineText";
@@ -392,7 +394,11 @@ const ComposerSecretExtension = Node.create({
 function ComposerSecretNodeView({ node }: NodeViewProps) {
   return (
     <NodeViewWrapper as="span" className={CHIP_NODE_SELECTION_CLASS_NAME}>
-      <SavedSecretChip name={node.attrs.name} />
+      <SavedSecretChip
+        name={node.attrs.name}
+        // Fork: a Moatless task secret has its own note.
+        taskSecret={isPastedTaskSecretReference(String(node.attrs.source))}
+      />
     </NodeViewWrapper>
   );
 }

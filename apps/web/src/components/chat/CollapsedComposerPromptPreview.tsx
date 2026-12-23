@@ -27,6 +27,8 @@ import type {
 import { ContextChip, ContextChipLabel } from "../ContextChip";
 import { ContextChipShell } from "../contextChipParts";
 import { PierreEntryIcon } from "./PierreEntryIcon";
+// Fork: tells a Moatless task secret's reference from a file's.
+import { isPastedTaskSecretReference } from "@t3tools/client-runtime/secret-request";
 import { SavedSecretChip } from "./SavedSecretChip";
 import { SkillChipIcon } from "./SkillInlineText";
 
@@ -86,7 +88,14 @@ function renderSegments(
       case "model":
         return segment.source;
       case "secret":
-        return <SavedSecretChip key={key} name={segment.name} />;
+        return (
+          <SavedSecretChip
+            key={key}
+            name={segment.name}
+            // Fork: a Moatless task secret has its own note.
+            taskSecret={isPastedTaskSecretReference(segment.source)}
+          />
+        );
       case "citation":
         return (
           <ContextChip key={key} kind="citation">

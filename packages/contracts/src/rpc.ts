@@ -3361,8 +3361,7 @@ const WsSecretsAnswerRequestRpc = Rpc.make(WS_METHODS.secretsAnswerRequest, {
 const WsSecretsStorePastedRpc = Rpc.make(WS_METHODS.secretsStorePasted, {
   payload: SecretStorePastedInput,
   success: SecretStorePastedResult,
-  // Fork: Moatless does not dispatch secrets.storePasted. See gaps.md.
-  error: Schema.Union([SecretRequestError, EnvironmentAuthorizationError, UnsupportedMethodError]),
+  error: Schema.Union([SecretRequestError, EnvironmentAuthorizationError]),
 });
 
 const WsAgentFeedbackAnswerRequestRpc = Rpc.make(WS_METHODS.agentFeedbackAnswerRequest, {

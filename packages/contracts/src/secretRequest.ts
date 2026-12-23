@@ -45,10 +45,19 @@ export type SecretRequestAnswerInput = typeof SecretRequestAnswerInput.Type;
 export const SecretStorePastedInput = Schema.Struct({
   threadId: ThreadId,
   value: TrimmedNonEmptyString.check(Schema.isMaxLength(4096)),
+  // Fork: Moatless (`config.pastedTaskSecrets`) saves a task secret named `key` rather than a
+  // file, and refuses a name the task holds with `key_taken` unless `replace`.
+  key: Schema.optionalKey(TrimmedNonEmptyString),
+  lifetime: Schema.optionalKey(OrchestrationV2SecretLifetime),
+  replace: Schema.optionalKey(Schema.Boolean),
 });
 export type SecretStorePastedInput = typeof SecretStorePastedInput.Type;
 
-export const SecretStorePastedResult = Schema.Struct({ file: Schema.String });
+// Fork: Moatless answers with the task secret's `key` and no `file`.
+export const SecretStorePastedResult = Schema.Struct({
+  file: Schema.optionalKey(Schema.String),
+  key: Schema.optionalKey(Schema.String),
+});
 export type SecretStorePastedResult = typeof SecretStorePastedResult.Type;
 
 /** What the agent reads when its card ends without a secret. */
@@ -65,6 +74,8 @@ const SECRET_REQUEST_FAILURE_MESSAGES = {
   load_failed: "Could not load the secret request.",
   not_found: "This secret request no longer exists.",
   already_answered: "This secret request was already answered.",
+  // Fork: `secrets.storePasted` on Moatless.
+  key_taken: "This thread already has a secret with that name.",
   fields_mismatch: "This request asks for different values. Update the app and try again.",
   agent_stopped: "The agent that asked has stopped, so this secret can't be used.",
   store_failed: "Could not store the secret.",

@@ -10,6 +10,9 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   detectPastedSecret,
   detectPastedSecrets,
+  // Fork: names of Moatless task secrets.
+  isTaskSecretKey,
+  pastedTaskSecretKey,
   secretRequestAnswerInput,
   secretRequestDisplay,
   secretRequestFailureMessage,
@@ -279,6 +282,22 @@ describe("configuredSecretSources", () => {
         { type: "reference", source, reference: "op://vault/item/field" },
       ),
     ).toBeNull();
+  });
+});
+
+// Fork: names of Moatless task secrets.
+describe("pastedTaskSecretKey", () => {
+  it("starts every detected name under one a task secret can have", () => {
+    for (const [name, key] of [
+      ["my_groq", "MY_GROQ"],
+      ["LINEAR_API_KEY", "LINEAR_API_KEY"],
+      ["OPENAI_API_KEY", "TASK_OPENAI_API_KEY"],
+    ] as const) {
+      expect(pastedTaskSecretKey(name)).toBe(key);
+      expect(isTaskSecretKey(key)).toBe(true);
+    }
+    expect(isTaskSecretKey("my_groq")).toBe(false);
+    expect(isTaskSecretKey("1KEY")).toBe(false);
   });
 });
 

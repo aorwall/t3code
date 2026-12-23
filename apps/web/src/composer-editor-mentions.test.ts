@@ -1,4 +1,8 @@
-import { pastedSecretReference } from "@t3tools/client-runtime/secret-request";
+// Fork: `pastedTaskSecretReference`.
+import {
+  pastedSecretReference,
+  pastedTaskSecretReference,
+} from "@t3tools/client-runtime/secret-request";
 import { EnvironmentId, MessageId, ThreadId, type AssistantCitation } from "@t3tools/contracts";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import { composerMathRanges } from "@t3tools/shared/composerInlineTokens";
@@ -70,6 +74,17 @@ describe("splitPromptIntoComposerSegments", () => {
     expect(
       segments.map((segment) => (segment.type === "text" ? segment.text : segment.source)).join(""),
     ).toBe(prompt);
+  });
+
+  // Fork: a Moatless task secret's reference.
+  it("collapses a task secret reference, whose text names the command and no value", () => {
+    const source = pastedTaskSecretReference("LINEAR_API_KEY");
+    const lowerCase = pastedTaskSecretReference("linear_api_key");
+    expect(source).toContain("`moat secret run LINEAR_API_KEY -- <command>`");
+    const segments = splitPromptIntoComposerSegments(`Use ${source} not ${lowerCase}`);
+    expect(segments.filter((segment) => segment.type === "secret")).toEqual([
+      { type: "secret", name: "LINEAR_API_KEY", source },
+    ]);
   });
 
   it("does not turn normal web links into file mention segments", () => {
