@@ -714,19 +714,31 @@ what a person loses, which is the part the derivation cannot tell you:
   composer shows "Could not send feedback to OpenAI" — a correct answer, not a
   broken button. Closes if Moatless ever wants to relay this itself, which is
   unlikely: the feedback is addressed to OpenAI, not to the workspace.
-- **The server-hosted browser** — `preview.adjust` and `preview.clearProfile`,
-  new upstream in the 2026-10-07 merge. #15328 runs the preview browser on the
-  environment server and streams it to any client
-  (`apps/server/src/preview/`, `apps/web/src/browser/ServerBrowserSurface.tsx`),
-  and removed the `previewAutomation.*` methods this bullet used to list. A
-  client offers it only when the environment reports the `serverBrowser`
-  capability, which Moatless does not, so the fork's web client keeps its
-  frame runtime (`isPreviewSupportedInRuntime`) and these two methods are never
-  sent. Agent control of the preview, which `previewAutomation` carried, now
-  rides the server browser and closes with it. The 2026-10-09 merge added
-  `preview.reportProfiles` (#16956): `BrowserProfileReporter` tells each
-  environment which browser profiles the client holds, and sends it only to an
-  environment reporting `serverBrowser`, so it is never sent here either.
+- **The server-hosted browser** — served to watch, not to use. #15328 (merge of
+  2026-10-07) runs the preview browser on the environment server and streams it
+  to any client (`apps/server/src/preview/`,
+  `apps/web/src/browser/ServerBrowserSurface.tsx`). Moatless streams the browser
+  its agent drives with `playwright-cli`: `preview.list` and
+  `subscribePreviewEvents` carry its tabs with `runtime: "server"`, and
+  `/api/preview-stream/ws` serves the frames, `viewport` and a `control` that
+  always says `canOperate: false`. Anyone who can read the task may watch, and a
+  sealed task has no stream. The server drops every message from a viewer except
+  `ack`, `pause` and `resume`.
+  It still does not report `serverBrowser`, so people's own previews stay framed
+  (`previewRuntimeFor`), `preview.adjust` and `preview.clearProfile` are never
+  sent, and `BrowserProfileReporter` (#16956) sends no `preview.reportProfiles`.
+  The fork's half is the `watched-agent-browser` inventory entry.
+  Holding it open: a person cannot use the browser. That needs `takeControl` and
+  `releaseControl` with one controller at a time, the input messages (mouse,
+  wheel, key, text, clipboard, select menus, dialogs, `viewport`, `resize`), the
+  file chooser and download routes, the `pointer` message for the agent's
+  cursor, `frameCap` honoured per viewer, `preview.open` with
+  `runtime: "server"`, and `preview.adjust` and `preview.clearProfile`; and a
+  decision on who may take control, since today's check is only that a person
+  can read the task. Closes when Moatless serves those and reports
+  `serverBrowser`; then delete `apps/web/src/fork/watchedBrowser.tsx` and the
+  hunks its inventory entry names, except the notice, which a public thread
+  still needs.
 - **The device hub** — `device.configure`, `device.list`, `device.testHost`,
   `device.open`, `device.close`, `device.shutdown`, `device.detail`,
   `device.action` and the `subscribeDeviceState` push stream, all new upstream in

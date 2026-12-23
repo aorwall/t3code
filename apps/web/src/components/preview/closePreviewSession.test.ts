@@ -63,6 +63,26 @@ beforeEach(() => {
 });
 
 describe("closePreviewSession", () => {
+  // Fork: Moatless names no `serverBrowser` capability, and its server tabs are the agent's.
+  it("hides a watched tab here without asking the server to close it", async () => {
+    const watched = { ...snapshot, runtime: "server" as const, headless: true };
+    applyPreviewServerSnapshot(threadRef, watched);
+    const closePreview = vi.fn();
+
+    const result = await closePreviewSession({
+      closePreview,
+      snapshot: watched,
+      tabId: watched.tabId,
+      threadRef,
+    });
+    applyPreviewServerSnapshot(threadRef, watched);
+
+    expect(result._tag).toBe("Success");
+    expect(closePreview).not.toHaveBeenCalled();
+    expect(readThreadPreviewState(threadRef).sessions).toEqual({});
+    expect(useClosedViewStore.getState().entries).toEqual([]);
+  });
+
   it("suppresses stale server snapshots while the close is in flight", async () => {
     applyPreviewServerSnapshot(threadRef, snapshot);
     let finishClose: (() => void) | undefined;

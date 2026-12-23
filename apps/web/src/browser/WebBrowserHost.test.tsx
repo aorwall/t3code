@@ -53,6 +53,20 @@ describe("WebBrowserHost", () => {
     expect(markup).toContain('src="https://b.example.com/"');
   });
 
+  it("frames no tab the server streams", () => {
+    sessionsByThreadKey = {
+      "local:thread-1": threadState(snapshot("tab-1", "https://a.example.com/"), {
+        ...snapshot("tab-2", "http://localhost:5173/"),
+        runtime: "server",
+      }),
+    };
+
+    const markup = renderToStaticMarkup(<WebBrowserHost />);
+
+    expect(markup.match(/<iframe/g)).toHaveLength(1);
+    expect(markup).not.toContain("localhost:5173");
+  });
+
   it("renders nothing where the desktop host owns the page surface", () => {
     capability = "webview";
     sessionsByThreadKey = {

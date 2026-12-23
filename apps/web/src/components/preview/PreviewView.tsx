@@ -131,6 +131,7 @@ import {
 } from "~/browser/browserRecording";
 // Fork: the surface gate that keeps the "Recently used" list out of this build.
 import { FEATURES } from "~/fork/features";
+import { isSandboxLocalUrl, useIsWatchedBrowserTab } from "~/fork/watchedBrowser";
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
 import { useComposerHandleContext } from "~/composerHandleContext";
 import { fileAttachmentTooLargeMessage } from "@t3tools/client-runtime/state/attachments";
@@ -244,7 +245,7 @@ export function PreviewView({
   const serverBrowser = useEnvironmentSupportsServerBrowser(threadRef.environmentId);
   // A frame is driven, never read: it cannot report where it went, so the
   // server's record of the tab is the only account of it there is.
-  const framed = previewRuntimeCapability() === "frame";
+  const frameRuntime = previewRuntimeCapability() === "frame";
   const desktopLoadsLoopback = useDesktopLoadsLoopback(threadRef.environmentId);
   const adjust = useAtomCommand(previewEnvironment.adjust, "preview appearance or zoom");
 
@@ -254,6 +255,10 @@ export function PreviewView({
   const runtimeTabId = tabId
     ? previewRuntimeTabId(threadRef, previewState.serverEpoch, tabId)
     : null;
+  const snapshot = tabId ? (previewState.sessions[tabId] ?? null) : null;
+  // Fork: a server tab streams, so none of the framed surface below is its own.
+  const framed = frameRuntime && snapshot?.runtime !== "server";
+  const watchedTab = useIsWatchedBrowserTab(threadRef.environmentId, snapshot);
   // Fork: what the framed surface knows about its guest — whether the
   // annotation runtime announced itself, and the history it reports back.
   const frameAnnotationReady = useFramePreviewAnnotationReady(framed ? runtimeTabId : null);
@@ -265,7 +270,6 @@ export function PreviewView({
         ? runtimeTabId
         : findActiveBrowserRecordingRuntimeTabId(threadRef, tabId)
       : null;
-  const snapshot = tabId ? (previewState.sessions[tabId] ?? null) : null;
   const nativeServerTab = useRendersServerTabNatively(threadRef.environmentId, snapshot);
   const isServerTab = snapshot?.runtime === "server" && !nativeServerTab;
   const serverOwnsRendering = snapshot?.runtime === "server";
@@ -422,7 +426,8 @@ export function PreviewView({
   };
 
   const adjustServerTab = async (change: Omit<PreviewAdjustInput, "threadId" | "tabId">) => {
-    if (!tabId) return;
+    // Fork: the zoom shortcuts reach here too, and a watched tab takes no change.
+    if (!tabId || watchedTab) return;
     const result = await adjust({
       environmentId: threadRef.environmentId,
       input: { threadId: threadRef.threadId, tabId, ...change },
@@ -597,50 +602,55 @@ export function PreviewView({
   const desktopCall = (op: ((tabId: string) => Promise<void>) | undefined) => () => {
     if (op && runtimeTabId) void op(runtimeTabId).catch(() => undefined);
   };
-  const moreMenuActions: PreviewMoreMenuActions | null = serverOwnsRendering
-    ? {
-        // The desktop asks before leaving a page that blocks unload; the server asks only viewers.
-        hardReload:
-          nativeServerTab && previewBridge
-            ? desktopCall(previewBridge.hardReload)
-            : () => void adjustServerTab({ hardReload: true }),
-        setColorScheme: (colorScheme) => void adjustServerTab({ colorScheme }),
-        zoomIn: handleZoomIn,
-        zoomOut: handleZoomOut,
-        resetZoom: handleResetZoom,
-        clearCookies: () => void adjustServerTab({ clear: "cookies" }),
-        clearCache: () => void adjustServerTab({ clear: "cache" }),
-        ...(nativeServerTab && previewBridge
-          ? {
-              openDevTools: desktopCall(previewBridge.openDevTools),
-              toggleNativePictureInPicture: () => handleNativePictureInPicture(),
-              ...(canFindInPage ? { find: handleFind } : {}),
-            }
-          : {}),
-      }
-    : previewBridge
+  // Fork: every entry changes the page, and a watched tab takes no change.
+  const moreMenuActions: PreviewMoreMenuActions | null = watchedTab
+    ? null
+    : serverOwnsRendering
       ? {
-          hardReload: desktopCall(previewBridge.hardReload),
-          setColorScheme: (colorScheme) => {
-            if (runtimeTabId)
-              void previewBridge?.setColorScheme(runtimeTabId, colorScheme).catch(() => undefined);
-          },
+          // The desktop asks before leaving a page that blocks unload; the server asks only viewers.
+          hardReload:
+            nativeServerTab && previewBridge
+              ? desktopCall(previewBridge.hardReload)
+              : () => void adjustServerTab({ hardReload: true }),
+          setColorScheme: (colorScheme) => void adjustServerTab({ colorScheme }),
           zoomIn: handleZoomIn,
           zoomOut: handleZoomOut,
           resetZoom: handleResetZoom,
-          clearCookies: () =>
-            void previewBridge
-              ?.clearCookies(threadRef.environmentId, activeProfileId)
-              .catch(() => undefined),
-          clearCache: () =>
-            void previewBridge
-              ?.clearCache(threadRef.environmentId, activeProfileId)
-              .catch(() => undefined),
-          openDevTools: desktopCall(previewBridge.openDevTools),
-          toggleNativePictureInPicture: () => handleNativePictureInPicture(),
-          ...(canFindInPage ? { find: handleFind } : {}),
+          clearCookies: () => void adjustServerTab({ clear: "cookies" }),
+          clearCache: () => void adjustServerTab({ clear: "cache" }),
+          ...(nativeServerTab && previewBridge
+            ? {
+                openDevTools: desktopCall(previewBridge.openDevTools),
+                toggleNativePictureInPicture: () => handleNativePictureInPicture(),
+                ...(canFindInPage ? { find: handleFind } : {}),
+              }
+            : {}),
         }
-      : null;
+      : previewBridge
+        ? {
+            hardReload: desktopCall(previewBridge.hardReload),
+            setColorScheme: (colorScheme) => {
+              if (runtimeTabId)
+                void previewBridge
+                  ?.setColorScheme(runtimeTabId, colorScheme)
+                  .catch(() => undefined);
+            },
+            zoomIn: handleZoomIn,
+            zoomOut: handleZoomOut,
+            resetZoom: handleResetZoom,
+            clearCookies: () =>
+              void previewBridge
+                ?.clearCookies(threadRef.environmentId, activeProfileId)
+                .catch(() => undefined),
+            clearCache: () =>
+              void previewBridge
+                ?.clearCache(threadRef.environmentId, activeProfileId)
+                .catch(() => undefined),
+            openDevTools: desktopCall(previewBridge.openDevTools),
+            toggleNativePictureInPicture: () => handleNativePictureInPicture(),
+            ...(canFindInPage ? { find: handleFind } : {}),
+          }
+        : null;
 
   const handleNativePictureInPicture = () => {
     if (!previewBridge || !runtimeTabId) return;
@@ -1148,7 +1158,10 @@ export function PreviewView({
         onRefresh={handleRefresh}
         onStopLoading={handleStopLoading}
         onSubmit={(next) => void handleSubmitUrl(next)}
-        onOpenInBrowser={tabId ? handleOpenInBrowser : undefined}
+        // Fork: a watched tab's localhost is the sandbox's, not this computer's.
+        onOpenInBrowser={
+          tabId && !(watchedTab && isSandboxLocalUrl(url)) ? handleOpenInBrowser : undefined
+        }
         onCapture={previewBridge && tabId && !isServerTab ? handleCapture : undefined}
         captureDisabled={!desktopOverlay || isUnreachable}
         recording={recordingRuntimeTabId !== null}

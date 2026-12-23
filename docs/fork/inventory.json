@@ -1724,6 +1724,18 @@
       "mustSurvive": "Preview renders in a hosted iframe rather than a native browser surface. Upstream owns most files and works in them; take upstream and re-state the iframe behavior on top. Also surviving (2026-08-07): a framed page can be annotated — four gates on the existing framed flag in PreviewView.tsx, each // Fork: marked and additive. Also surviving (2026-10-07): the surface body renders BrowserSurfaceSlot when framed, not only with a desktop previewBridge — upstream's \"This tab is open in the T3 Code desktop app\" notice must not replace the frame on web. Drop the whole delta once upstream ships a web preview."
     },
     {
+      "id": "watched-agent-browser",
+      "name": "Watching the agent's browser",
+      "paths": [
+        "apps/web/src/fork/watchedBrowser.tsx",
+        "apps/web/src/browser/ServerBrowserSurface.tsx",
+        "apps/web/src/browser/WebBrowserHost.tsx",
+        "apps/web/src/components/preview/PreviewView.tsx",
+        "apps/web/src/components/preview/closePreviewSession.ts"
+      ],
+      "mustSurvive": "Moatless lists the tabs of the agent's own browser with `runtime: \"server\"` and streams them over upstream's preview stream, but reports no `serverBrowser` capability, because it serves no input and people's own previews stay framed. `isWatchedBrowserTab` is that combination. Against it: `ServerBrowserSurface` carries `WatchedBrowserNotice`, which says who can watch (panel and mini player both); `WebBrowserHost` frames no server tab; `PreviewView` computes `framed` per tab, so a server tab gets none of the frame's controls, has no preview menu, sends no `preview.adjust`, and offers no system browser for the sandbox's localhost; and `closePreviewSession` hides the tab for this viewer without sending `preview.close`, which Moatless ignores. Each hunk is marked `// Fork:`. Against a server with the capability all of it is dormant."
+    },
+    {
       "id": "hosted-env-stubs",
       "name": "Upstream-server hosted-env stubs",
       "paths": ["apps/server/src/ws.ts", "apps/server/src/auth/RpcAuthorization.ts"],

@@ -23676,6 +23676,8 @@
     ["limit"],
     " Speicherplatz. Agenten schlagen fehl, sobald er voll ist."
   ],
+  "ff4cea4ae7582959": "Dieser Thread ist öffentlich. Jede bei Moatless angemeldete Person kann dem Browser des Agenten zusehen, auch auf Seiten, bei denen sich der Agent anmeldet.",
+  "2f39dac713478676": "Wer diesen Thread öffnen kann, kann dem Browser des Agenten zusehen, auch auf Seiten, bei denen sich der Agent anmeldet.",
   "00965e5fc25107db": ["Unterbrechen (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Nach oben",
   "020d18c320e5dd3f": "Nach unten",

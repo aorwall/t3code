@@ -23609,6 +23609,8 @@
     ["limit"],
     " de disco. Los agentes fallan cuando se llena."
   ],
+  "ff4cea4ae7582959": "Este hilo es público. Cualquiera que haya iniciado sesión en Moatless puede ver el navegador del agente, incluidas las páginas en las que el agente inicia sesión.",
+  "2f39dac713478676": "Cualquiera que pueda abrir este hilo puede ver el navegador del agente, incluidas las páginas en las que el agente inicia sesión.",
   "00965e5fc25107db": ["Interrumpir (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Subir",
   "020d18c320e5dd3f": "Bajar",

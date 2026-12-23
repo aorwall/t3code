@@ -15,10 +15,11 @@ import {
   type PreviewStreamViewport,
   previewStreamHostSetupMessage,
 } from "@t3tools/client-runtime/preview/server-browser-stream";
-import type {
-  EnvironmentId,
-  PreviewStreamHostSetup,
-  PreviewViewportSetting,
+import {
+  type EnvironmentId,
+  type PreviewStreamHostSetup,
+  type PreviewViewportSetting,
+  ThreadId,
 } from "@t3tools/contracts";
 import {
   type ClipboardEvent,
@@ -48,6 +49,8 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { cn } from "~/lib/utils";
 import { refreshPreviewStreamAccess, usePreviewStreamAccess } from "~/state/previewStream";
 import { observeResize } from "~/lib/observeResize";
+// Fork: who can see a browser this environment only lets people watch.
+import { WatchedBrowserNotice } from "~/fork/watchedBrowser";
 
 export interface ServerBrowserHandle {
   readonly navigate: (url: string) => void;
@@ -987,6 +990,8 @@ export function ServerBrowserSurface(props: {
           </Button>
         ) : null}
       </div>
+      {/* Fork: inside the surface, so the panel and the mini player both carry it. */}
+      <WatchedBrowserNotice environmentId={environmentId} threadId={ThreadId.make(threadId)} />
       <div className="relative min-h-0 flex-1">
         {pdfUrl ? (
           <embed

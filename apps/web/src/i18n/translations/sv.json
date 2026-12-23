@@ -23446,6 +23446,8 @@
     ["limit"],
     " disk. Agenter misslyckas när den är full."
   ],
+  "ff4cea4ae7582959": "Den här tråden är offentlig. Alla som är inloggade i Moatless kan se agentens webbläsare, även sidor som agenten loggar in på.",
+  "2f39dac713478676": "Alla som kan öppna den här tråden kan se agentens webbläsare, även sidor som agenten loggar in på.",
   "00965e5fc25107db": ["Avbryt (", ["shortcut"], ")"],
   "d01cbbcbbb3545c6": "Flytta upp",
   "020d18c320e5dd3f": "Flytta ned",
